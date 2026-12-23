@@ -314,8 +314,8 @@ test.describe('i18n on the product detail zone (/antojos/[id], /marketplace/[id]
 
 // T-81: the seller profile zone (/antojos/sellers/[id], /antojos/sellers/list).
 // SELLER_ID comes from scripts/e2e.mjs (E2E_SELLER_ID), the approved seller
-// seeded as "Arepas El Parche" with a Mon/Wed/Fri schedule and
-// availability: true (Seller schema default) - see scripts/seed.mjs.
+// seeded as "Arepas El Parche" with a Mon/Wed/Fri schedule - see
+// scripts/seed.mjs.
 //
 // This zone's PR translated only AvailabilityBadge and TableSchema;
 // SellerPage.jsx's own copy (the "Recomendar a un amigo" CTA, the "Horario"
@@ -357,9 +357,10 @@ test.describe('i18n on the seller profile zone (/antojos/sellers/[id], /antojos/
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     // AvailabilityBadge and TableSchema, translated (this PR). .first() -
     // the products listed further down the page render their own badges
-    // too (ProductCard), so "Disponible" is not unique on this page.
+    // too (ProductCard), so it is not unique on this page. Which of the two
+    // depends on the hour: the badge follows the schedule (T-218).
     await expect(
-      page.getByText('Disponible', { exact: true }).first()
+      page.getByText(/^(Disponible|Cerrado ahora · abre .+)$/).first()
     ).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Día' })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Lunes' })).toBeVisible();
@@ -378,7 +379,7 @@ test.describe('i18n on the seller profile zone (/antojos/sellers/[id], /antojos/
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     // AvailabilityBadge, now in English (same .first() reasoning as above).
     await expect(
-      page.getByText('Available', { exact: true }).first()
+      page.getByText(/^(Available|Closed now · opens .+)$/).first()
     ).toBeVisible();
     // TableSchema headers and day names, now in English.
     await expect(page.getByRole('columnheader', { name: 'Day' })).toBeVisible();

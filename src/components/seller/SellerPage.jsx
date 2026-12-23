@@ -85,7 +85,7 @@ export default function SellerPage({ seller, products }) {
                   <h1 className='text-lg font-semibold break-words'>
                     {seller.businessName}
                   </h1>
-                  <AvailabilityBadge availability={seller.availability} />
+                  <AvailabilityBadge status={seller.availabilityStatus} />
                 </div>
                 {seller.slogan && (
                   <p className='text-[14px] px-6 italic text-secondary'>

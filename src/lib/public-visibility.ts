@@ -22,7 +22,8 @@ export function publicSellerFilter() {
 //
 // An allow-list, so a field added to the schema later stays private until
 // someone adds it here. Every entry is read by SellerPage or SellerModal (and
-// the ShareButton and GA events inside them); ProductModal and ProductPage read
+// the ShareButton and GA events inside them), except `availability`: since T-218
+// only pages opened before it read that one, so it can leave later; ProductModal and ProductPage read
 // a few and hand the rest to SellerModal, so a product's seller needs them all. `phoneNumber` is on purpose: the
 // WhatsApp link is built from it in the browser. Left out: `userId` (the owner's
 // User document), the moderation and pause state (`approved`, `paused`),

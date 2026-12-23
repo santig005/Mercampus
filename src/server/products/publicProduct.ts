@@ -1,7 +1,7 @@
 import type { Types } from 'mongoose';
 
 import { toPublicSeller } from '@/lib/public-visibility';
-import { productAvailability } from '@/lib/store-availability';
+import { productAvailability, storeAvailability } from '@/lib/store-availability';
 import { publicSchedules, type LeanSchedule } from '@/utils/lib/schedules';
 import type { ProductDoc } from '@/utils/models/productSchema';
 import type { SellerDoc } from '@/utils/models/sellerSchema';
@@ -58,7 +58,11 @@ export function toPublicProduct(
 ) {
   return {
     ...pickPublicFields(product),
-    sellerId: toPublicSeller(product.sellerId),
+    // T-218: with its own badge, because SellerModal opens from a product too.
+    sellerId: {
+      ...toPublicSeller(product.sellerId),
+      availabilityStatus: storeAvailability(schedules, now, product.sellerId),
+    },
     schedules: publicSchedules(schedules),
     // T-122: from the numeric days, not the names publicSchedules() writes.
     availabilityStatus: productAvailability(

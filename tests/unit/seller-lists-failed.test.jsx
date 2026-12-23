@@ -135,3 +135,13 @@ it.each([
   render(withIntl(<SellerGrid />, locale));
   expect(await screen.findByRole('img', { name })).toBeTruthy();
 });
+
+it.each([
+  ['closed', { state: 'closed', nextOpening: { day: 3, startTime: '14:00' } }, 'Cerrado ahora · abre mié 14:00'],
+  ['without a timetable', { state: 'no-schedule' }, 'Consultar horario'],
+])('SellerCard says what the products say: %s (T-218)', async (_name, availabilityStatus, text) => {
+  getSellers.mockResolvedValue({ sellers: [{ ...seller, availabilityStatus }] });
+  render(withIntl(<SellerGrid />));
+  expect(await screen.findByText(text)).toBeTruthy();
+  expect(screen.queryByText('Disponible')).toBeNull();
+});

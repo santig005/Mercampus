@@ -32,6 +32,7 @@ const AVAILABLE_ORDER = ['Chocolate legado', 'Tinto sin horario', 'Empanada abie
 const UNAVAILABLE_ORDER = ['Pan apagado', 'Jugo de mango', 'Buñuelo', 'Arepa de queso'];
 
 let productsRoute;
+let sellersRoute;
 
 const get = query =>
   productsRoute.GET(new Request(`http://localhost/api/products?${query}`));
@@ -71,6 +72,7 @@ describe('GET /api/products · availability filter (T-123)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
     productsRoute = await import('@/app/api/products/route');
+    sellersRoute = await import('@/app/api/sellers/route');
   }, 120_000);
 
   afterAll(async () => {
@@ -226,6 +228,7 @@ describe('GET /api/products · availability filter (T-123)', () => {
       const { insertedId } = await Seller.collection.insertOne({
         businessName: 'Tienda T-218',
         approved: true,
+        university: 'Universidad EAFIT',
         ...store,
       });
       await Schedule.create(schedules.map(slot => ({ ...slot, sellerId: insertedId })));
@@ -238,6 +241,13 @@ describe('GET /api/products · availability filter (T-123)', () => {
       expect(badge).toEqual(status);
       expect(available.map(String)).toEqual(listed ? [String(insertedId)] : []);
       expect(['available', 'no-schedule'].includes(badge.state)).toBe(listed);
+
+      // And the store list shows that same badge.
+      at(now);
+      const { sellers } = await (
+        await sellersRoute.GET(new Request('http://localhost/api/sellers'))
+      ).json();
+      expect(sellers.find(({ _id }) => _id === String(insertedId)).availabilityStatus).toEqual(status);
     }
   );
 

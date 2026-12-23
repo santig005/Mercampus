@@ -5,9 +5,9 @@ import { formatOpeningTime } from '@/lib/store-availability';
 import { DAY_KEYS } from '@/utils/resources/days';
 
 // T-122: the product routes send `availabilityStatus` (see
-// src/lib/store-availability.ts) and product badges pass it as `status`. The
-// seller screens still pass the plain `availability` boolean, which keeps its
-// two states.
+// src/lib/store-availability.ts) and product badges pass it as `status`. Since
+// T-218 so do a store's; only /admin/sellers still passes the plain
+// `availability` boolean, which keeps its two states.
 //
 // T-192: green and red are the pairs of the availability filter (T-128, see
 // main.css). The old ones measured 1.9:1 (green, light) and 2.7:1 (red, dark).

@@ -103,7 +103,7 @@ export default function SellerModal({ seller, open, onClose }) {
                       <div className='flex flex-col gap-1'>
                         <h2 className='card-title '>{seller.businessName}</h2>{' '}
                         {/* <span className='text-4xl mx-2'>•</span> */}
-                        <AvailabilityBadge availability={seller.availability} />
+                        <AvailabilityBadge status={seller.availabilityStatus} />
                       </div>
                     </div>
                     {seller.slogan && (

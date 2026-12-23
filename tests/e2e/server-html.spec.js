@@ -219,7 +219,7 @@ test.describe('a shared product or seller is in the HTML (T-31b)', () => {
 
       // Proves hasKey() can see the props at all.
       expect(hasKey('phoneNumber')).toBe(true);
-      for (const key of ['approved', 'paused', 'availabilityOverrideUntil', 'createdAt', 'updatedAt', 'stock', '__v']) {
+      for (const key of ['approved', 'paused', 'availabilityOverrideUntil', 'closedUntil', 'createdAt', 'updatedAt', 'stock', '__v']) {
         expect(hasKey(key), key).toBe(false);
       }
       expect(process.env.E2E_OWNER_ID, 'set by scripts/e2e.mjs').toBeTruthy();
