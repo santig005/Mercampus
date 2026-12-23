@@ -73,10 +73,10 @@ describe('sellerCardClassName', () => {
 describe('the change under the mouse', () => {
   it.each([productCardClassName, sellerCardClassName])('%o: only standalone, and not with reduced motion', className => {
     const hover = variant =>
-      className({ variant, isClicked: false }).split(' ').filter(name => name.includes('hover'));
+      className({ variant, isClicked: false }).split(' ').filter(name => /hover|mouse/.test(name));
 
     expect(hover('standalone')).not.toEqual([]);
-    for (const name of hover('standalone')) expect(name).toMatch(/^motion-safe:\[@media\(hover:hover\)\]:/);
+    for (const name of hover('standalone')) expect(name).toMatch(/^motion-safe:mouse:/);
     expect(hover('embedded')).toEqual([]);
   });
 
