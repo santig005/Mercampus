@@ -74,11 +74,6 @@ data or real access, and the human has asked for them to wait:
 - **T-117** (orphan images) - deletes against production media. T-116 is
   done, so its lookup (`findImageFile`) is there to build on.
 - **T-118** (ImageKit per environment) - waits on T-63 and a dashboard key.
-- **T-136** (`GET /api/users/[id]` / `GET /api/sellers/[id]` have no
-  authorization) - the fix itself is agent-sized (same shape as T-10), but
-  it touches the same identity/ownership surface as the admin-role work
-  above, and confirming nothing under `src/` still depends on the current
-  unauthenticated shape needs a full reference search before gating it.
 
 Everything below still assumes **rule 1**: branch from `agent/develop`, PR
 into `agent/develop`, never push to `main` or `develop`.
@@ -6369,7 +6364,7 @@ than the server's data, and each is proven in a real browser. Then decide
 whether `LocaleSwitcher` comes back on these routes (see T-81).
 **Model:** `opus` · **Nightly:** no (needs the human on the ImageKit trade-off)
 
-### [ ] T-136 · `GET /api/users/[id]` and `GET /api/sellers/[id]` have no authorization at all
+### [x] T-136 · `GET /api/users/[id]` and `GET /api/sellers/[id]` have no authorization at all
 **Why:** flagged as "found, not fixed" during T-12 (see the note left in
 that entry) and never given its own ticket since. Measured by reading the
 handlers directly, not from the ROADMAP note alone:
@@ -6405,6 +6400,15 @@ following the same pattern as `autorizacion.test.js` (401 with no session,
 403 for someone else's id, 200 for the owner or an admin).
 **Model:** `opus` — same class of bug as T-10/T-10b, no corners cut
 **Nightly:** no
+**Done (2026-12-22, PR #419, approved by the human):**
+- `GET /api/users/[id]` is deleted. Its only client went away in T-12d, and
+  nothing in `src/`, `tests/` or `scripts/` called it. Production logs were not
+  checked for outside callers.
+- `GET /api/sellers/[id]` stays public. **"Both routes require a session" was
+  deliberately not followed**: signed-out buyers load the seller page and modal
+  from it. It answers with an allow-list instead (`PUBLIC_SELLER_FIELDS` in
+  `src/lib/public-visibility.ts`), without `userId` or moderation state.
+- The same fields still leave through four other routes: T-184.
 
 ### [ ] T-137 · The `agent/develop → develop` promotion has stalled, and the automation waiting behind it has never gone live
 **Why:** measured directly, not assumed — `git log --oneline develop..agent/develop`
@@ -8184,6 +8188,75 @@ emulated, measuring real contrast. The 7 written first were run against
 production before the fix: 6 failed. Before/after in `docs/audits/t-179/`.
 **Noticed, not fixed:** the red "No disponible" badge is hard to read in the
 dark theme. A theme change made in the OS mid-visit applies on the next load.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-180 · Category icons weighed about 1 MB per listing visit
+**Why:** measured in production on 2026-12-22: 9 icons shown at 32px added up to
+1043 KB on mobile `/antojos`, more than every product photo on the page (814 KB).
+**Done (2026-12-22, PR #417):** re-encoded in place at 96px, same names and
+formats. The folder went from 1,574,375 to 58,694 bytes.
+`tests/unit/category-icon-weight.test.js` fails on any icon over 16 KB. Rendered
+in the app in both themes (`docs/audits/t-181/`).
+**Model:** `sonnet` · **Nightly:** no
+
+### [x] T-181 · Marketplace had no filter chip for most of its categories
+**Why:** products can be saved under 10 marketplace categories and only 4 had a
+chip. A laptop listed under "Tecnología" could not be filtered to.
+**Done (2026-12-22, PR #420):** the chips are built from the allowed list, so the
+two cannot drift, and `tests/unit/category-chips.test.js` checks both sections.
+A category without an icon gets a text-only chip. Renders in `docs/audits/t-181/`.
+**Model:** `sonnet` · **Nightly:** no
+
+### [x] T-182 · The landing page claimed things that are not true
+**Why:** invented testimonials, "50+ universidades" (there are 4), "10M+",
+"100% seguro", reviews, roommates and tutoring. None of it exists in the code,
+and under the portfolio premise that costs credibility.
+**Done (2026-12-22, PR #418):** every claim was checked against the code and
+replaced or removed; the PR has the table. The university count comes from
+`universities.js` and the categories from the real chip lists. The testimonials
+and the "vision" block are gone, with the human's approval. Rendered in both
+themes and locales, desktop and phone (`docs/audits/t-182/`).
+**Model:** `sonnet` · **Nightly:** no
+
+### [x] T-183 · Architecture documentation with diagrams
+**Why:** the repo had no diagram of any kind.
+**Done (2026-12-22, PR #422):** `docs/architecture/` has 9 Mermaid diagrams (C4
+levels, data model, flows, delivery pipeline), five decision records and a
+known-gaps table. The README's stale statements were corrected. Mermaid over
+Archi because GitHub renders it and it diffs in a PR. All 9 were checked on
+GitHub itself, light and dark.
+**Keep in mind:** the context diagram is also embedded in `README.md`; change both.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-184 · Four public routes still return a seller's internal fields
+**Why:** found in T-136. `GET /api/products`, `GET /api/products/[id]`,
+`GET /api/products/seller/[id]` and `GET /api/sellers` embed the whole seller
+document (`userId`, moderation state, timestamps) and full schedule documents.
+**Done when:** all four answer with `PUBLIC_SELLER_FIELDS`, with integration
+tests for the absent and the present fields.
+**Careful:** the server needs `availabilityOverrideUntil` to compute
+`availabilityStatus`, so trim after that step, not in the query. T-166 touches
+one of the same routes; do it first or together.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-185 · Small visual leftovers from the 2026-12-22 review
+**Why:** seen while rendering T-179 to T-182, none fixed there. One PR each:
+- The red "No disponible" badge is hard to read in the dark theme.
+- `public/images/category/snacks.webp` carries a stock-photo watermark. It needs
+  a replacement with a clear licence.
+- `public/images/hero/hero-image.png` is 4.4 MB in the repo.
+- The landing footer says "© 2025".
+**Done when:** each is fixed with a before/after screenshot in both themes.
+**Model:** `sonnet` · **Nightly:** no
+
+### [ ] T-186 · `CLAUDE.md` states things the code no longer does
+**Why:** found by T-183 while checking the docs against the code. It says a
+preview still writes to production through `src/services/api.js` (deleted in
+T-112b, as the same file says further down), and that mutations use Server
+Actions (there are none; T-32 is open). The "fresh session" section here
+repeats the first one.
+**Done when:** each statement matches the code. Needs the human: it is the file
+every agent obeys.
 **Model:** `opus` · **Nightly:** no
 
 ---
