@@ -12,7 +12,7 @@ const WEBHOOK_SECRET = `whsec_${Buffer.from('mercampus-test-secret-32bytes!!').t
 const cabeceras = vi.hoisted(() => ({ actuales: new Map() }));
 
 vi.mock('next/headers', () => ({
-  headers: () => ({ get: name => cabeceras.actuales.get(name) ?? null }),
+  headers: async () => ({ get: name => cabeceras.actuales.get(name) ?? null }),
 }));
 
 let webhookRoute;

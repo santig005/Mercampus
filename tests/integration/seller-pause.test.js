@@ -14,7 +14,7 @@ const session = vi.hoisted(() => ({ userId: null, publicMetadata: {} }));
 // GET /api/sellers/admin, which checks the role itself since T-133.
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: session.userId }),
-  clerkClient: () => ({
+  clerkClient: async () => ({
     users: { getUser: async () => ({ publicMetadata: session.publicMetadata }) },
   }),
 }));
@@ -44,7 +44,7 @@ const putSeller = (id, body) =>
       body: JSON.stringify(body),
       headers: { 'content-type': 'application/json' },
     }),
-    { params: { id } }
+    { params: Promise.resolve({ id }) }
   );
 
 const businessNames = ({ sellers }) => sellers.map(seller => seller.businessName);

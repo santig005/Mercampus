@@ -35,7 +35,7 @@ vi.mock('@clerk/nextjs/server', async importOriginal => {
       });
       return handler(auth, req);
     },
-    clerkClient: () => ({
+    clerkClient: async () => ({
       users: { getUser: async () => clerkUser },
     }),
   };

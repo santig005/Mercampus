@@ -22,7 +22,7 @@ const media = vi.hoisted(() => ({
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: session.userId }),
-  clerkClient: () => ({
+  clerkClient: async () => ({
     users: {
       getUser: async id => {
         if (id !== session.userId) {

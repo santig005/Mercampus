@@ -34,7 +34,7 @@ import { daysES } from '@/utils/resources/days';
 // signed-out buyers), but answers with PUBLIC_SELLER_FIELDS instead of the
 // whole document, which carried the owner's `userId` and the moderation state.
 export async function GET(req, { params }) {
-    const parsedId = sellerIdSchema.safeParse(params.id);
+    const parsedId = sellerIdSchema.safeParse((await params).id);
     if (!parsedId.success) {
       return invalidPayload(parsedId.error);
     }
@@ -89,18 +89,19 @@ export async function PUT(req, { params }) {
         return invalidPayload(parsed.error);
       }
       const data = parsed.data;
+      const { id } = await params;
       let seller;
-      if (params.id.includes('@')) {
+      if (id.includes('@')) {
           // Identifies the seller by their owner's email. If the email is
           // the session's own, the seller is the one the User already
           // references: no need to look it up again.
-          const user = await verifySellerEmail(params.id);
+          const user = await verifySellerEmail(id);
           seller = user.sellerId
             ? await Seller.findByIdAndUpdate(user.sellerId, data, { new: true })
             : null;
       } else {
-          await verifySellerId(params.id);
-          seller = await Seller.findByIdAndUpdate(params.id, data, { new: true });
+          await verifySellerId(id);
+          seller = await Seller.findByIdAndUpdate(id, data, { new: true });
       }
 
       if (!seller) {

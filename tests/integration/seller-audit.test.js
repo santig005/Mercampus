@@ -10,7 +10,7 @@ const session = vi.hoisted(() => ({ userId: null, publicMetadata: {} }));
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: session.userId }),
-  clerkClient: () => ({
+  clerkClient: async () => ({
     users: {
       getUser: async id => {
         if (id !== session.userId) {
@@ -47,12 +47,12 @@ const patchApproval = (id, body) =>
       body: JSON.stringify(body),
       headers: { 'content-type': 'application/json' },
     }),
-    { params: { id } }
+    { params: Promise.resolve({ id }) }
   );
 
 const getHistory = id =>
   historyRoute.GET(new Request('http://localhost/api/sellers/admin/x/history'), {
-    params: { id },
+    params: Promise.resolve({ id }),
   });
 
 const approvedOf = async id => (await Seller.findById(id).lean()).approved;
