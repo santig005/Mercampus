@@ -591,5 +591,9 @@
     "genericError": "No se pudo enviar el reporte. Intenta de nuevo.",
     "tooManyRequests": "Demasiados reportes. Espera un momento antes de volver a intentarlo.",
     "close": "Cerrar"
+  },
+  "LinkPreview": {
+    "productNoDescription": "A la venta en Mercampus.",
+    "sellerNoDescription": "Conócelo en Mercampus."
   }
 }
