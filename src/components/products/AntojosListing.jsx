@@ -23,7 +23,7 @@ import React from 'react';
 // page cannot, which is why /antojos rendered the root layout's default
 // title and description. The greeting is now the page's <h1>; it was an
 // <h2> with no <h1> above it, so the listing had no page heading at all.
-const AntojosListing = () => {
+const AntojosListing = ({ initialPage }) => {
   const firstName = useGreetingName();
   const t = useTranslations('Antojos');
   return (
@@ -59,7 +59,7 @@ const AntojosListing = () => {
             bg-primary (rinde blanco fijo via override en main.css). */}
         <h2 className='title w-full bg-primary dark:bg-base-100 px-2'>{t('allHeading')}</h2>
         <div className='px-2'>
-          <ProductGrid />
+          <ProductGrid initialPage={initialPage} />
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@ import type { ProductDoc } from '@/utils/models/productSchema';
 import type { SellerDoc } from '@/utils/models/sellerSchema';
 
 /** A lean product whose `sellerId` has been populated with its seller. */
-type PopulatedProduct = Omit<ProductDoc, 'sellerId'> & {
+export type PopulatedProduct = Omit<ProductDoc, 'sellerId'> & {
   _id: Types.ObjectId;
   sellerId: SellerDoc & { _id: Types.ObjectId };
 };
