@@ -43,9 +43,10 @@ const clerkError = code =>
 
 // `hidden`: jsdom hides a <dialog> opened with daisyUI's class instead of `open`.
 const button = name => screen.getByRole('button', { name, hidden: true });
+// Empty when there is none: the dialog is not rendered while closed (T-201).
 const alertText = () =>
   screen
-    .getAllByRole('alert', { hidden: true })
+    .queryAllByRole('alert', { hidden: true })
     .map(node => node.querySelector('p').textContent)
     .join('');
 

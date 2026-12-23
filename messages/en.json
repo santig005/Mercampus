@@ -89,7 +89,12 @@
     "placeholderAntojos": "Search for your craving",
     "placeholderMarketplace": "Search the marketplace"
   },
+  "LoadError": {
+    "retry": "Try again"
+  },
   "ProductGrid": {
+    "loadError": "We couldn't load the products. Check your connection and try again.",
+    "loadMoreError": "We couldn't load more products.",
     "filterAvailabilityLabel": "Filter by availability",
     "sortLabel": "Sort products",
     "sortOptions": {
@@ -137,6 +142,7 @@
     "marketplaceTab": "🛍️ Marketplace"
   },
   "SellerGrid": {
+    "loadError": "We couldn't load the sellers. Check your connection and try again.",
     "emptyHeading": "No sellers available",
     "emptyAntojos": "There are no sellers registered in antojos for your university right now.",
     "emptyMarketplace": "There are no sellers registered in the marketplace for your university right now."
@@ -485,6 +491,7 @@
     "beauty": "Beauty"
   },
   "SellerProductsBySection": {
+    "loadError": "We couldn't load this seller's products. Check your connection and try again.",
     "empty": "This seller has no products available yet.",
     "antojosHeading": "🍕 Cravings ({count, plural, one {# product} other {# products}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# product} other {# products}})"
