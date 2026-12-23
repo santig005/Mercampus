@@ -28,7 +28,7 @@ import { Seller } from '@/utils/models/sellerSchema';
  * redundant with it - it is what makes the handler safe on its own, so that a
  * future change to the matcher cannot silently open it.
  */
-export async function PATCH(req, { params }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const parsedId = sellerIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);

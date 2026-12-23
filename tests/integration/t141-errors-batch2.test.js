@@ -38,10 +38,10 @@ let ids;
 
 beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
-  sellerRoute = await import('@/app/api/sellers/[id]/route.js');
-  sellersRoute = await import('@/app/api/sellers/route.js');
-  productsRoute = await import('@/app/api/products/route.js');
-  availabilityRoute = await import('@/app/api/sellers/availability/route.js');
+  sellerRoute = await import('@/app/api/sellers/[id]/route');
+  sellersRoute = await import('@/app/api/sellers/route');
+  productsRoute = await import('@/app/api/products/route');
+  availabilityRoute = await import('@/app/api/sellers/availability/route');
   ({ Seller } = await import('@/utils/models/sellerSchema'));
   ({ Product } = await import('@/utils/models/productSchema'));
 }, 120_000);

@@ -33,7 +33,7 @@ const read = async () => {
 describe('GET /api/products/mine (T-166)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    route = await import('@/app/api/products/mine/route.js');
+    route = await import('@/app/api/products/mine/route');
     ({ Product } = await import('@/utils/models/productSchema'));
     ({ Schedule } = await import('@/utils/models/scheduleSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));

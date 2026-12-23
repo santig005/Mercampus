@@ -13,8 +13,8 @@ let sellersRoute;
 describe('schedules without N+1', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productsRoute = await import('@/app/api/products/route.js');
-    sellersRoute = await import('@/app/api/sellers/route.js');
+    productsRoute = await import('@/app/api/products/route');
+    sellersRoute = await import('@/app/api/sellers/route');
   }, 120_000);
 
   afterAll(async () => {

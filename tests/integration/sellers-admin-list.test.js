@@ -47,7 +47,7 @@ let listRoute;
 describe('T-133 · GET /api/sellers/admin checks for itself', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    listRoute = await import('@/app/api/sellers/admin/route.js');
+    listRoute = await import('@/app/api/sellers/admin/route');
   }, 120_000);
 
   afterAll(async () => {
