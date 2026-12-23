@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { startTransition, useEffect, useOptimistic } from 'react';
 import { categoriesList } from '@/utils/categoriesList';
 import { marketplaceCategoriesList } from '@/utils/marketplaceCategoriesList';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,12 +10,15 @@ import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
 const DEFAULT_CATEGORY = 'Todos';
 
 export default function CategoryGrid({ section = 'antojos' }) {
-  const [activeCategory, setActiveCategory] = useLocalStorage(
-    `category_${section}`,
-    DEFAULT_CATEGORY
-  );
+  const [, rememberCategory] = useLocalStorage(`category_${section}`, DEFAULT_CATEGORY);
   const router = useRouter();
   const searchParams = useSearchParams();
+  // T-200: the lit chip is the category in the address, the one the list below
+  // is showing, so Back and Forward move it too. Optimistic because the address
+  // only changes once the server has answered.
+  const [activeCategory, showCategory] = useOptimistic(
+    searchParams.get('category') || DEFAULT_CATEGORY
+  );
   // `category.name` stays the stored Spanish value everywhere below - the
   // URL (?category=Dulces), localStorage and the API filter all key off it.
   // Only the chip's visible text follows the locale.
@@ -27,12 +30,12 @@ export default function CategoryGrid({ section = 'antojos' }) {
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
     const currentCategory = params.get('category');
-    // T-163: read here, not from `activeCategory`, which is still the default
-    // when this effect runs on the first load of the page.
+    // T-163: read here, not from the hook, which still has the default when this
+    // effect runs on the first load of the page.
     const savedCategory = readLocalStorage(`category_${section}`, DEFAULT_CATEGORY);
 
     if (currentCategory) {
-      setActiveCategory(currentCategory);
+      rememberCategory(currentCategory);
     } else if (savedCategory && savedCategory !== DEFAULT_CATEGORY) {
       params.set('category', savedCategory);
       router.replace(`?${params.toString()}`);
@@ -40,7 +43,7 @@ export default function CategoryGrid({ section = 'antojos' }) {
   }, [section]);
 
   const handleChangeCategory = category => {
-    setActiveCategory(category);
+    rememberCategory(category);
     const params = new URLSearchParams(searchParams.toString());
 
     if (category !== DEFAULT_CATEGORY) {
@@ -49,7 +52,10 @@ export default function CategoryGrid({ section = 'antojos' }) {
       params.delete('category');
     }
 
-    router.push(`?${params.toString()}`);
+    startTransition(() => {
+      showCategory(category);
+      router.push(`?${params.toString()}`);
+    });
   };
 
   return (
