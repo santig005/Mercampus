@@ -131,6 +131,13 @@ npm run seed
 you pass `--yes` — that guard exists on purpose, to keep a misconfigured
 `MONGO_URI` from wiping a shared database. Don't remove it.
 
+## Backups
+
+`npm run backup:db` saves the database and `npm run backup:images` the ImageKit
+files, both under `backups/` (gitignored: it is real people's data). To bring a
+database back, follow
+**[Restoring the database](docs/runbooks/restore-database.md)**.
+
 ## Running the tests
 
 ```bash
