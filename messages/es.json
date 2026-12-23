@@ -296,6 +296,8 @@
     "yourBusinessFallback": "tu negocio",
     "antojosSectionHeading": "Antojos ({count} productos)",
     "marketplaceSectionHeading": "Marketplace ({count} productos)",
+    "productError": "No se pudo cambiar la disponibilidad de {name}, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
+    "sellerError": "No se pudo cambiar tu disponibilidad, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
     "loadingProducts": "Cargando productos..."
   },
   "EditProductForm": {
@@ -374,6 +376,8 @@
     "logoTitle": "Logo de tu Negocio o foto de ti",
     "saveButton": "Guardar Cambios",
     "updateError": "Error al actualizar el perfil del vendedor.",
+    "visibilityError": "No se pudo cambiar la visibilidad de tu tienda, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
+    "overrideError": "No se pudo cambiar la apertura extraordinaria, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
     "availabilityError": "No se pudo cambiar tu disponibilidad, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo."
   },
   "Schedule": {

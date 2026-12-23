@@ -296,6 +296,8 @@
     "yourBusinessFallback": "your business",
     "antojosSectionHeading": "Antojos ({count} products)",
     "marketplaceSectionHeading": "Marketplace ({count} products)",
+    "productError": "The availability of {name} could not be changed, so it stays as it was. Check your connection and try again.",
+    "sellerError": "Your availability could not be changed, so it stays as it was. Check your connection and try again.",
     "loadingProducts": "Loading products..."
   },
   "EditProductForm": {
@@ -374,6 +376,8 @@
     "logoTitle": "Your Business Logo or a Photo of You",
     "saveButton": "Save Changes",
     "updateError": "There was a problem updating the seller profile.",
+    "visibilityError": "Your store's visibility could not be changed, so it stays as it was. Check your connection and try again.",
+    "overrideError": "The extraordinary opening could not be changed, so it stays as it was. Check your connection and try again.",
     "availabilityError": "Your availability could not be changed, so it stays as it was. Check your connection and try again."
   },
   "Schedule": {

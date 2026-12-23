@@ -230,9 +230,9 @@ export default function EditProductForm({ product: initialProduct }) {
               />
 
               <>
-                <label className='block text-lg font-semibold mb-2'>
+                <p className='text-lg font-semibold mb-2'>
                   {t('availabilityLabel')}
-                </label>
+                </p>
                 <div className='flex items-center justify-between'>
                   <AvailabilityBadge availability={product.availability} />
                   <div className='flex items-center justify-between mt-2'>
@@ -241,6 +241,7 @@ export default function EditProductForm({ product: initialProduct }) {
                       onToggle={() =>
                         setField('availability', !product.availability)
                       }
+                      label={t('availabilityLabel')}
                     />
                   </div>
                 </div>

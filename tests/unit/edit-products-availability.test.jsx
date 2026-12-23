@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -107,5 +107,111 @@ describe('availability on the seller product list (T-192)', () => {
 
     await waitFor(() => expect(sellerBadge().getByText('Disponible')).toBeTruthy());
     expect(sellerSwitch().checked).toBe(true);
+  });
+});
+
+// A write the test answers by hand, so what happens meanwhile can be seen.
+const deferred = mock => {
+  const calls = [];
+  mock.mockImplementation(
+    () => new Promise((resolve, reject) => calls.push({ resolve, reject }))
+  );
+  return calls;
+};
+const settle = action => act(async () => action());
+const alerts = () => screen.queryAllByRole('alert').map(alert => alert.textContent);
+
+describe('a switch that fails says so in place (T-205)', () => {
+  const productError = messages.EditProductsPage.productError.replace('{name}', 'Arepa');
+  const { sellerError } = messages.EditProductsPage;
+
+  it("a product's: once the real state is known, beside that product", async () => {
+    await show();
+    const write = deferred(updateProduct);
+    fireEvent.click(productSwitch());
+    expect(productSwitch().getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(productSwitch());
+    expect(updateProduct).toHaveBeenCalledTimes(1);
+    expect(alerts()).toEqual([]);
+
+    await settle(() => write[0].reject(new Error('500')));
+    expect(alerts()).toEqual([productError]);
+    expect(productSwitch().checked).toBe(true);
+    expect(productSwitch().hasAttribute('aria-disabled')).toBe(false);
+
+    // The message leaves with the next try.
+    fireEvent.click(productSwitch());
+    expect(alerts()).toEqual([]);
+    await settle(() => write[1].resolve({}));
+    expect(productSwitch().checked).toBe(false);
+    expect(alerts()).toEqual([]);
+  });
+
+  it('says it too when asking for the real state fails', async () => {
+    await show();
+    updateProduct.mockRejectedValue(new Error('offline'));
+    getOwnProducts.mockRejectedValue(new Error('offline'));
+    fireEvent.click(productSwitch());
+    await waitFor(() => expect(alerts()).toEqual([productError]));
+    expect(productSwitch().checked).toBe(true);
+  });
+
+  it('says nothing when the change had landed after all', async () => {
+    await show();
+    updateProduct.mockRejectedValue(new Error('timeout'));
+    getOwnProducts.mockResolvedValue({ products: [arepa(false)] });
+    fireEvent.click(productSwitch());
+    await waitFor(() => expect(productSwitch().hasAttribute('aria-disabled')).toBe(false));
+    expect(productSwitch().checked).toBe(false);
+    expect(alerts()).toEqual([]);
+  });
+
+  it('one product failing leaves another one, still being saved, alone', async () => {
+    const cafe = { ...arepa(), _id: 'p2', name: 'Café' };
+    getOwnProducts.mockResolvedValue({ products: [arepa(), cafe] });
+    await show();
+    const cafeSwitch = () => screen.getByRole('checkbox', { name: /Café/ });
+    const writes = deferred(updateProduct);
+    fireEvent.click(productSwitch());
+    fireEvent.click(cafeSwitch());
+    expect(updateProduct).toHaveBeenCalledTimes(2);
+
+    // The server still has Café on: its write has not been answered yet.
+    await settle(() => writes[0].reject(new Error('500')));
+    expect(productSwitch().checked).toBe(true);
+    expect(cafeSwitch().checked).toBe(false);
+    expect(cafeSwitch().getAttribute('aria-disabled')).toBe('true');
+    await settle(() => writes[1].resolve({}));
+    expect(cafeSwitch().checked).toBe(false);
+    expect(alerts()).toEqual([productError]);
+  });
+
+  it("the store's: goes back, says so, and waits for its own request only", async () => {
+    await show();
+    const writes = deferred(updateSeller);
+    fireEvent.click(sellerSwitch());
+    fireEvent.click(sellerSwitch());
+    expect(updateSeller).toHaveBeenCalledTimes(1);
+    expect(sellerSwitch().getAttribute('aria-disabled')).toBe('true');
+    expect(productSwitch().hasAttribute('aria-disabled')).toBe(false);
+
+    await settle(() => writes[0].reject(new Error('500')));
+    expect(alerts()).toEqual([sellerError]);
+    expect(sellerSwitch().checked).toBe(true);
+
+    fireEvent.click(sellerSwitch());
+    expect(alerts()).toEqual([]);
+    await settle(() => writes[1].resolve({}));
+    expect(sellerSwitch().checked).toBe(false);
+  });
+
+  it("the store's switch does not reload the products over one being saved", async () => {
+    await show();
+    deferred(updateProduct);
+    updateSeller.mockResolvedValue({});
+    fireEvent.click(productSwitch());
+    fireEvent.click(sellerSwitch());
+    await settle(() => {});
+    expect(productSwitch().checked).toBe(false);
   });
 });
