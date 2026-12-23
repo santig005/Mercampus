@@ -11,7 +11,7 @@ import { DAY_KEYS } from '@/utils/resources/days';
 //
 // T-192: green and red are the pairs of the availability filter (T-128, see
 // main.css). The old ones measured 1.9:1 (green, light) and 2.7:1 (red, dark).
-const TONES = {
+export const TONES = {
   available: 'bg-[#DCEEDF] text-[#1F6B3A] dark:bg-[#23372A] dark:text-[#8FD8A6]',
   off: 'bg-[#F7DFDB] text-[#9A3B2A] dark:bg-[#3A2620] dark:text-[#E8A28F]',
   closed: 'bg-[#ff950b]/15 text-[#c96f00] dark:text-[#ffa733]',

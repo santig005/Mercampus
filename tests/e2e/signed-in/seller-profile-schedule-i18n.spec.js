@@ -12,7 +12,7 @@ test.describe('i18n on the seller profile/schedule zone (T-81)', () => {
     await expect(page.getByRole('heading', { name: 'Edita tu perfil' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByLabel('Nombre del Negocio')).toHaveValue('Arepas El Parche');
-    await expect(page.getByText('Mi disponibilidad')).toBeVisible();
+    await expect(page.getByText('Mi tienda ahora')).toBeVisible();
     await expect(page.getByText('Visibilidad de mi tienda')).toBeVisible();
     await expect(page.getByText('Apertura extraordinaria')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Guardar Cambios' })).toBeVisible();
@@ -30,7 +30,7 @@ test.describe('i18n on the seller profile/schedule zone (T-81)', () => {
     await expect(page.getByRole('heading', { name: 'Edit your profile' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByLabel('Business Name')).toHaveValue('Arepas El Parche');
-    await expect(page.getByText('My availability')).toBeVisible();
+    await expect(page.getByText('My store now')).toBeVisible();
     await expect(page.getByText("My store's visibility")).toBeVisible();
     await expect(page.getByText('Extraordinary opening')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save Changes' })).toBeVisible();

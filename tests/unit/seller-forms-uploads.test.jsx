@@ -18,6 +18,8 @@ const { router, compress } = vi.hoisted(() => ({
   router: { push: vi.fn() },
   compress: vi.fn(),
 }));
+// The store's status reads it on its own; these tests are about the forms.
+vi.mock('@/services/scheduleService', () => ({ getSchedules: async () => ({ schedules: [] }) }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/lib/compressImageForUpload', () => ({ compressImageForUpload: compress }));
 
