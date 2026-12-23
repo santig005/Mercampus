@@ -1,5 +1,8 @@
 import { logger } from '@/lib/logger';
 import { AuthenticateWithRedirectCallback } from '@clerk/nextjs';
+import { privatePageTitle } from '@/lib/page-metadata';
+
+export const generateMetadata = privatePageTitle('callback');
 
 export default function SSOCallback() {
   logger.debug('testing');
