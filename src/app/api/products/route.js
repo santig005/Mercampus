@@ -9,8 +9,6 @@ import { listProducts } from '@/server/products/listProducts';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 
 export async function GET(req) {
-  await connectDB();
-
   const url = new URL(req.url);
   const parsedQuery = productQuerySchema.safeParse(
     Object.fromEntries(url.searchParams)
@@ -19,7 +17,13 @@ export async function GET(req) {
     return invalidPayload(parsedQuery.error);
   }
 
-  return NextResponse.json(await listProducts(parsedQuery.data), { status: 200 });
+  try {
+    await connectDB();
+
+    return NextResponse.json(await listProducts(parsedQuery.data), { status: 200 });
+  } catch (error) {
+    return errorResponse(error, 'GET /api/products', { bodyKey: 'message' });
+  }
 }
 
 export async function POST(req) {
