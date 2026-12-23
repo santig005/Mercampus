@@ -48,6 +48,11 @@ export const RATE_LIMITS = {
   // that bucket is the stricter of the two.
   reportAuthenticated: { limit: 10, windowMs: 10 * MINUTE },
   reportAnonymous: { limit: 3, windowMs: 10 * MINUTE },
+  // T-41 prototype. Opening conversations is what a spammer needs, so it is far
+  // tighter than replying inside one. Polling reads are not counted: each count
+  // is a write, and there is one read every few seconds per open thread.
+  chatStart: { limit: 10, windowMs: 60 * MINUTE },
+  chatMessage: { limit: 20, windowMs: MINUTE },
 } as const;
 
 export type RateLimitScope = keyof typeof RATE_LIMITS;
