@@ -5,7 +5,7 @@ import { Product } from '@/utils/models/productSchema';
 import { User } from '@/utils/models/userSchema';
 import { Schedule } from '@/utils/models/scheduleSchema';
 import { daysES } from '@/utils/resources/days';
-import { getSchedulesBySeller, withDayNames } from '@/utils/lib/schedules';
+import { getSchedulesBySeller } from '@/utils/lib/schedules';
 import {
   AVAILABILITY_PHASES,
   createProductSchema,
@@ -15,8 +15,8 @@ import {
 import { SORT_CONFIGS } from '@/lib/sorting/product-sort';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
 import { publicSellerFilter } from '@/lib/public-visibility';
-import { productAvailability } from '@/lib/store-availability';
 import { getAvailableSellerIds } from '@/server/products/availableSellers';
+import { toPublicProduct } from '@/server/products/publicProduct';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 import { buildAccentInsensitiveRegex } from '@/utils/lib/search';
 // Not used by name, but the import registers the model with Mongoose and the
@@ -204,25 +204,14 @@ const getPopulatedProducts = async (approvedProducts, now) => {
 
   // .lean() already returns plain objects, not Mongoose documents: calling
   // .toObject() here is unnecessary (and wrong).
-  return approvedProducts.map(product => {
-    const schedules = schedulesBySeller.get(product.sellerId._id.toString()) ?? [];
-    return {
-      ...product,
-      schedules: withDayNames(schedules),
-      // T-122: computed from the numeric days, before withDayNames swaps them.
-      // T-123: with the request's own clock, so the badge matches the block.
-      // T-83: `product.sellerId` is the populated seller (no `.select()`
-      // restricting the query above), so a seller without this field simply
-      // hands back `undefined` here - treated as "no override", same as an
-      // old document would be.
-      availabilityStatus: productAvailability(
-        product.availability,
-        schedules,
-        now,
-        product.sellerId.availabilityOverrideUntil
-      ),
-    };
-  });
+  // T-123: with the request's own clock, so the badge matches the block.
+  return approvedProducts.map(product =>
+    toPublicProduct(
+      product,
+      schedulesBySeller.get(product.sellerId._id.toString()) ?? [],
+      now
+    )
+  );
 };
 
 export async function POST(req) {

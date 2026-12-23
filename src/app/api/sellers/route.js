@@ -5,10 +5,10 @@ import { Schedule } from '@/utils/models/scheduleSchema';
 import { User } from '@/utils/models/userSchema';
 import { auth } from '@clerk/nextjs/server';
 import { daysES } from '@/utils/resources/days';
-import { getSchedulesBySeller, withDayNames } from '@/utils/lib/schedules';
+import { getSchedulesBySeller, publicSchedules } from '@/utils/lib/schedules';
 import { createSellerSchema } from '@/lib/validators/seller';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
-import { publicSellerFilter } from '@/lib/public-visibility';
+import { publicSellerFilter, toPublicSeller } from '@/lib/public-visibility';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 
 export async function GET(req) {
@@ -86,9 +86,11 @@ export async function GET(req) {
       sellers.map(seller => seller._id)
     );
 
+    // T-184: trimmed here and not in the query, because the university filter
+    // above reads a field that is not public.
     const transformedSellers = sellers.map(seller => ({
-      ...seller.toObject(),
-      schedules: withDayNames(
+      ...toPublicSeller(seller.toObject()),
+      schedules: publicSchedules(
         schedulesBySeller.get(seller._id.toString()) ?? []
       ),
     }));
