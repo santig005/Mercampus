@@ -19,6 +19,7 @@ const PENDING_OWNER = 'user_seed_laura';
 const BUYER = 'user_seed_ana';
 
 let route;
+let Product;
 let Schedule;
 let Seller;
 let ids;
@@ -33,6 +34,7 @@ describe('GET /api/products/mine (T-166)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
     route = await import('@/app/api/products/mine/route.js');
+    ({ Product } = await import('@/utils/models/productSchema'));
     ({ Schedule } = await import('@/utils/models/scheduleSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
@@ -105,5 +107,15 @@ describe('GET /api/products/mine (T-166)', () => {
       availabilityOverrideUntil: new Date(Date.now() + 60 * 60 * 1000),
     });
     expect(await status()).toEqual({ state: 'available' });
+  });
+
+  it('says what the badge will be once a switched-off product is on (T-192)', async () => {
+    await Schedule.deleteMany({ sellerId: ids.approvedSeller });
+    await Product.updateMany({ sellerId: ids.approvedSeller }, { availability: false });
+    session.userId = APPROVED_OWNER;
+
+    const [product] = await read();
+    expect(product.availabilityStatus).toEqual({ state: 'off' });
+    expect(product.statusWhenOn).toEqual({ state: 'no-schedule' });
   });
 });
