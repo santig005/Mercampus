@@ -179,7 +179,7 @@ src/
   models/         Mongoose schemas — target (currently src/utils/models/,
                   no open task is assigned to move it; see CLAUDE.md, T-140)
 scripts/          one-off scripts and migrations
-tests/            unit/integration (Vitest) and e2e (Playwright)
+tests/            unit/integration (Vitest), e2e and visual (Playwright)
 ```
 
 `server/` and `lib/` are where most new code goes, but `services/` is not
