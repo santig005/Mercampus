@@ -103,6 +103,11 @@ describe('user.deleted', () => {
     expect(mocks.deleteUser.mock.calls).toEqual([['user_1']]);
   });
 
+  it('deletes nobody without an id', async () => {
+    expect(await send({ type: 'user.deleted', data: { deleted: true } })).toEqual([200, '']);
+    untouched();
+  });
+
   it('400 when it fails', async () => {
     mocks.deleteUser.mockRejectedValue(new Error('down'));
     expect(await send({ type: 'user.deleted', data: { id: 'user_1' } })).toEqual([

@@ -86,6 +86,8 @@ export async function POST(req: Request) {
 
   if (eventType === "user.deleted") {
     const { id } = evt?.data;
+    // An undefined id would match the users that have no clerkId.
+    if (!id) return new Response("", { status: 200 });
     try {
       await deleteUser(id);
       return new Response("User is deleted", { status: 200 });

@@ -38,7 +38,7 @@ export const createOrUpdateUser = async (
   );
 };
 
-export const deleteUser = async (id: string | undefined) => {
+export const deleteUser = async (id: string) => {
   await connectDB();
   return User.findOneAndDelete({ clerkId: id });
 };
