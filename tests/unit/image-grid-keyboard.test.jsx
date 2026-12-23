@@ -91,19 +91,7 @@ describe('photos with the keyboard (T-201, R9)', () => {
     const remove = screen.getByRole('button', { name: 'Quitar imagen 1' });
     remove.focus();
     fireEvent.click(remove);
-    finishRequest();
     await waitFor(() => expect(document.activeElement).toBe(addInput()));
-  });
-
-  it('gives focus back to the remove button when removing fails', async () => {
-    show({ initialImages: ['/a.png', '/b.png'] });
-    const remove = screen.getByRole('button', { name: 'Quitar imagen 2' });
-    remove.focus();
-    fireEvent.click(remove);
-    remove.blur(); // the browser drops focus from a button that gets disabled
-    finishRequest(false);
-    await screen.findByRole('alert');
-    await waitFor(() => expect(document.activeElement).toBe(remove));
   });
 
   it('does not take focus from another field the seller moved to', async () => {

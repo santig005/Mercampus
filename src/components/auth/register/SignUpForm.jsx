@@ -1,9 +1,10 @@
 'use client';
 import { logger } from '@/lib/logger';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { ClerkLoaded, ClerkLoading, useSignUp } from '@clerk/nextjs';
+import React, { useState } from 'react';
+import { useSignUp } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
+import CodeBoxes from '@/components/auth/CodeBoxes';
 import ProvidersButton from '@/components/auth/ProvidersButton';
 import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
@@ -17,11 +18,11 @@ import { IoIosWarning } from 'react-icons/io';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
+import { useHydrated } from '@/utils/hooks/useHydrated';
 import {
   assertAnswered,
   authErrorCode,
   authErrorMessage,
-  pastedCode,
   safeRedirectPath,
   splitFullName,
   withRedirect,
@@ -32,6 +33,9 @@ export default function SignUpForm({ redirectUrl }) {
   const tErrors = useTranslations('AuthErrors');
   const locale = useLocale();
   const { isLoaded, signUp, setActive } = useSignUp();
+  // T-217: Clerk can be ready before React, whose first render must still be
+  // the spinner the server sent.
+  const showForm = useHydrated() && isLoaded;
   const [userName, setUserName] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
   const [password, setPassword] = useState('');
@@ -56,8 +60,6 @@ export default function SignUpForm({ redirectUrl }) {
   const [verifying, setVerifying] = useState(false);
   const [verification, setVerification] = useState(false);
 
-  // One ref per input
-  const codeInputRefs = useRef([]);
   const [code, setCode] = useState('');
 
   // Where to go once there is a session. The page they asked for gets a full
@@ -179,44 +181,6 @@ export default function SignUpForm({ redirectUrl }) {
     setLoading(false);
   };
 
-  // Handle a change in the inputs
-  const handleInput = (e, index) => {
-    const value = e.target.value.slice(0, 1); // Only one digit
-    if (!/^\d*$/.test(value)) return; // Digits only
-
-    // Update the whole code string
-    const newCodeArray = code.split('');
-    newCodeArray[index] = value;
-    const newCode = newCodeArray.join('');
-    setCode(newCode);
-
-    // Move focus to the next input unless this is the last one
-    if (value && index < 5) {
-      codeInputRefs.current[index + 1].focus();
-    }
-
-    // Check whether every field is filled and submit the code automatically
-    // if (newCode.length === 6 && !newCode.includes('')) {
-    //   handleVerify(newCode); // calls the verify function with the code
-    // }
-  };
-
-  // Pasting the code in any box fills them all.
-  const handlePaste = e => {
-    e.preventDefault();
-    const pasted = pastedCode(e.clipboardData.getData('text'));
-    if (!pasted) return;
-    setCode(pasted);
-    codeInputRefs.current[pasted.length - 1].focus();
-  };
-
-  // Handle keys (delete and navigation)
-  const handleKeyDown = (e, index) => {
-    if (e.key === 'Backspace' && !code[index] && index > 0) {
-      codeInputRefs.current[index - 1].focus();
-    }
-  };
-
   return (
     <>
       <div className='flex flex-col h-dvh relative'>
@@ -232,24 +196,13 @@ export default function SignUpForm({ redirectUrl }) {
                   email: () => <span className='text-green-500'>{emailAddress}</span>,
                 })}
               </p>
-              <div className='flex gap-2 justify-center mt-4'>
-                {[0, 1, 2, 3, 4, 5].map(index => (
-                  <input
-                    className='text-2xl size-12 p-2 rounded-lg border border-base-300 focus-within:shadow-md focus-within:border-primary text-center'
-                    key={index}
-                    type='number'
-                    aria-label={t('codeDigit', { index: index + 1 })}
-                    maxLength={1}
-                    onChange={e => handleInput(e, index)}
-                    ref={el => (codeInputRefs.current[index] = el)}
-                    value={code[index] || ''} // Show the current value in each input
-                    autoFocus={index === 0}
-                    onKeyDown={e => handleKeyDown(e, index)}
-                    onPaste={handlePaste}
-                    disabled={loading}
-                  />
-                ))}
-              </div>
+              <CodeBoxes
+                code={code}
+                onChange={setCode}
+                label={index => t('codeDigit', { index })}
+                disabled={loading}
+                autoFocus
+              />
               <SubmitButton
                 type='button'
                 className='btn-primary mt-4 w-full'
@@ -298,12 +251,7 @@ export default function SignUpForm({ redirectUrl }) {
             {/* T-163: the page is server-rendered, the form is not. Submitting
                 it before React is running would be a native GET, with the
                 password in the URL. */}
-            <ClerkLoading>
-              <div className='flex justify-center py-16'>
-                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
-              </div>
-            </ClerkLoading>
-            <ClerkLoaded>
+            {showForm ? (
               <form onSubmit={handleSubmit}>
                 <div className='flex flex-col gap-7'>
                   <InputFields
@@ -434,7 +382,11 @@ export default function SignUpForm({ redirectUrl }) {
                   </SubmitButton>
                 </div>
               </form>
-            </ClerkLoaded>
+            ) : (
+              <div className='flex justify-center py-16'>
+                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
+              </div>
+            )}
             {/* <div className='divider'>O también puedes</div>
             <div className='flex flex-col gap-3'>
               <ProvidersButton />

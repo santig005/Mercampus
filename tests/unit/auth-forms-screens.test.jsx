@@ -66,7 +66,7 @@ const type = (container, values) => {
 };
 const typeCode = container =>
   container
-    .querySelectorAll('input[type=number]')
+    .querySelectorAll('input[inputmode=numeric]')
     .forEach((field, i) => fireEvent.change(field, { target: { value: String(i + 1) } }));
 
 // Each step leaves the form right after pressing its button.
@@ -335,7 +335,7 @@ describe('T-210 · the six boxes of the code', () => {
       await STEPS['recovery email'].press({ locale });
     },
   };
-  const boxes = () => screen.getAllByRole('spinbutton', { hidden: true });
+  const boxes = () => [...document.querySelectorAll('input[inputmode=numeric]')];
   // Off while the request that shows them ends.
   const ready = async () => {
     await waitFor(() => expect(boxes().every(box => !box.disabled)).toBe(true));
@@ -374,6 +374,64 @@ describe('T-210 · the six boxes of the code', () => {
       paste(boxes()[0], '12');
       paste(boxes()[0], 'hola');
       expect(values()).toBe('12');
+    });
+  });
+
+  // What a phone's keyboard does with the code it offers: one input event with
+  // all of it. `data` is what was inserted, and iOS does not always give it.
+  const insert = (box, data, value = box.value + data) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, value);
+    fireEvent(box, new InputEvent('input', { bubbles: true, data }));
+  };
+
+  describe.each(Object.keys(open))('T-217 · %s', name => {
+    beforeEach(async () => {
+      await open[name]('es');
+      await ready();
+    });
+
+    it('only the first box asks the phone for the code, and none cuts it short', () => {
+      expect(boxes().map(box => box.autocomplete)).toEqual(['one-time-code', ...Array(5).fill('off')]);
+      // The attribute is not allowed on type=number.
+      expect(boxes().map(box => box.type)).toEqual(Array(6).fill('text'));
+      expect(boxes().some(box => box.hasAttribute('maxlength'))).toBe(false);
+    });
+
+    it.each([
+      ['with what was inserted', '123456'],
+      ['without it', null],
+    ])('a code offered by the keyboard fills them all, %s', (_, data) => {
+      insert(boxes()[0], data, '123456');
+      expect(values()).toBe('123456');
+      expect(document.activeElement).toBe(boxes()[5]);
+    });
+
+    it('a new code replaces the one that was there', () => {
+      paste(boxes()[0], '999999');
+      insert(boxes()[0], '123456');
+      expect(values()).toBe('123456');
+      insert(boxes()[3], '654321', '6543214');
+      expect(values()).toBe('654321');
+    });
+
+    it('typing goes box by box, and only takes digits', () => {
+      boxes()[0].focus();
+      for (const digit of '123456') insert(document.activeElement, digit);
+      expect(values()).toBe('123456');
+      insert(boxes()[5], '7');
+      expect(values()).toBe('123456');
+      paste(boxes()[0], '12');
+      insert(boxes()[2], 'a');
+      expect(values()).toBe('12');
+    });
+
+    it('Backspace empties a box, and from an empty one goes back', () => {
+      paste(boxes()[0], '123');
+      insert(boxes()[2], null, '');
+      expect(values()).toBe('12');
+      boxes()[2].focus();
+      fireEvent.keyDown(boxes()[2], { key: 'Backspace' });
+      expect(document.activeElement).toBe(boxes()[1]);
     });
   });
 
