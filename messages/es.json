@@ -402,6 +402,7 @@
     "toggleAria": "Alternar modo oscuro"
   },
   "Navbar": {
+    "menu": "Menú",
     "signInAria": "Iniciar sesión"
   },
   "ProductModal": {

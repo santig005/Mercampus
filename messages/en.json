@@ -402,6 +402,7 @@
     "toggleAria": "Toggle dark mode"
   },
   "Navbar": {
+    "menu": "Menu",
     "signInAria": "Sign in"
   },
   "ProductModal": {

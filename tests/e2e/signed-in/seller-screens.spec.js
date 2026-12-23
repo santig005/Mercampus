@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from '../open-menu.js';
+
 // T-84. The first specs to run with a session, and the thing T-67 could not do:
 // its own "Done when" asked for the seller screens and Playwright had no way in,
 // so registration, profile edit, product CRUD and schedules were never audited.
@@ -43,7 +45,7 @@ test.describe('seller screens with a session (T-84)', () => {
 
   test('the sidebar shows the seller-only section', async ({ page }) => {
     await page.goto('/antojos');
-    await page.locator('label[for="my-dibujador"]').first().click();
+    await openMenu(page);
 
     // SideBar renders "Gestionar" only when seller?.approved is true, which
     // comes from the Mongo seller the session resolves to - not from Clerk.

@@ -8,7 +8,7 @@ export default async function AdminLayout({ children }) {
   const { userId } = await auth();
   return (
     <div className='drawer z-40'>
-      <input id='my-dibujador' type='checkbox' className='drawer-toggle' />
+      <input id='my-dibujador' type='checkbox' className='drawer-toggle hidden' />
       <div className='drawer-content'>
         <Layout>{children}</Layout>
       </div>

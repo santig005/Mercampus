@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from '../open-menu.js';
+
 // The seller-only "Gestionar" section of SideBar, in both locales. Runs with
 // the T-84 session (the seeded, approved owner of "Arepas El Parche"), the
 // only way that section renders at all. The signed-out half of the sidebar
@@ -27,7 +29,7 @@ test.describe('the seller section of the sidebar follows the page locale', () =>
     test(`${locale}: ${path}`, async ({ page }) => {
       const copy = COPY[locale];
       await page.goto(path);
-      await page.locator('label.btn-circle[for="my-dibujador"]').click();
+      await openMenu(page);
       const drawer = page.locator('.drawer-side');
 
       await expect(drawer.getByText(copy.heading, { exact: true })).toBeVisible();
