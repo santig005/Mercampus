@@ -1,5 +1,7 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+
+import { useThemeAttribute } from '@/utils/hooks/useThemeAttribute';
 
 // F46 (docs/audits/t-67/findings.md): react-select paints its control, menu
 // and option colors as inline styles, so Tailwind's `dark:` variants (and
@@ -54,33 +56,6 @@ function readThemeColors() {
 
   document.body.removeChild(probe);
   return colors;
-}
-
-// Tracks `<html data-theme>` at runtime - the same attribute ThemeToggle
-// flips on click and layout.jsx's anti-FOUC script sets on load - so
-// consumers re-render on a theme change without a full page reload. A
-// MutationObserver, not a click listener, because the toggle isn't the only
-// thing that can change it (the anti-FOUC script also accepts a `?theme=`
-// query param).
-function useThemeAttribute() {
-  const [theme, setTheme] = useState(() =>
-    typeof document !== 'undefined'
-      ? document.documentElement.getAttribute('data-theme') || 'light'
-      : 'light'
-  );
-
-  useEffect(() => {
-    const root = document.documentElement;
-    setTheme(root.getAttribute('data-theme') || 'light');
-
-    const observer = new MutationObserver(() => {
-      setTheme(root.getAttribute('data-theme') || 'light');
-    });
-    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, []);
-
-  return theme;
 }
 
 // react-select's `styles` prop: one function per part, each merging into the

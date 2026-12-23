@@ -1,8 +1,9 @@
 'use client';
 
 import { TbMoon, TbSun } from 'react-icons/tb';
-import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+
+import { useThemeAttribute } from '@/utils/hooks/useThemeAttribute';
 
 // T-73: a plain string in localStorage, not JSON.stringify as the rest of
 // the app does through useLocalStorage - layout.jsx's anti-FOUC script runs
@@ -13,13 +14,9 @@ const THEME_STORAGE_KEY = 'theme';
 
 export default function ThemeToggle() {
   const t = useTranslations('ThemeToggle');
-  // null until the first effect: we don't yet know which theme the anti-FOUC
-  // script applied before React mounted.
-  const [theme, setTheme] = useState(null);
-
-  useEffect(() => {
-    setTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  }, []);
+  // null until hydrated: the server doesn't know which theme the anti-FOUC
+  // script applies before React mounts.
+  const theme = useThemeAttribute();
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -30,7 +27,6 @@ export default function ThemeToggle() {
       // localStorage can fail (private mode, quota exceeded) - the theme
       // still changes for this load, it just won't persist to the next.
     }
-    setTheme(next);
   };
 
   const isDark = theme === 'dark';
