@@ -129,6 +129,7 @@ const ProductPage = ({ product, section = 'antojos' }) => {
             </h3>
             <div className='py-4'>
               <WhatsAppContactLink
+                place='product_page'
                 seller={seller}
                 product={product}
                 message={t('whatsappMessage', {

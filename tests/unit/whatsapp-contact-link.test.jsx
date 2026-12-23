@@ -65,21 +65,23 @@ const SELLER_EVENT = [
 ];
 
 const SCREENS = [
-  ['ProductPage', <ProductPage key='1' product={product} />, PRODUCT_LINK, PRODUCT_TEXT, PRODUCT_EVENT],
+  ['ProductPage', <ProductPage key='1' product={product} />, PRODUCT_LINK, PRODUCT_TEXT, PRODUCT_EVENT, { place: 'product_page', productId: product._id }],
   [
     'ProductModal',
     <ProductModal key='2' product={product} theKey='x' open onClose={() => {}} onOpenSeller={() => {}} />,
     PRODUCT_LINK,
     PRODUCT_TEXT,
     PRODUCT_EVENT,
+    { place: 'product_modal', productId: product._id },
   ],
-  ['SellerPage', <SellerPage key='3' seller={seller} products={[]} />, 'WhatsApp', SELLER_TEXT, SELLER_EVENT],
+  ['SellerPage', <SellerPage key='3' seller={seller} products={[]} />, 'WhatsApp', SELLER_TEXT, SELLER_EVENT, { place: 'seller_page', sellerId: seller._id }],
   [
     'SellerModal',
     <SellerModal key='4' seller={seller} open onClose={() => {}} />,
     'WhatsApp',
     SELLER_TEXT,
     SELLER_EVENT,
+    { place: 'seller_modal', sellerId: seller._id },
   ],
 ];
 
@@ -92,12 +94,23 @@ const link = (screenElement, name) => {
   return screen.getByRole('link', { name, hidden: true });
 };
 
+const fetchMock = vi.fn();
+const sent = () => fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body));
+
 beforeEach(() => {
   sendGAEvent.mockClear();
+  fetchMock.mockReset().mockResolvedValue({ ok: true });
+  vi.stubGlobal('fetch', fetchMock);
+  sessionStorage.clear();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
-describe.each(SCREENS)('%s · contact by WhatsApp (T-144)', (_, element, name, text, event) => {
+describe.each(SCREENS)('%s · contact by WhatsApp (T-144)', (_, element, name, text, event, contact) => {
   it('is a plain link to the seller, with the message written', () => {
     const anchor = link(element, name);
 
@@ -114,6 +127,71 @@ describe.each(SCREENS)('%s · contact by WhatsApp (T-144)', (_, element, name, t
     // fireEvent returns false when something called preventDefault().
     expect(fireEvent.click(anchor)).toBe(true);
     expect(sendGAEvent.mock.calls).toEqual([event]);
+  });
+
+  it('sends what was tapped and where, in a request that outlives the page', () => {
+    fireEvent.click(link(element, name));
+
+    expect(sent()).toEqual([contact]);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/contacts');
+    expect(options).toMatchObject({ method: 'POST', keepalive: true });
+  });
+});
+
+describe('the count never gets in the way of WhatsApp (T-144)', () => {
+  const [, element, name] = SCREENS[0];
+
+  it.each([
+    ['the network fails', () => fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))],
+    [
+      'fetch itself throws',
+      () =>
+        fetchMock.mockImplementation(() => {
+          throw new Error('no fetch');
+        }),
+    ],
+    ['the server never answers', () => fetchMock.mockReturnValue(new Promise(() => {}))],
+  ])('the link still opens when %s', async (_, breakIt) => {
+    const anchor = link(element, name);
+    breakIt();
+
+    expect(fireEvent.click(anchor)).toBe(true);
+    // An unhandled rejection here would fail the run.
+    await new Promise(resolve => setTimeout(resolve));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts the same product and place once every 30 minutes', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-23T15:00:00Z'));
+    const anchor = link(element, name);
+
+    fireEvent.click(anchor);
+    vi.setSystemTime(new Date('2026-12-23T15:29:59Z'));
+    fireEvent.click(anchor);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(new Date('2026-12-23T15:30:00Z'));
+    fireEvent.click(anchor);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('counts another place apart', () => {
+    fireEvent.click(link(element, name));
+    cleanup();
+    fireEvent.click(link(SCREENS[1][1], name));
+
+    expect(sent().map(({ place }) => place)).toEqual(['product_page', 'product_modal']);
+  });
+
+  it('still counts when the browser blocks sessionStorage', () => {
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+
+    expect(fireEvent.click(link(element, name))).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

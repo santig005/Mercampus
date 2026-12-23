@@ -2,13 +2,25 @@
 
 import { sendGAEvent } from '@next/third-parties/google';
 
+import { countContact } from '@/services/contactService';
+
 // T-144: the only way to build a "contact by WhatsApp" link to a seller, so no
 // screen can forget to count it. A plain <a>: the browser opens WhatsApp by
 // itself, also before this code has loaded.
 //
-// `product` is left out when the contact comes from a store.
-export default function WhatsAppContactLink({ seller, product, message, children, ...anchorProps }) {
+// `place` is one of CONTACT_PLACES. `product` is left out when the contact comes
+// from a store.
+export default function WhatsAppContactLink({
+  place,
+  seller,
+  product,
+  message,
+  children,
+  ...anchorProps
+}) {
   const handleClick = () => {
+    countContact(product ? { place, productId: product._id } : { place, sellerId: seller?._id });
+
     if (product) {
       sendGAEvent('event', 'click_whatsapp_product', {
         action: 'Clicked WhatsApp Link',

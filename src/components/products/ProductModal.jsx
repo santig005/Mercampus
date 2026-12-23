@@ -151,6 +151,7 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
                 <h3 className='font-bold text-lg'>{priceFormat(price)}</h3>
                 <div className='pt-2'>
                   <WhatsAppContactLink
+                    place='product_modal'
                     seller={seller}
                     product={{ _id: product._id, name }}
                     message={t('whatsappMessage', {

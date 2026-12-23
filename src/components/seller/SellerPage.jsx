@@ -138,6 +138,7 @@ export default function SellerPage({ seller, products }) {
                     </a>
                   )}
                   <WhatsAppContactLink
+                    place='seller_page'
                     seller={seller}
                     message={t('whatsappMessage', { seller: seller.businessName ?? '' })}
                     className={`btn btn-primary join-item ${

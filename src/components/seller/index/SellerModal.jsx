@@ -170,6 +170,7 @@ export default function SellerModal({ seller, open, onClose }) {
                         </a>
                       )}
                       <WhatsAppContactLink
+                        place='seller_modal'
                         seller={seller}
                         message={t('whatsappMessage', { seller: seller.businessName ?? '' })}
                         className={`btn btn-primary join-item ${
