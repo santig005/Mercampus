@@ -336,6 +336,7 @@
     "networkError": "Error de red. Inténtalo de nuevo."
   },
   "EditProductsPage": {
+    "loadError": "No pudimos cargar tus productos. Revisa tu conexión e intenta de nuevo.",
     "heading": "Editar tus Productos",
     "addButton": "Añadir Producto",
     "instructions": "Edita la disponibilidad de tus productos, o da click en uno en específico para editar más detalles",

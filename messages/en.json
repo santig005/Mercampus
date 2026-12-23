@@ -336,6 +336,7 @@
     "networkError": "Network error. Please try again."
   },
   "EditProductsPage": {
+    "loadError": "We couldn't load your products. Check your connection and try again.",
     "heading": "Edit your Products",
     "addButton": "Add Product",
     "instructions": "Edit your products' availability, or click on one to edit more details",
