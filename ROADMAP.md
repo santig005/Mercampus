@@ -8389,6 +8389,56 @@ writing the new ones.
 the old entries go only after the new ones are in.
 **Model:** `opus` · **Nightly:** no
 
+### [ ] T-194 · Buttons and form controls as one system
+**Why:** the same action looked different on each screen, and forms could be sent
+twice.
+**State (2026-12-23):** PR #447 open. White on the brand orange fails the contrast
+minimum, so primary buttons carry dark text in both themes.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-195 · Product walkthrough: what to improve next
+**State (2026-12-23):** PR #448 open, with
+[docs/audits/t-195/README.md](docs/audits/t-195/README.md): 25 findings. T-198 to
+T-201 take the ones that were ready; O1 to O4 are T-202.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-197 · Validation gaps left in the API
+**Why:** the audit table of #439 listed them.
+**State (2026-12-23):** PR #449 open. It recommends a 30 to 60 s CDN cache on
+`GET /api/products` and `GET /api/sellers` rather than a rate limit. A read-only
+count of `sellers` by `userId` in production would show whether double submits
+left duplicate stores.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-198 · Seller forms never lose what was typed (T-195: R1, R2, R3, R5, R8, R16)
+**Done when:** the contracts in the T-195 document hold.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-199 · Sign-in forms survive failures and keep the destination (T-195: R6, R11, R19)
+**Done when:** the contracts in the T-195 document hold, and only addresses on our
+own site are accepted as a destination.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-200 · Lists: failures, keyboard, long names (T-195: R7, R10, R12, R15)
+**Done when:** the contracts in the T-195 document hold.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-201 · Shared controls with a keyboard and a screen reader (T-195: R9, R13, R17, R18)
+**Done when:** the contracts in the T-195 document hold.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-202 · Four product decisions from the walkthrough
+**Why:** each changes what the product does, so the owner decides. Details in the
+T-195 document.
+- **O1** Show a rejected seller the reason and let them fix it. The admin also has
+  no way to reject a new application. Adds a stored state: measure existing sellers.
+- **O2** Tapping "Disponibles ahora" shows only what is *not* available.
+  Recommended: the first tap shows what was tapped.
+- **O3** The last category filters the next visit and shared links. Recommended:
+  do not remember it.
+- **O4** A product may cost zero and shows `$ 0`. Show "Gratis", or require a price.
+**Model:** `opusplan` · **Nightly:** no
+
 ---
 
 ## Phase 8 — The two stories this repo can tell
