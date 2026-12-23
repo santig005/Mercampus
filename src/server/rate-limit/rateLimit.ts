@@ -16,7 +16,7 @@ import { RateLimit } from '@/utils/models/rateLimitSchema';
  * hard dependency of every route limited here.
  *
  * Why here (src/server/) and not src/lib/: it queries Mongo, and CLAUDE.md
- * keeps data access in src/server/. And not in src/middleware.js: that runs
+ * keeps data access in src/server/. And not in src/proxy.js: that runs
  * on the Edge runtime, where Mongoose does not work.
  */
 

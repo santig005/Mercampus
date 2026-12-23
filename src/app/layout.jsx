@@ -55,7 +55,7 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   // Resolved from the locale negotiated by next-intl's middleware (only for
-  // the routes it currently covers, see src/middleware.js) or the
+  // the routes it currently covers, see src/proxy.js) or the
   // NEXT_LOCALE cookie; falls back to 'es' everywhere else, so unmigrated
   // pages keep rendering exactly as before.
   const locale = await getLocale();

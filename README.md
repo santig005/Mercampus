@@ -87,7 +87,7 @@ that's a fixture limitation, not a bug in the app.
 - **[Next.js 16](https://nextjs.org)**, App Router — `src/app/`.
 - **MongoDB** via **Mongoose** — schemas in `src/utils/models/`.
 - **[Clerk](https://clerk.com)** for authentication, including its Next.js
-  middleware (`src/middleware.js`) gating signed-in routes.
+  middleware (`src/proxy.js`) gating signed-in routes.
 - **[ImageKit](https://imagekit.io)** for product image storage and
   delivery (`src/utils/imagekit.js`, `src/app/api/images/`).
 - **Tailwind CSS + daisyUI** for styling and theming (light/dark).
