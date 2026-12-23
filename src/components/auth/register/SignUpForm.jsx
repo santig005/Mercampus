@@ -17,7 +17,12 @@ import { IoIosWarning } from 'react-icons/io';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
-import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
+import {
+  authErrorCode,
+  authErrorMessage,
+  safeRedirectPath,
+  withRedirect,
+} from '@/lib/auth-forms';
 
 // T-81 (auth zone): heading, subtitle, field labels, the password-strength
 // checklist, the password-mismatch message and the cross-link to
@@ -27,7 +32,7 @@ import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 // of SignInForm.jsx for why (duplicated across three files, and untestable
 // without a real Clerk submission); recorded as a rule 9 follow-up in
 // ROADMAP.md T-81, not fixed here.
-export default function SignUpForm() {
+export default function SignUpForm({ redirectUrl }) {
   const t = useTranslations('SignUpForm');
   const tErrors = useTranslations('AuthErrors');
   const locale = useLocale();
@@ -83,6 +88,16 @@ export default function SignUpForm() {
     session_not_found: 'La sesión no se encuentra registrada',
     session_exists:
       'Ya has iniciado sesión, si quieres registrarte con otra cuenta, cierra sesión primero',
+  };
+
+  // Where to go once there is a session. The page they asked for gets a full
+  // load: it may be in the other language, which a client navigation would not
+  // switch, and the seller screens send away anyone the root layout has not
+  // seen sign in yet.
+  const leave = () => {
+    const wanted = safeRedirectPath(redirectUrl, window.location.origin);
+    if (wanted) window.location.assign(wanted);
+    else router.push(localizedHref(APP_HOME, locale));
   };
 
   // Handle submission of the sign-up form
@@ -175,7 +190,7 @@ export default function SignUpForm() {
       if (completeSignUp.status === 'complete') {
         setVerification(true);
         await setActive({ session: completeSignUp.createdSessionId });
-        router.push(localizedHref(APP_HOME, locale));
+        leave();
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
@@ -462,7 +477,10 @@ export default function SignUpForm() {
             </div> */}
             <div className='mt-4 flex justify-center'>
               <Link
-                href={localizedHref('/auth/login', locale)}
+                href={withRedirect(
+                  localizedHref('/auth/login', locale),
+                  redirectUrl
+                )}
                 className='text-center text-primary'
               >
                 <span className='text-black dark:text-base-content'>

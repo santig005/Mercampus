@@ -1,9 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 import { logger } from '@/lib/logger';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth, useSignIn } from '@clerk/nextjs';
-import { useRouter } from 'next/navigation';
 import { TbChevronLeft, TbHeart } from 'react-icons/tb';
 import { FcCheckmark, FcHighPriority } from 'react-icons/fc';
 import FormErrorModal from '@/components/modals/FormErrorModal';
@@ -12,10 +11,9 @@ import InputFields from '@/components/auth/register/InputFields';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import ForgotPasswordImg from '@/../public/images/forgot_password.svg';
 import { useTranslations } from 'next-intl';
-import { APP_HOME } from '@/lib/app-home';
 import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 
-export default function ForgotPassword({ setForgotPassword }) {
+export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
   const tErrors = useTranslations('AuthErrors');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,7 +28,6 @@ export default function ForgotPassword({ setForgotPassword }) {
   const codeInputRefs = useRef([]);
   const [code, setCode] = useState('');
 
-  const router = useRouter();
   const { isSignedIn } = useAuth();
   const { isLoaded, signIn, setActive } = useSignIn();
 
@@ -82,14 +79,19 @@ export default function ForgotPassword({ setForgotPassword }) {
     onTrue: 'border-green-500',
   });
 
+  // Both a finished recovery and Clerk's own state report the session; leave once.
+  const hasLeft = useRef(false);
+  const leaveOnce = () => {
+    if (hasLeft.current) return;
+    hasLeft.current = true;
+    onSignedIn();
+  };
+  useEffect(() => {
+    if (isLoaded && isSignedIn) leaveOnce();
+  });
+
   if (!isLoaded) {
     return null;
-  }
-
-  // If the user is already signed in,
-  // redirect them to the home page
-  if (isSignedIn) {
-    router.push(APP_HOME);
   }
 
   const checkPasswordSecurity = password => {
@@ -141,8 +143,7 @@ export default function ForgotPassword({ setForgotPassword }) {
     setLoading(false);
   }
 
-  // Reset the user's password. On success the user is signed in, and the
-  // `isSignedIn` check above takes them away.
+  // Reset the user's password. On success the user is signed in and taken away.
   async function reset(e) {
     e.preventDefault();
     if (loading) return;
@@ -157,6 +158,9 @@ export default function ForgotPassword({ setForgotPassword }) {
       if (result.status === 'complete') {
         setVerification(true);
         await setActive({ session: result.createdSessionId });
+        leaveOnce();
+        // Stays busy: the form is still on screen while the next page loads.
+        return;
       } else {
         // A second factor, usually: no screen here for it.
         logger.error('Recovery did not complete', { status: result.status });

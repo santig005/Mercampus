@@ -202,3 +202,45 @@ describe('R6 · an attempt that ends without a session', () => {
     await waitFor(() => expect(alertText()).toBe(en.AuthErrors.connection));
   });
 });
+
+describe('R11 · where people land', () => {
+  const FLOWS = ['sign-in', 'sign-up code', 'recovery password'];
+
+  beforeEach(() => {
+    for (const name of FLOWS) {
+      STEPS[name].call.mockResolvedValue({ status: 'complete', createdSessionId: 's' });
+    }
+  });
+
+  it.each(FLOWS)('%s: the page they asked for', async name => {
+    await STEPS[name].press({ redirectUrl: WANTED });
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/en/antojos/sellers/register'));
+    expect(setActive).toHaveBeenCalledWith({ session: 's' });
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it.each(FLOWS)('%s: the listing, in the page language, otherwise', async name => {
+    await STEPS[name].press({ locale: 'en', redirectUrl: 'https://evil.test/' });
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/en/antojos'));
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('recovery opened with a session already leads there, once', async () => {
+    session.isSignedIn = true;
+    show(<SignInForm redirectUrl={WANTED} />);
+    fireEvent.click(button(/Recupérala/));
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+  });
+
+  it.each([
+    [SignInForm, 'es', '/auth/register'],
+    [SignInForm, 'en', '/en/auth/register'],
+    [SignUpForm, 'es', '/auth/login'],
+    [SignUpForm, 'en', '/en/auth/login'],
+  ])('the link to the other form keeps it (%#)', (Form, locale, path) => {
+    const { container } = show(<Form redirectUrl={WANTED} />, locale);
+    const link = container.querySelector(`a[href^="${path}"]`);
+    expect(link.getAttribute('href')).toBe(`${path}?redirect_url=${encodeURIComponent(WANTED)}`);
+  });
+});

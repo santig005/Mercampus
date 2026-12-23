@@ -14,7 +14,12 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
-import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
+import {
+  authErrorCode,
+  authErrorMessage,
+  safeRedirectPath,
+  withRedirect,
+} from '@/lib/auth-forms';
 
 // T-81 (auth zone): the heading, subtitle, field labels and the cross-link
 // to /auth/register below moved into messages/{es,en}.json under
@@ -25,7 +30,7 @@ import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 // this PR. ForgotPassword's own modal (heading, buttons, verification copy)
 // is untouched for the same file-count-ceiling reason the seller profile
 // zone scoped SellerPage.jsx out.
-export default function SignInForm() {
+export default function SignInForm({ redirectUrl }) {
   const router = useRouter();
   const t = useTranslations('SignInForm');
   const tErrors = useTranslations('AuthErrors');
@@ -65,6 +70,16 @@ export default function SignInForm() {
       'Al parecer ya has creado una cuenta con google o microsoft, intenta iniciar sesión con el mismo proveedor',
   };
 
+  // Where to go once there is a session. The page they asked for gets a full
+  // load: it may be in the other language, which a client navigation would not
+  // switch, and the seller screens send away anyone the root layout has not
+  // seen sign in yet.
+  const leave = () => {
+    const wanted = safeRedirectPath(redirectUrl, window.location.origin);
+    if (wanted) window.location.assign(wanted);
+    else router.push(localizedHref(APP_HOME, locale));
+  };
+
   // Handle the submission of the sign-in form
   const handleSubmit = async e => {
     e.preventDefault();
@@ -86,7 +101,7 @@ export default function SignInForm() {
       // and redirect the user
       if (signInAttempt.status === 'complete') {
         await setActive({ session: signInAttempt.createdSessionId });
-        router.push(localizedHref(APP_HOME, locale));
+        leave();
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
@@ -138,7 +153,10 @@ export default function SignInForm() {
 
         {/* Forgot password */}
         {forgotPassword && (
-          <ForgotPassword setForgotPassword={setForgotPassword} />
+          <ForgotPassword
+            setForgotPassword={setForgotPassword}
+            onSignedIn={leave}
+          />
         )}
 
         {/* content */}
@@ -215,7 +233,10 @@ export default function SignInForm() {
             </div> */}
             <div className='mt-4 flex justify-center'>
               <Link
-                href={localizedHref('/auth/register', locale)}
+                href={withRedirect(
+                  localizedHref('/auth/register', locale),
+                  redirectUrl
+                )}
                 className='text-center text-primary'
               >
                 <span className='text-black dark:text-base-content'>

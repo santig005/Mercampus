@@ -20,3 +20,52 @@ export function authErrorMessage(
   if (!code) return t('connection');
   return Object.hasOwn(known, code) ? known[code] : t('unknown');
 }
+
+// Decodes until nothing changes, so '%252F' cannot hide a slash.
+// Throws on malformed encoding.
+function fullyDecoded(path: string): string {
+  let decoded = path;
+  for (let next; (next = decodeURIComponent(decoded)) !== decoded; ) decoded = next;
+  return decoded;
+}
+
+// Backslashes and control characters: browsers read '/\' as '//' and drop tabs
+// and newlines, so what we check would not be what they open.
+const AMBIGUOUS = /[\\\x00-\x20\x7f]/;
+
+// Pages nobody should land on after signing in: the auth screens (a loop) and
+// the API (not a page). Any two-letter segment counts as a locale.
+const NOT_A_DESTINATION = /^(\/[a-z]{2})?\/(auth|api|trpc)(\/|$)/i;
+
+/**
+ * `redirect_url` as a path of this site, or null when it is anything else.
+ *
+ * The parameter is written by whoever made the link, so it is only trusted
+ * after proving it stays on `origin`. Clerk's own check
+ * (`allowedRedirectOrigins`) covers its prebuilt components, not these forms,
+ * and does not know about our auth pages.
+ */
+export function safeRedirectPath(raw: unknown, origin: string): string | null {
+  if (typeof raw !== 'string' || AMBIGUOUS.test(raw)) return null;
+  if (raw.startsWith('//')) return null;
+  if (!raw.startsWith('/') && !raw.startsWith(`${origin}/`)) return null;
+
+  try {
+    const url = new URL(raw, origin);
+    if (url.origin !== origin) return null;
+
+    const path = fullyDecoded(url.pathname);
+    if (AMBIGUOUS.test(path.replaceAll(' ', '')) || path.includes('//')) return null;
+    if (/\/\.{1,2}(\/|$)/.test(path) || NOT_A_DESTINATION.test(path)) return null;
+
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return null;
+  }
+}
+
+/** Hands the requested destination to the other form, which checks it itself. */
+export const withRedirect = (href: string, raw: unknown): string =>
+  typeof raw === 'string' && raw
+    ? `${href}?redirect_url=${encodeURIComponent(raw)}`
+    : href;

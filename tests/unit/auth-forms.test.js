@@ -2,7 +2,92 @@
 import { ClerkAPIResponseError } from '@clerk/shared/error';
 import { describe, expect, it } from 'vitest';
 
-import { authErrorMessage } from '@/lib/auth-forms';
+import {
+  authErrorMessage,
+  safeRedirectPath,
+  withRedirect,
+} from '@/lib/auth-forms';
+
+const ORIGIN = 'https://mercampus.test';
+
+describe('safeRedirectPath accepts pages of this site', () => {
+  it.each([
+    ['/antojos/sellers/register', '/antojos/sellers/register'],
+    // The shape the middleware sends (redirectToSignIn).
+    [`${ORIGIN}/en/antojos/sellers/register`, '/en/antojos/sellers/register'],
+    [`${ORIGIN}/`, '/'],
+    ['/antojos?q=caf%C3%A9%2Fpan&sort=price#top', '/antojos?q=caf%C3%A9%2Fpan&sort=price#top'],
+    // An outside address in the query is data, not a destination.
+    ['/antojos?from=https://evil.test', '/antojos?from=https://evil.test'],
+    ['/authors', '/authors'],
+    ['/apis', '/apis'],
+  ])('%s', (raw, expected) => {
+    expect(safeRedirectPath(raw, ORIGIN)).toBe(expected);
+  });
+});
+
+describe('safeRedirectPath rejects everything else', () => {
+  it.each([
+    ['nothing', undefined],
+    ['null', null],
+    ['empty', ''],
+    ['repeated parameter', ['/antojos', '/marketplace']],
+    ['another host', 'https://evil.test/antojos'],
+    ['our host as a prefix', `${ORIGIN}.evil.test/antojos`],
+    ['our host as user info', `${ORIGIN}@evil.test/antojos`],
+    ['another port', `${ORIGIN}:8443/antojos`],
+    ['another scheme on our host', 'http://mercampus.test/antojos'],
+    ['protocol-relative', '//evil.test'],
+    ['protocol-relative to us', '//mercampus.test/antojos'],
+    ['three slashes', '///evil.test'],
+    ['double slash after our origin', `${ORIGIN}//evil.test`],
+    ['double slash after dot segments', '/antojos/..//evil.test'],
+    ['backslash', '/\\evil.test'],
+    ['two backslashes', '\\\\evil.test'],
+    ['encoded slash', '/%2Fevil.test'],
+    ['encoded backslash', '/%5Cevil.test'],
+    ['double-encoded slash', '/%252Fevil.test'],
+    ['fully encoded', '%2F%2Fevil.test'],
+    ['tab inside', '/\t/evil.test'],
+    ['newline inside', '/\n/evil.test'],
+    ['encoded newline', '/%0A/evil.test'],
+    ['leading space', ' //evil.test'],
+    ['broken encoding', '/%E0%A4%A'],
+    ['javascript:', 'javascript:alert(1)'],
+    ['data:', 'data:text/html,hi'],
+    ['blob: of our origin', `blob:${ORIGIN}/1`],
+    ['relative path', 'antojos'],
+    ['scheme without slashes', 'https:antojos'],
+    ['sign-in', '/auth/login'],
+    ['sign-in, absolute', `${ORIGIN}/auth/login?redirect_url=/antojos`],
+    ['sign-in, trailing slash', '/auth/login/'],
+    ['sign-in, other case', '/Auth/Login'],
+    ['sign-in, English', '/en/auth/login'],
+    ['sign-in, explicit Spanish', '/es/auth/login'],
+    ['sign-in, encoded', '/auth/%6Cogin'],
+    ['sign-in, double-encoded', '/%2561uth/login'],
+    ['sign-in through dot segments', '/antojos/../auth/login'],
+    ['sign-in through encoded dot segments', '/antojos/%2e%2e/auth/login'],
+    ['sign-in through double-encoded dots', '/antojos/%252e%252e/auth/login'],
+    ['sign-up', '/en/auth/register'],
+    ['OAuth callback', '/auth/callback'],
+    ['an API route', '/api/products'],
+  ])('%s', (_, raw) => {
+    expect(safeRedirectPath(raw, ORIGIN)).toBeNull();
+  });
+});
+
+describe('withRedirect', () => {
+  it('carries the destination, encoded', () => {
+    expect(withRedirect('/en/auth/register', `${ORIGIN}/antojos?a=1&b=2`)).toBe(
+      '/en/auth/register?redirect_url=https%3A%2F%2Fmercampus.test%2Fantojos%3Fa%3D1%26b%3D2'
+    );
+  });
+
+  it.each([undefined, '', ['/a', '/b']])('leaves the link alone for %s', raw => {
+    expect(withRedirect('/auth/login', raw)).toBe('/auth/login');
+  });
+});
 
 describe('authErrorMessage', () => {
   const t = key => `t:${key}`;
