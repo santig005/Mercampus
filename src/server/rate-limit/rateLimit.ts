@@ -17,7 +17,7 @@ import { RateLimit } from '@/utils/models/rateLimitSchema';
  *
  * Why here (src/server/) and not src/lib/: it queries Mongo, and CLAUDE.md
  * keeps data access in src/server/. And not in src/proxy.js: that runs
- * on the Edge runtime, where Mongoose does not work.
+ * on every request, and only the routes limited here need the counter.
  */
 
 const MINUTE = 60 * 1000;
