@@ -12,6 +12,7 @@ import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import FormAlert from '@/components/general/FormAlert';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
+import UploadWaitNote from '@/components/general/UploadWaitNote';
 import { useSeller } from '@/context/SellerContext';
 import { useCheckSeller } from '@/context/SellerContext';
 import UniGraphicSelector from '@/components/university/UniGraphicSelector';
@@ -47,6 +48,7 @@ export default function EditSellerForm({ checklist }) {
   const [error, setError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [savingAvailability, setSavingAvailability] = useState(false);
   const [availabilityFailed, setAvailabilityFailed] = useState(false);
   const [savingOverride, setSavingOverride] = useState(false);
@@ -92,7 +94,7 @@ export default function EditSellerForm({ checklist }) {
   // relative browser fetch and Clerk's session cookie identifies the caller.
   const handleSubmit = async e => {
     e.preventDefault();
-    if (saving) return;
+    if (saving || uploading) return;
     setSaving(true);
     setError(null);
     try {
@@ -381,12 +383,14 @@ export default function EditSellerForm({ checklist }) {
                 nameFolder='sellerlogos'
                 title={t('logoTitle')}
                 maxImages={1}
+                onUploadingChange={setUploading}
               />
 
-              <div className='flex justify-end'>
-                <SubmitButton className='btn-primary' busy={saving}>
+              <div className='flex flex-col items-end'>
+                <SubmitButton className='btn-primary' busy={saving} disabled={uploading}>
                   {t('saveButton')}
                 </SubmitButton>
+                <UploadWaitNote uploading={uploading} />
               </div>
             </div>
           </form>

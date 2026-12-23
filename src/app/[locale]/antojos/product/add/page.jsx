@@ -13,6 +13,7 @@ import { useCheckSeller } from '@/context/SellerContext';
 import RequiredMark from '@/components/general/RequiredMark';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
+import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
 import { APP_HOME } from '@/lib/app-home';
@@ -51,6 +52,7 @@ const AddProduct = () => {
 
   const [categories, setCategories] = useState([]); // State for storing categories
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [errorCode, setErrorCode] = useState('');
   // T-119: the API's 400s carry a `fields` array naming exactly what was
   // wrong (see invalidPayload in src/lib/api-response.ts) - this page used to
@@ -107,7 +109,7 @@ const AddProduct = () => {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || uploading) return;
 
     const missing = missingProductFields(formData).map(field => ({
       field,
@@ -275,11 +277,19 @@ const AddProduct = () => {
                     nameFolder='products'
                     title={<>{t('imagesTitle')} <RequiredMark /></>}
                     maxImages={5}
+                    onUploadingChange={setUploading}
                   />
                 </div>
-                <SubmitButton className='btn-primary w-full' busy={loading}>
-                  {t('submit')}
-                </SubmitButton>
+                <div>
+                  <SubmitButton
+                    className='btn-primary w-full'
+                    busy={loading}
+                    disabled={uploading}
+                  >
+                    {t('submit')}
+                  </SubmitButton>
+                  <UploadWaitNote uploading={uploading} />
+                </div>
               </div>
             </form>
           </div>

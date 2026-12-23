@@ -18,6 +18,7 @@ import RequiredMark from '@/components/general/RequiredMark';
 import ConfirmDialog from '@/components/modals/ConfirmDialog';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
+import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
 import { labelFields, missingProductFields } from '@/lib/form-errors';
@@ -45,6 +46,7 @@ export default function EditProductForm({ product: initialProduct }) {
   // null | 'save' | 'delete': one at a time, or a save could land on a product
   // that is being deleted.
   const [pending, setPending] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const deleteButtonRef = useRef(null);
   // T-119: fetchFromApi (browserApi.js) now attaches the failed response's
@@ -96,7 +98,7 @@ export default function EditProductForm({ product: initialProduct }) {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (pending) return;
+    if (pending || uploading) return;
 
     const missing = missingProductFields(product).map(field => ({
       field,
@@ -284,25 +286,29 @@ export default function EditProductForm({ product: initialProduct }) {
                 nameFolder='products'
                 title={<>{t('imagesTitle')} <RequiredMark /></>}
                 maxImages={5}
+                onUploadingChange={setUploading}
               />
-              <div className='flex justify-end'>
-                <SubmitButton
-                  type='button'
-                  className='btn-danger mr-4'
-                  ref={deleteButtonRef}
-                  onClick={() => setConfirmingDelete(true)}
-                  busy={pending === 'delete'}
-                  disabled={pending === 'save'}
-                >
-                  {t('deleteButton')}
-                </SubmitButton>
-                <SubmitButton
-                  className='btn-primary'
-                  busy={pending === 'save'}
-                  disabled={pending === 'delete'}
-                >
-                  {t('saveButton')}
-                </SubmitButton>
+              <div className='flex flex-col items-end'>
+                <div className='flex justify-end'>
+                  <SubmitButton
+                    type='button'
+                    className='btn-danger mr-4'
+                    ref={deleteButtonRef}
+                    onClick={() => setConfirmingDelete(true)}
+                    busy={pending === 'delete'}
+                    disabled={pending === 'save'}
+                  >
+                    {t('deleteButton')}
+                  </SubmitButton>
+                  <SubmitButton
+                    className='btn-primary'
+                    busy={pending === 'save'}
+                    disabled={pending === 'delete' || uploading}
+                  >
+                    {t('saveButton')}
+                  </SubmitButton>
+                </div>
+                <UploadWaitNote uploading={uploading} />
               </div>
             </div>
           </form>

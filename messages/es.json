@@ -255,6 +255,7 @@
     "deleteFailed": "Hubo un problema al eliminar la imagen.",
     "imageAlt": "Imagen del producto {index}",
     "uploading": "Subiendo...",
+    "waitForUpload": "Espera a que termine de subir la foto.",
     "add": "+ Agregar"
   },
   "UniGraphicSelector": {
