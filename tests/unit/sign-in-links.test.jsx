@@ -52,7 +52,14 @@ const ID = 'a'.repeat(24);
 describe.each([
   ['the header button', Navbar, { es: es.Navbar.signInAria, en: en.Navbar.signInAria }],
   ['the sidebar entry', SideBar, { es: es.SideBar.signIn, en: en.SideBar.signIn }],
-])('%s', (_, Component, names) => {
+  // T-210
+  [
+    'the sidebar sign-up',
+    SideBar,
+    { es: es.SideBar.signUp, en: en.SideBar.signUp },
+    '/auth/register',
+  ],
+])('%s', (_, Component, names, page = '/auth/login') => {
   it.each([
     ['es', `/antojos/${ID}`, '', `/auth/login?redirect_url=%2Fantojos%2F${ID}`],
     ['en', `/en/antojos/${ID}`, '', `/en/auth/login?redirect_url=%2Fen%2Fantojos%2F${ID}`],
@@ -69,7 +76,7 @@ describe.each([
       </NextIntlClientProvider>
     );
     const link = screen.getByRole('link', { name: names[locale], hidden: true });
-    expect(link.getAttribute('href')).toBe(expected);
+    expect(link.getAttribute('href')).toBe(expected.replace('/auth/login', page));
   });
 });
 
