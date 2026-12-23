@@ -199,6 +199,18 @@
     "haveAccountQuestion": "¿Ya tienes una cuenta?",
     "haveAccountCta": "Inicia sesión"
   },
+  "FormErrors": {
+    "requiredHint": "Los campos con * son obligatorios.",
+    "checkFields": "Falta algo antes de guardar. Revisa estos campos:",
+    "name": "Escribe el nombre del producto.",
+    "category": "Elige al menos una categoría.",
+    "price": "Escribe un precio mayor que cero.",
+    "description": "Escribe una descripción.",
+    "images": "Agrega al menos una foto.",
+    "businessName": "Escribe el nombre de tu negocio.",
+    "university": "Elige tu universidad.",
+    "phoneNumber": "Escribe un número de 10 dígitos."
+  },
   "SellerRegister": {
     "heading": "Registra tu Negocio",
     "subtitle": "Por favor completa la información de tu negocio",
@@ -212,6 +224,7 @@
     "sloganLabel": "Slogan",
     "sloganPlaceholder": "Slogan del negocio",
     "universityLabel": "Universidad",
+    "universityPlaceholder": "Seleccionar Universidad",
     "instagramLabel": "Usuario de Instagram",
     "instagramPlaceholder": "usuario",
     "phoneLabel": "Teléfono",

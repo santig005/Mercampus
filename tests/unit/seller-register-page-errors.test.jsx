@@ -25,7 +25,9 @@ vi.mock('@/components/general/ImageGrid', () => ({
   default: () => null,
 }));
 vi.mock('@/components/university/UniGraphicSelector', () => ({
-  default: () => null,
+  default: ({ onUniversityChange }) => (
+    <button type='button' id='pick-university' onClick={() => onUniversityChange('Universidad EAFIT')} />
+  ),
 }));
 vi.mock('@/context/SellerContext', () => ({
   useSeller: () => ({
@@ -47,13 +49,15 @@ function setNativeValue(element, value) {
   prototypeValueSetter.call(element, value);
 }
 
-function typeDescription(container, value) {
-  const textarea = container.querySelector('textarea[name="description"]');
+function typeInto(container, selector, value) {
+  const element = container.querySelector(selector);
   act(() => {
-    setNativeValue(textarea, value);
-    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    setNativeValue(element, value);
+    element.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
+const typeDescription = (container, value) =>
+  typeInto(container, 'textarea[name="description"]', value);
 
 function submit(container) {
   // Not `container.querySelector('form')`: FormErrorModal nests its own
@@ -78,6 +82,12 @@ beforeEach(() => {
   act(() => {
     root.render(<RegisterSeller />);
   });
+  // T-198: an incomplete form never reaches the API, and these tests are about
+  // what the API answers.
+  typeInto(container, 'input[name="businessName"]', 'Arepas');
+  typeInto(container, 'input[name="phoneNumber"]', '3001234567');
+  typeDescription(container, 'Ricas');
+  act(() => container.querySelector('#pick-university').click());
 });
 
 afterEach(() => {

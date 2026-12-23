@@ -2,6 +2,7 @@
 
 import { formatPhone, formatValue, parseIfJSON } from '@/utils/utilFn';
 import { toNationalPhone } from '@/lib/phone';
+import RequiredMark from '@/components/general/RequiredMark';
 import Flag from '@public/images/Flag_of_Colombia.svg';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
@@ -15,6 +16,7 @@ export default function InputFields({
   onChange,
   name,
   id,
+  markRequired = false,
   ...props
 }) {
   // T-93 (audit finding F8): the title used to render as a <p>, so every form
@@ -78,11 +80,22 @@ export default function InputFields({
     if (textAreaRef.current) resize(textAreaRef.current);
   }, [value]);
 
+  const label = (
+    <label className='text' htmlFor={fieldId}>
+      {title}
+    </label>
+  );
+
   return (
     <div className='flex flex-col gap-1'>
-      <label className='text' htmlFor={fieldId}>
-        {title}
-      </label>
+      {markRequired ? (
+        <div className='flex gap-1'>
+          {label}
+          <RequiredMark />
+        </div>
+      ) : (
+        label
+      )}
       <div className='flex justify-center items-center gap-2'>
         {name === 'instagramUser' && <p>@</p>}
         {type === 'textarea' ? (

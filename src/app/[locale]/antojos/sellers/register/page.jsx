@@ -7,12 +7,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import InputFields from '@/components/auth/register/InputFields';
 import FormErrorModal from '@/components/modals/FormErrorModal';
+import RequiredMark from '@/components/general/RequiredMark';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import Loading from '@/components/general/Loading';
 import { useCheckSeller } from '@/context/SellerContext';
 import { useSeller } from '@/context/SellerContext';
 import UniGraphicSelector from '@/components/university/UniGraphicSelector';
+import { labelFields, missingSellerFields } from '@/lib/form-errors';
 import { buildSellerRegisterPayload } from '@/lib/seller-register-payload';
 
 // T-81 (seller onboarding): moved from src/app/antojos/sellers/register/
@@ -24,6 +26,7 @@ const RegisterSeller = () => {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('SellerRegister');
+  const tErrors = useTranslations('FormErrors');
   const [sellerData, setSellerData] = useState({
     businessName: '',
     instagramUser: '',
@@ -43,6 +46,16 @@ const RegisterSeller = () => {
   const [fieldErrors, setFieldErrors] = useState([]);
   var { seller, setSeller, dbUser, setDbUser } = useSeller();
   const { checkedSeller } = useCheckSeller('userNotSeller', '');
+
+  const fieldLabels = {
+    businessName: t('businessNameLabel'),
+    description: t('descriptionLabel'),
+    slogan: t('sloganLabel'),
+    university: t('universityLabel'),
+    instagramUser: t('instagramLabel'),
+    phoneNumber: t('phoneLabel'),
+    logo: t('logoTitle'),
+  };
 
   const closeErrorModal = () => {
     setErrorCode('');
@@ -78,6 +91,17 @@ const RegisterSeller = () => {
   const handleSubmit = async e => {
     e.preventDefault();
     if (loading) return;
+
+    const missing = missingSellerFields(sellerData).map(field => ({
+      field,
+      message: tErrors(field),
+    }));
+    if (missing.length > 0) {
+      setErrorCode(tErrors('checkFields'));
+      setFieldErrors(labelFields(missing, fieldLabels));
+      return;
+    }
+
     setLoading(true);
     closeErrorModal();
 
@@ -109,7 +133,7 @@ const RegisterSeller = () => {
         setErrorCode(
           response.status === 409 ? t('alreadyRegistered') : errorData.message
         );
-        setFieldErrors(Array.isArray(errorData.fields) ? errorData.fields : []);
+        setFieldErrors(labelFields(errorData.fields, fieldLabels));
       }
     } catch (error) {
       logger.error('Network Error:', error);
@@ -147,8 +171,9 @@ const RegisterSeller = () => {
       <div className='h-3/4'>
         <div className='relative bg-[#393939]'>
           <div className='bg-base-100 text-base-content rounded-t-3xl h-max w-full px-6 pt-6 pb-16'>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
               <div className='flex flex-col gap-7'>
+                <p className='text-sm'>{tErrors('requiredHint')}</p>
                 <InputFields
                   title={t('businessNameLabel')}
                   type='text'
@@ -157,6 +182,7 @@ const RegisterSeller = () => {
                   onChange={handleChange}
                   name='businessName'
                   required
+                  markRequired
                 />
                 <InputFields
                   title={t('descriptionLabel')}
@@ -166,6 +192,7 @@ const RegisterSeller = () => {
                   onChange={handleChange}
                   name='description'
                   required
+                  markRequired
                 />
                 <InputFields
                   title={t('sloganLabel')}
@@ -176,9 +203,9 @@ const RegisterSeller = () => {
                   name='slogan'
                 />
                 <div>
-                  <label>{t('universityLabel')}</label>
-                  <UniGraphicSelector 
-                    value={sellerData.university}
+                  <label>{t('universityLabel')}</label> <RequiredMark />
+                  <UniGraphicSelector
+                    value={sellerData.university || t('universityPlaceholder')}
                     onUniversityChange={(selected) => setSellerData(prev => ({ ...prev, university: selected }))}
                   />    
                 </div>
@@ -200,6 +227,7 @@ const RegisterSeller = () => {
                   onChange={handleChange}
                   name='phoneNumber'
                   required
+                  markRequired
                 />
                 <ImageGrid
                   initialImages={sellerData.images}

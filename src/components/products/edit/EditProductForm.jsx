@@ -13,10 +13,13 @@ import { useCheckSeller } from '@/context/SellerContext';
 import { useSeller } from '@/context/SellerContext';
 import { getCategoriesBySection } from '@/utils/resources/categories';
 import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
+import FormAlert from '@/components/general/FormAlert';
+import RequiredMark from '@/components/general/RequiredMark';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
+import { labelFields, missingProductFields } from '@/lib/form-errors';
 
 // T-97 (audit finding F28): this was the page itself, and it resolved the
 // product on the client - `getProductById(id)` on mount, then
@@ -35,6 +38,7 @@ export default function EditProductForm({ product: initialProduct }) {
   const id = initialProduct._id;
   const locale = useLocale();
   const t = useTranslations('EditProductForm');
+  const tErrors = useTranslations('FormErrors');
   const [product, setProduct] = useState(initialProduct);
   const [error, setError] = useState(null);
   // null | 'save' | 'delete': one at a time, or a save could land on a product
@@ -73,6 +77,15 @@ export default function EditProductForm({ product: initialProduct }) {
     loadCategories();
   }, [product.section]);
 
+  const fieldLabels = {
+    name: t('nameLabel'),
+    section: t('sectionLabel'),
+    category: t('categoryLabel'),
+    price: t('priceLabel'),
+    description: t('descriptionLabel'),
+    images: t('imagesTitle'),
+  };
+
   // T-198: from the current state, not this render's - a photo upload keeps an
   // old handler alive for seconds while the seller types.
   const setField = (name, value) =>
@@ -81,14 +94,26 @@ export default function EditProductForm({ product: initialProduct }) {
   const handleSubmit = async e => {
     e.preventDefault();
     if (pending) return;
+
+    const missing = missingProductFields(product).map(field => ({
+      field,
+      message: tErrors(field),
+    }));
+    if (missing.length > 0) {
+      setError(tErrors('checkFields'));
+      setFieldErrors(labelFields(missing, fieldLabels));
+      return;
+    }
+
     setPending('save');
+    setError(null);
     try {
       await updateProduct(id, product);
       router.push(localizedHref('/antojos/sellers/products/edit', locale));
     } catch (error) {
       setPending(null);
       setError(t('updateError'));
-      setFieldErrors(Array.isArray(error?.body?.fields) ? error.body.fields : []);
+      setFieldErrors(labelFields(error?.body?.fields, fieldLabels));
       logger.error(error);
     }
   };
@@ -142,25 +167,10 @@ export default function EditProductForm({ product: initialProduct }) {
               with `<p>{error}</p>` - the same bare line of text F28 was
               about, taking the seller's unsaved edits with it. It reports
               next to the form now, and the form stays on screen. */}
-          {error && (
-            <div
-              role='alert'
-              className='alert alert-error mb-4 flex-col items-start'
-            >
-              <span>{error}</span>
-              {fieldErrors.length > 0 && (
-                <ul className='list-disc list-inside text-sm'>
-                  {fieldErrors.map(({ field, message }) => (
-                    <li key={field}>
-                      <span className='font-semibold'>{field}:</span> {message}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-          <form onSubmit={handleSubmit}>
+          {error && <FormAlert message={error} fields={fieldErrors} />}
+          <form onSubmit={handleSubmit} noValidate>
             <div className='flex flex-col gap-7'>
+              <p className='text-sm'>{tErrors('requiredHint')}</p>
               <InputFields
                 title={t('nameLabel')}
                 type='text'
@@ -169,6 +179,7 @@ export default function EditProductForm({ product: initialProduct }) {
                 onChange={e => setField('name', e.target.value)}
                 name='name'
                 required
+                markRequired
               />
 
               <div>
@@ -209,6 +220,7 @@ export default function EditProductForm({ product: initialProduct }) {
                 onChange={e => setField('price', e.target.value)}
                 name='price'
                 required
+                markRequired
               />
 
               <>
@@ -229,9 +241,10 @@ export default function EditProductForm({ product: initialProduct }) {
               </>
 
               <>
-                <label className='block text-lg font-semibold mb-2'>
-                  {t('categoryLabel')}
-                </label>
+                <div className='flex gap-1 text-lg font-semibold mb-2'>
+                  <label>{t('categoryLabel')}</label>
+                  <RequiredMark />
+                </div>
                 <Select
                   isMulti
                   name='category'
@@ -259,12 +272,13 @@ export default function EditProductForm({ product: initialProduct }) {
                 onChange={e => setField('description', e.target.value)}
                 name='description'
                 required
+                markRequired
               />
               <ImageGrid
                 initialImages={product.images}
                 onUpdateImages={handleImagesUpdate}
                 nameFolder='products'
-                title={t('imagesTitle')}
+                title={<>{t('imagesTitle')} <RequiredMark /></>}
                 maxImages={5}
               />
               <div className='flex justify-end'>

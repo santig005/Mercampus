@@ -2,13 +2,14 @@
 import { useEffect, useRef } from 'react';
 
 // T-198: why a form could not be saved, above the form, which stays on screen.
-// Mount it when the error appears: these forms are longer than a phone screen
-// and the save button is at the bottom, so it brings itself into view.
-export default function FormAlert({ message, fields = [] }) {
+// These forms are longer than a phone screen and the save button is at the
+// bottom, so it brings itself into view. `fields` must be a new array for each
+// failure: that is what scrolls back here when the same error repeats.
+export default function FormAlert({ message, fields }) {
   const ref = useRef(null);
   useEffect(() => {
     ref.current.scrollIntoView?.({ block: 'center' });
-  }, []);
+  }, [message, fields]);
 
   return (
     <div

@@ -82,7 +82,28 @@ function fill(container, values) {
   }
 }
 
-const PRODUCT = { _id: 'p1', name: 'Arepa', price: 8000, description: 'Rica', category: [], images: [] };
+// T-198: an incomplete form is stopped before the request.
+async function fillRequired(container) {
+  fill(container, {
+    'input[name=name], input[name=businessName], textarea[name=description]': 'x',
+    'input[name=price]': '7000',
+    'input[name=phoneNumber]': '3001234567',
+  });
+  const category = container.querySelectorAll('input[role=combobox]')[1];
+  if (category) {
+    fireEvent.keyDown(category, { key: 'ArrowDown' });
+    fireEvent.click((await screen.findAllByRole('option'))[0]);
+  } else {
+    fireEvent.click(screen.getByText('universityPlaceholder'));
+    fireEvent.click(screen.getByText('Universidad EAFIT'));
+  }
+  fireEvent.change(container.querySelector('input[type=file]'), {
+    target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] },
+  });
+  await waitFor(() => expect(container.querySelector('img[src="/a.png"]')).toBeTruthy());
+}
+
+const PRODUCT = { _id: 'p1', name: 'Arepa', price: 8000, description: 'Rica', category: ['Dulces'], images: ['/a.png'] };
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(pending));
@@ -182,8 +203,13 @@ describe('T-194 · a write happens once per press', () => {
     ['new product', AddProduct],
     ['seller registration', RegisterSeller],
   ])('%s: stays busy after a successful write', async (_, Form) => {
-    fetch.mockResolvedValue({ ok: true, json: async () => ({}) });
-    render(<Form />);
+    fetch.mockImplementation(async url => ({
+      ok: true,
+      json: async () => (url === '/api/images' ? { url: '/a.png' } : {}),
+    }));
+    const { container } = render(<Form />);
+    await fillRequired(container);
+    fetch.mockClear();
     fireEvent.submit(button('submit').closest('form'));
     await waitFor(() => expect(router.push).toHaveBeenCalled());
     fireEvent.submit(button('submit').closest('form'));

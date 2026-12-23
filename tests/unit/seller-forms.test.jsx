@@ -320,3 +320,99 @@ describe('R5 · a failed profile write', () => {
     expect(shared.availability).toBe(!real);
   });
 });
+
+describe.each(['es', 'en'])('R3 · %s: what is missing is explained in the form', locale => {
+  const copy = MESSAGES[locale];
+  const errors = copy.FormErrors;
+  const lines = root => [...root.querySelectorAll('li')].map(li => li.textContent);
+  const modalLines = () => lines(document.querySelector('#errors.modal-open'));
+
+  it('register: everything empty', async () => {
+    show(<RegisterSeller />, { locale, seller: 'None' });
+    const t = copy.SellerRegister;
+    save(t.submit);
+    expect(modalLines()).toEqual([
+      `${t.businessNameLabel}: ${errors.businessName}`,
+      `${t.descriptionLabel}: ${errors.description}`,
+      `${t.universityLabel}: ${errors.university}`,
+      `${t.phoneLabel}: ${errors.phoneNumber}`,
+    ]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('register: only the university is missing, and none is preselected', async () => {
+    show(<RegisterSeller />, { locale, seller: 'None' });
+    const t = copy.SellerRegister;
+    expect(screen.getByText(t.universityPlaceholder)).toBeTruthy();
+    type('businessName', 'Arepas');
+    type('description', 'Ricas');
+    type('phoneNumber', '3001234567');
+    save(t.submit);
+    expect(modalLines()).toEqual([`${t.universityLabel}: ${errors.university}`]);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(field('businessName').value).toBe('Arepas');
+
+    pickUniversity('Universidad EIA');
+    save(t.submit);
+    await waitFor(() => expect(writes()).toHaveLength(1));
+    expect(writes()[0].body.university).toBe('Universidad EIA');
+  });
+
+  it('add product: everything empty', () => {
+    show(<AddProduct />, { locale });
+    const t = copy.AddProductPage;
+    save(t.submit);
+    expect(modalLines()).toEqual([
+      `${t.nameLabel}: ${errors.name}`,
+      `${t.categoryLabel}: ${errors.category}`,
+      `${t.priceLabel}: ${errors.price}`,
+      `${t.descriptionLabel}: ${errors.description}`,
+      `${t.imagesTitle}: ${errors.images}`,
+    ]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['name', 'nameLabel', { name: '  ' }],
+    ['category', 'categoryLabel', { category: [] }],
+    ['price', 'priceLabel', { price: '0' }],
+    ['description', 'descriptionLabel', { description: '' }],
+    ['images', 'imagesTitle', { images: [] }],
+  ])('edit product: no %s', (key, label, change) => {
+    show(<EditProductForm product={{ ...PRODUCT, ...change }} />, { locale });
+    const t = copy.EditProductForm;
+    save(t.saveButton);
+    expect(lines(screen.getByRole('alert'))).toEqual([`${t[label]}: ${errors[key]}`]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('R3 · an error from the API uses the labels on screen', () => {
+  const rejected = async () =>
+    json(
+      {
+        message: 'Datos inválidos',
+        fields: [
+          { field: 'images.0', message: 'Cada imagen debe ser una URL' },
+          { field: 'images.1', message: 'Cada imagen debe ser una URL' },
+        ],
+      },
+      400
+    );
+
+  it('edit product', async () => {
+    answer = rejected;
+    show(<EditProductForm product={PRODUCT} />);
+    save('Guardar Cambios');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Imágenes del Producto: Cada imagen debe ser una URL');
+    expect(alert.textContent).not.toContain('images');
+  });
+
+  it('required fields are marked, without changing their accessible name', () => {
+    show(<AddProduct />);
+    expect(screen.getByText(es.FormErrors.requiredHint)).toBeTruthy();
+    expect(screen.getAllByText('*')).toHaveLength(5);
+    expect(screen.getByLabelText('Nombre', { exact: true })).toBe(field('name'));
+  });
+});
