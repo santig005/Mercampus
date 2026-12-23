@@ -86,12 +86,9 @@ test.describe('register shows a rejected submit instead of hiding it (T-134)', (
       await expect(page).not.toHaveURL(/auth\/login/);
       await expect(page.getByRole('heading', { name: 'Registra tu Negocio' })).toBeVisible();
 
-      // businessName passes the browser's own `required` check (any
-      // non-empty string does) but fails the server's
-      // `.trim().min(1, ...)` (see src/lib/validators/seller.ts) - the same
-      // trick as leaving category/images empty in product-add-errors.spec.js:
-      // it reaches the real API instead of being blocked client-side, and
-      // the 400 that comes back is genuine, not mocked.
+      // A blank name and no university: since T-198 the form names both
+      // itself, by their labels, before any request. What the API answers is
+      // covered in tests/unit/seller-register-page-errors.test.jsx.
       await page.getByPlaceholder('Nombre del negocio').fill('   ');
       await page.getByPlaceholder('Describe tu negocio').fill('Las mejores arepas del campus');
       await page.getByPlaceholder('Número de teléfono').fill('3001234567');
@@ -102,7 +99,8 @@ test.describe('register shows a rejected submit instead of hiding it (T-134)', (
       await expect(dialog).toHaveClass(/modal-open/);
       await expect(dialog.getByText('¡Atención!')).toBeVisible();
       await expect(dialog.locator('li')).not.toHaveCount(0);
-      await expect(dialog.getByText('businessName:', { exact: false })).toBeVisible();
+      await expect(dialog.getByText('Nombre del Negocio:', { exact: false })).toBeVisible();
+      await expect(dialog.getByText('Universidad:', { exact: false })).toBeVisible();
 
       // The textarea must still show exactly what was typed - not wrapped in
       // quotes by a payload-builder bug that mutated `sellerData` (T-134).

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { TbChevronLeft, TbHeart } from 'react-icons/tb';
 import { FcCheckmark, FcHighPriority } from 'react-icons/fc';
 import { IoClose } from 'react-icons/io5';
+import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import ForgotPasswordImg from '@/../public/images/forgot_password.svg';
@@ -75,7 +76,7 @@ export default function ForgotPassword({ setForgotPassword }) {
 
   const [isPasswordMatch, setIsPasswordMatch] = useState({
     match: false,
-    onFalse: 'border-transparent',
+    onFalse: '',
     onTrue: 'border-green-500',
   });
 
@@ -281,17 +282,13 @@ export default function ForgotPassword({ setForgotPassword }) {
                           código de verificación para restablecer tu contraseña
                         </p>
 
-                        <button
-                          type='submit'
-                          className='btn btn-primary w-full'
-                          disabled={email.length === 0 || loading}
+                        <SubmitButton
+                          className='btn-primary w-full'
+                          disabled={email.length === 0}
+                          busy={loading}
                         >
-                          {loading ? (
-                            <span className='loading loading-infinity loading-lg'></span>
-                          ) : (
-                            'Enviar código de verificación'
-                          )}
-                        </button>
+                          Enviar código de verificación
+                        </SubmitButton>
                         <div className='mt-8'>
                           <img src={ForgotPasswordImg.src} alt='' />
                         </div>
@@ -427,25 +424,20 @@ export default function ForgotPassword({ setForgotPassword }) {
                           </div>
                         </div>
 
-                        <button
-                          type='submit'
-                          className='btn btn-primary w-full'
+                        <SubmitButton
+                          className='btn-primary w-full'
                           disabled={
                             password.length === 0 ||
                             code.length < 6 ||
-                            loading ||
                             !isPasswordMatch.match ||
                             !passwordSecurity.length ||
                             !passwordSecurity.number ||
                             !passwordSecurity.uppercase
                           }
+                          busy={loading}
                         >
-                          {loading ? (
-                            <span className='loading loading-infinity loading-lg'></span>
-                          ) : (
-                            'Restablecer contraseña'
-                          )}
-                        </button>
+                          Restablecer contraseña
+                        </SubmitButton>
                         {verification && (
                           <p className='py-2 text-xs'>
                             <span className='text-green-500'>
@@ -479,7 +471,7 @@ export default function ForgotPassword({ setForgotPassword }) {
                 ¡Atención!
                 <form method='dialog'>
                   {/* if there is a button in form, it will close the modal */}
-                  <button className='font-normal' onClick={() => setError('')}>
+                  <button className='btn btn-ghost btn-circle btn-sm' onClick={() => setError('')}>
                     <IoClose className='text-red-400 text-2xl' />
                   </button>
                 </form>

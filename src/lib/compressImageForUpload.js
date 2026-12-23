@@ -5,8 +5,8 @@
 // available in every browser this app supports, so no new dependency for a
 // PR that is supposed to add at most one.
 //
-// Browser-only. Every caller runs this from a client component's event
-// handler.
+// compressImageForUpload() is browser-only: every caller runs it from a client
+// component's event handler. MAX_UPLOAD_BYTES is also the server's limit.
 
 // Vercel's limit is 4.5 MB for the *whole* request body, multipart overhead
 // (boundary, part headers, the `folder` field) included. Target comfortably

@@ -4,6 +4,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import en from '../../messages/en.json';
+import es from '../../messages/es.json';
 import RegisterSeller from '@/app/[locale]/antojos/sellers/register/page.jsx';
 
 const pushMock = vi.fn();
@@ -23,7 +25,9 @@ vi.mock('@/components/general/ImageGrid', () => ({
   default: () => null,
 }));
 vi.mock('@/components/university/UniGraphicSelector', () => ({
-  default: () => null,
+  default: ({ onUniversityChange }) => (
+    <button type='button' id='pick-university' onClick={() => onUniversityChange('Universidad EAFIT')} />
+  ),
 }));
 vi.mock('@/context/SellerContext', () => ({
   useSeller: () => ({
@@ -45,13 +49,15 @@ function setNativeValue(element, value) {
   prototypeValueSetter.call(element, value);
 }
 
-function typeDescription(container, value) {
-  const textarea = container.querySelector('textarea[name="description"]');
+function typeInto(container, selector, value) {
+  const element = container.querySelector(selector);
   act(() => {
-    setNativeValue(textarea, value);
-    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    setNativeValue(element, value);
+    element.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
+const typeDescription = (container, value) =>
+  typeInto(container, 'textarea[name="description"]', value);
 
 function submit(container) {
   // Not `container.querySelector('form')`: FormErrorModal nests its own
@@ -76,6 +82,12 @@ beforeEach(() => {
   act(() => {
     root.render(<RegisterSeller />);
   });
+  // T-198: an incomplete form never reaches the API, and these tests are about
+  // what the API answers.
+  typeInto(container, 'input[name="businessName"]', 'Arepas');
+  typeInto(container, 'input[name="phoneNumber"]', '3001234567');
+  typeDescription(container, 'Ricas');
+  act(() => container.querySelector('#pick-university').click());
 });
 
 afterEach(() => {
@@ -111,6 +123,25 @@ describe('register form shows a rejected submit instead of hiding it (T-134)', (
     expect(dialog.className).toMatch(/modal-open/);
     expect(dialog.textContent).toContain('Datos inválidos');
     expect(dialog.textContent).toContain('El nombre del negocio es obligatorio');
+  });
+
+  it('explains a 409 in the page language, not with the server text (T-197)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: async () => ({ message: 'server text' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await flushSubmit(container);
+
+    const dialog = container.querySelector('#errors');
+    expect(dialog.className).toMatch(/modal-open/);
+    // The mocked useTranslations answers with the key.
+    expect(dialog.textContent).toContain('alreadyRegistered');
+    expect(dialog.textContent).not.toContain('server text');
+    expect(es.SellerRegister.alreadyRegistered).toBeTruthy();
+    expect(en.SellerRegister.alreadyRegistered).toBeTruthy();
   });
 
   it('a retry right after a rejected submit does not double-encode the description', async () => {

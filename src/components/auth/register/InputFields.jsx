@@ -1,8 +1,10 @@
 'use client';
 
 import { formatPhone, formatValue, parseIfJSON } from '@/utils/utilFn';
+import { toNationalPhone } from '@/lib/phone';
+import RequiredMark from '@/components/general/RequiredMark';
 import Flag from '@public/images/Flag_of_Colombia.svg';
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
 export default function InputFields({
   title,
@@ -14,6 +16,7 @@ export default function InputFields({
   onChange,
   name,
   id,
+  markRequired = false,
   ...props
 }) {
   // T-93 (audit finding F8): the title used to render as a <p>, so every form
@@ -31,88 +34,77 @@ export default function InputFields({
   // flip with the theme like every other surface in the app.
   const generatedId = useId();
   const fieldId = id ?? generatedId;
-  const [inputValue, setInputValue] = useState(value || '');
-  const [validNumber, setValidNumber] = useState(true);
-  const [displayPrice, setDisplayPrice] = useState(
-    formatValue(title.includes('Precio') ? value : '')
-  );
-  const [displayNumber, setDisplayNumber] = useState(
-    formatPhone(title.includes('Teléfono') ? value : '')
-  );
+  const textAreaRef = useRef(null);
+  // T-198: what this field is comes from `type` and `name`. It used to be read
+  // off the label, so the English forms lost their phone and price formatting.
+  const isPrice = name === 'price';
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const validNumber = !phoneTouched || toNationalPhone(value).length === 10;
+  // A stored description may be JSON-encoded, one being typed never is:
+  // decoding "12 " would eat its space.
+  const [typedValue, setTypedValue] = useState(null);
+  const textValue = value === typedValue ? value : parseIfJSON(value);
 
   const handlePriceChange = e => {
     const rawValue = e.target.value.replace(/\D/g, ''); // Strip non-numeric characters
     const numericValue = rawValue ? parseInt(rawValue, 10) : 0;
 
-    // Format the number with thousands separators and a currency symbol
-    const formattedValue = formatValue(numericValue);
-
-
-    setDisplayPrice(formattedValue);
-    onChange({ target: { name: 'price', value: numericValue.toString() } });
+    onChange({ target: { name, value: numericValue.toString() } });
   };
 
   const handleChange = e => {
-    handleResize(e);
-    setInputValue(e.target.value);
+    resize(e.target);
+    setTypedValue(e.target.value);
     if (onChange) {
       onChange(e); // If the parent component owns the state, hand it over.
     }
   };
 
-  const handleResize = e => {
+  const resize = element => {
     requestAnimationFrame(() => {
-      e.target.style.height = 'auto';
-      e.target.style.height = `${e.target.scrollHeight}px`;
+      element.style.height = 'auto';
+      element.style.height = `${element.scrollHeight}px`;
     });
   };
 
-  // make a function to handle the phone number input field
   const handlePhoneChange = e => {
-    let { value } = e.target;
-    let phone = value.replace(/\D/g, ''); // Strip non-numeric characters
-
-    // While the user is deleting, avoid leaving stray characters behind
-    if (phone.length === 0) {
-      setDisplayNumber('');
-      setValidNumber(false);
-      if (onChange) {
-        onChange({ ...e, target: { ...e.target, value: '' } });
-      }
-      return;
-    }
-
-    let formattedPhone = formatPhone(phone);
-
-    setDisplayNumber(formattedPhone);
-
-    // Check the number is valid (10 digits)
-    setValidNumber(phone.length === 10);
-
-    if (onChange) {
-      onChange(e); // Send digits only
-    }
+    setPhoneTouched(true);
+    if (!onChange) return;
+    // With no digits left, avoid leaving stray characters behind. The name is
+    // passed by hand: it is a getter, so spreading e.target drops it.
+    const isEmpty = !/\d/.test(e.target.value);
+    onChange(isEmpty ? { target: { name, value: '' } } : e);
   };
 
   useEffect(() => {
-    // Run handleResize for every textarea when the component mounts
-    const textAreas = document.querySelectorAll('textarea');
-    textAreas.forEach(textarea => handleResize({ target: textarea }));
-  }, []);
+    if (textAreaRef.current) resize(textAreaRef.current);
+  }, [value]);
+
+  const label = (
+    <label className='text' htmlFor={fieldId}>
+      {title}
+    </label>
+  );
 
   return (
     <div className='flex flex-col gap-1'>
-      <label className='text' htmlFor={fieldId}>
-        {title}
-      </label>
+      {markRequired ? (
+        <div className='flex gap-1'>
+          {label}
+          <RequiredMark />
+        </div>
+      ) : (
+        label
+      )}
       <div className='flex justify-center items-center gap-2'>
-        {title.includes('Instagram') && <p>@</p>}
+        {name === 'instagramUser' && <p>@</p>}
         {type === 'textarea' ? (
           <textarea
+            ref={textAreaRef}
             id={fieldId}
             className={`bg-base-200 text-base-content min-h-10 px-4 py-3 rounded-lg input resize-none w-full overflow-hidden ${className}`}
             placeholder={placeholder}
-            value={parseIfJSON(inputValue)}
+            value={textValue ?? ''}
             onChange={handleChange}
             autoComplete='off'
             autoSave='off'
@@ -133,7 +125,7 @@ export default function InputFields({
                   : 'focus-within:border-red-500 border-red-500'
               } ${className} ${secureText ? 'tracking-wide' : ''}`}
               placeholder={placeholder}
-              value={displayNumber} // Evita valores undefined
+              value={formatPhone(value)}
               onChange={handlePhoneChange}
               name={name}
               autoComplete='off'
@@ -151,10 +143,9 @@ export default function InputFields({
               secureText ? 'tracking-wide' : ''
             }`}
             placeholder={placeholder}
-            value={title.includes('Precio') ? displayPrice : inputValue}
-            onChange={
-              title.includes('Precio') ? handlePriceChange : handleChange
-            }
+            value={isPrice ? formatValue(value) : value ?? ''}
+            onChange={isPrice ? handlePriceChange : handleChange}
+            inputMode={isPrice ? 'numeric' : undefined}
             {...props}
           />
         )}

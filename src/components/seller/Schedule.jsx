@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useSeller } from '@/context/SellerContext';
 import { useCheckSeller } from '@/context/SellerContext';
 import Loading from '../general/Loading';
+import SubmitButton from '@/components/general/SubmitButton';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
@@ -30,6 +31,7 @@ const Schedule = () => {
     { day: '', startTime: '', endTime: '' },
   ]);
   const [errorBanner, setErrorBanner] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [isLoadingSchedules, setIsLoadingSchedules] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -132,12 +134,14 @@ const Schedule = () => {
   };
 
   const handlePrintSchedules = async () => {
+    if (saving) return;
     const payload = {
       sellerId: seller._id,
       schedules: schedules,
     };
     if (validateSchedules()) {
       setErrorBanner(null); // Clear error banner if validation passes
+      setSaving(true);
       try {
         const response = await fetch('/api/schedules', {
           method: 'POST',
@@ -153,6 +157,8 @@ const Schedule = () => {
           // URL while the root layout - frozen across client-side
           // navigation - keeps rendering English (see src/i18n/routing.ts).
           router.push(localizedHref('/antojos', locale));
+          // Stays busy: the form is still on screen while the next page loads.
+          return;
         } else {
           const errorData = await response.json();
           logger.error('Error saving schedules:', errorData.message);
@@ -162,6 +168,7 @@ const Schedule = () => {
         logger.error('Error making the request:', error);
         setErrorBanner(t('connectionError'));
       }
+      setSaving(false);
     }
   };
 
@@ -235,7 +242,7 @@ const Schedule = () => {
                         ))}
                       </select>
                       <button
-                        className='btn btn-error btn-sm ml-2'
+                        className='btn btn-danger ml-2'
                         onClick={() => handleRemoveSchedule(index)}
                       >
                         {t('removeButton')}
@@ -271,17 +278,19 @@ const Schedule = () => {
                     </div>
                   </div>
                 ))}
-                <div className='flex gap-4'>
-                  <button className='btn btn-primary' onClick={handleAddSchedule}>
+                <div className='flex flex-wrap gap-4'>
+                  <button className='btn btn-secondary' onClick={handleAddSchedule}>
                     {' '}
                     {t('addScheduleButton')}
                   </button>
-                  <button
-                    className='btn btn-secondary'
+                  <SubmitButton
+                    type='button'
+                    className='btn-primary'
                     onClick={handlePrintSchedules}
+                    busy={saving}
                   >
                     {t('saveSchedulesButton')}
-                  </button>
+                  </SubmitButton>
                 </div>
               </>
             )}

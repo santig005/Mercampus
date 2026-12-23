@@ -45,8 +45,147 @@
   outline-offset: 2px;
 }
 
-.btn {
-  @apply select-none hover:bg-primary/40 hover:border-transparent;
+/* T-194: one button system. In the components layer so a utility on the
+   element still wins; the rest of this file is unlayered and beats utilities.
+
+   A variant only sets these variables: --mc-bg, --mc-fg, --mc-bd and the
+   -hover pair. The set: .btn-primary, .btn-secondary, .btn-ghost (quiet),
+   .btn-danger (.btn-error is the same button) and .btn-circle (icon). */
+@layer components {
+  .btn {
+    --mc-bg: var(--fallback-b2, oklch(var(--b2) / 1));
+    --mc-fg: var(--fallback-bc, oklch(var(--bc) / 1));
+    --mc-bd: transparent;
+    --mc-bg-hover: color-mix(in oklab, oklch(var(--p)) 20%, oklch(var(--b1)));
+    --mc-bd-hover: var(--fallback-p, oklch(var(--p) / 1));
+    @apply select-none;
+    background-color: var(--mc-bg);
+    border-color: var(--mc-bd);
+    color: var(--mc-fg);
+    /* daisyUI bounces every button when it mounts. */
+    animation: none;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out,
+      color 150ms ease-out, transform 100ms ease-out;
+  }
+
+  /* Dark text: white on the brand orange is 2.67:1. Same pair as the dark
+     theme's primary-content. */
+  .btn-primary {
+    --mc-bg: var(--fallback-p, oklch(var(--p) / 1));
+    --mc-fg: #1a1108;
+    --mc-bd: var(--mc-bg);
+    --mc-bg-hover: color-mix(in oklab, oklch(var(--p)) 90%, black);
+    --mc-bd-hover: var(--mc-bg-hover);
+  }
+
+  /* Outlined: a grey fill reads as the disabled state. */
+  .btn-secondary {
+    --mc-bg: var(--fallback-b1, oklch(var(--b1) / 1));
+    --mc-bd: var(--fallback-s, oklch(var(--s) / 1));
+  }
+
+  .btn-outline {
+    --mc-bg: transparent;
+    --mc-bd: currentColor;
+  }
+
+  .btn-ghost {
+    --mc-bg: transparent;
+    --mc-bg-hover: oklch(var(--p) / 0.2);
+    --mc-bd-hover: transparent;
+  }
+
+  .btn-danger,
+  .btn-error {
+    --mc-bg: #dc3545;
+    --mc-fg: #fff;
+    --mc-bd: var(--mc-bg);
+    --mc-bg-hover: color-mix(in oklab, #dc3545 88%, black);
+    --mc-bd-hover: var(--mc-bg-hover);
+  }
+
+  /* Only where there is a real pointer: on touch, hover sticks after a tap. */
+  @media (hover: hover) {
+    .btn:hover {
+      background-color: var(--mc-bg-hover);
+      border-color: var(--mc-bd-hover);
+      color: var(--mc-fg);
+    }
+  }
+
+  .btn:disabled,
+  .btn[disabled],
+  .btn-disabled {
+    background-color: color-mix(
+      in oklab,
+      oklch(var(--bc)) 12%,
+      oklch(var(--b1))
+    );
+    border-color: transparent;
+    color: color-mix(in oklab, oklch(var(--bc)) 72%, oklch(var(--b1)));
+  }
+
+  /* Working is not disabled: it keeps the button's own colours. */
+  .btn[aria-busy='true']:disabled {
+    background-color: var(--mc-bg);
+    border-color: var(--mc-bd);
+    color: var(--mc-fg);
+  }
+
+  /* Small buttons keep their size and get a 44px touch area around it. */
+  @media (max-width: 640px), (pointer: coarse) {
+    .btn-sm,
+    .btn-xs {
+      position: relative;
+    }
+
+    .btn-sm::after,
+    .btn-xs::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100% + 2px, 44px);
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
+
+    label:has(> .toggle) {
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn:active:hover,
+    .btn:active:focus {
+      animation: none;
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* Fields share the buttons' height and radius (daisyUI's), and one border. */
+  .input {
+    border-color: var(--fallback-bc, oklch(var(--bc) / 0.2));
+  }
+
+  .checkbox {
+    border-color: var(--fallback-bc, oklch(var(--bc) / 0.55));
+  }
+
+  .input:disabled,
+  .select:disabled,
+  .textarea:disabled {
+    color: var(--fallback-bc, oklch(var(--bc) / 0.72));
+  }
+
+  .input::placeholder,
+  .input input::placeholder,
+  .textarea::placeholder {
+    color: var(--fallback-bc, oklch(var(--bc) / 0.68));
+    opacity: 1;
+  }
 }
 
 .unselectable {
@@ -60,11 +199,6 @@
 
 img {
   @apply unselectable pointer-events-none cursor-pointer;
-}
-
-.btn-danger {
-  background-color: #dc3545 !important;
-  border-color: #dc3545 !important;
 }
 
 .input {
@@ -81,10 +215,6 @@ img {
 
 .icon {
   @apply size-8;
-}
-
-.btn-none {
-  @apply btn bg-transparent rounded-none;
 }
 
 .btn-icon {
@@ -119,12 +249,14 @@ img {
   @apply img object-cover w-full h-full object-center;
 }
 
+/* T-194: the label is base-content, not the orange itself, which measured
+   2.09:1 on its own tint. The tint and the border carry the brand. */
 .category-active {
-  @apply text-primary bg-primary/25 border-primary;
+  @apply text-base-content bg-primary/25 border-primary;
 }
 
 .btn-nav-active {
-  @apply text-primary bg-primary/15 border-primary;
+  @apply text-base-content bg-primary/15 border-primary;
 }
 
 /* T-128: the availability filter's two options both used `.category-active`
@@ -140,11 +272,13 @@ img {
    docs/audits/t-128/README.md: text-on-tint is 5.4:1/7.6:1 (available,
    light/dark) and 5.5:1/6.8:1 (unavailable, light/dark) - all well past the
    4.5:1 AA floor for this button's small text. */
-.availability-active-available {
+.availability-active-available,
+.btn.availability-active-available:hover {
   @apply text-[#1F6B3A] bg-[#DCEEDF] border-[#1F6B3A] dark:text-[#8FD8A6] dark:bg-[#23372A] dark:border-[#8FD8A6];
 }
 
-.availability-active-unavailable {
+.availability-active-unavailable,
+.btn.availability-active-unavailable:hover {
   @apply text-[#9A3B2A] bg-[#F7DFDB] border-[#9A3B2A] dark:text-[#E8A28F] dark:bg-[#3A2620] dark:border-[#E8A28F];
 }
 

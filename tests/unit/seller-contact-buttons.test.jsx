@@ -22,10 +22,7 @@ const seller = {
 };
 
 const SCREENS = {
-  SellerPage: data => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ seller: data }) })));
-    return <SellerPage id={data._id} />;
-  },
+  SellerPage: data => <SellerPage seller={data} products={[]} />,
   SellerModal: data => <SellerModal seller={data} open onClose={() => {}} />,
 };
 
@@ -43,10 +40,7 @@ beforeEach(() => {
     this.open = true;
   };
 });
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
+afterEach(cleanup);
 
 describe.each(Object.keys(SCREENS))('%s contact buttons (T-192)', name => {
   it.each([undefined, ''])('no Instagram button when the user is %o', async instagramUser => {

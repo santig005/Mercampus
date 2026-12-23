@@ -166,3 +166,82 @@ test('a campus saved before the cookie existed is kept, and reaches the server (
     'Universidad EAFIT'
   );
 });
+
+const PRODUCT_ID = process.env.E2E_PRODUCT_ID; // 'Arepa de queso'
+const MARKETPLACE_PRODUCT_ID = process.env.E2E_MARKETPLACE_PRODUCT_ID; // 'Termo Mercampus'
+const SELLER_ID = process.env.E2E_SELLER_ID; // 'Arepas El Parche'
+
+// Everything a buyer opens from a shared link, and what each must show.
+const DETAIL_PAGES = [
+  {
+    path: `/antojos/${PRODUCT_ID}`,
+    heading: 'Arepa de queso',
+    texts: ['Arepa de maíz con queso costeño derretido.', 'Arepas El Parche', 'Lunes', '08:00'],
+    price: /\$\s6\.000/,
+  },
+  {
+    path: `/marketplace/${MARKETPLACE_PRODUCT_ID}`,
+    heading: 'Termo Mercampus',
+    texts: ['Termo de acero de 500 ml', 'Arepas El Parche', 'Lunes', '08:00'],
+    price: /\$\s45\.000/,
+  },
+  {
+    path: `/en/antojos/${PRODUCT_ID}`,
+    heading: 'Arepa de queso',
+    texts: ['Arepa de maíz con queso costeño derretido.', 'Monday'],
+    price: /\$\s6\.000/,
+  },
+  {
+    path: `/antojos/sellers/${SELLER_ID}`,
+    heading: 'Arepas El Parche',
+    // The seller's own text, schedule and products.
+    texts: ['Arepas y fritos recién hechos', 'Lunes', '08:00', 'Arepa de queso', 'Termo Mercampus'],
+    price: /\$\s45\.000/,
+  },
+];
+
+test.describe('a shared product or seller is in the HTML (T-31b)', () => {
+  for (const { path, heading, texts, price } of DETAIL_PAGES) {
+    test(`${path}: name as <h1>, price, description and schedule`, async ({ request }) => {
+      const html = await htmlOf(request, path);
+      const headings = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map(match => match[1]);
+
+      expect(headings).toEqual([heading]);
+      for (const text of texts) expect(html).toContain(text);
+      expect(html).toMatch(price);
+      expect(html).not.toContain('loading-infinity');
+    });
+
+    test(`${path}: no private field travels with the page`, async ({ request }) => {
+      // The whole response this time: props live inside <script>.
+      const html = await (await request.get(path)).text();
+      const hasKey = key => new RegExp(`\\\\?"${key}\\\\?":`).test(html);
+
+      // Proves hasKey() can see the props at all.
+      expect(hasKey('phoneNumber')).toBe(true);
+      for (const key of ['approved', 'paused', 'availabilityOverrideUntil', 'createdAt', 'updatedAt', 'stock', '__v']) {
+        expect(hasKey(key), key).toBe(false);
+      }
+      expect(process.env.E2E_OWNER_ID, 'set by scripts/e2e.mjs').toBeTruthy();
+      expect(html).not.toContain(process.env.E2E_OWNER_ID);
+    });
+
+    test(`${path}: the browser neither asks again nor complains`, async ({ page }) => {
+      const asked = [];
+      page.on('request', request => {
+        const { pathname } = new URL(request.url());
+        if (/^\/api\/(products|sellers)\b/.test(pathname)) asked.push(pathname);
+      });
+      const errors = [];
+      page.on('console', message => message.type() === 'error' && errors.push(message.text()));
+      page.on('pageerror', error => errors.push(error.message));
+
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+
+      expect(asked).toEqual([]);
+      expect(errors.filter(text => /hydrat|Minified React error/i.test(text))).toEqual([]);
+    });
+  }
+});

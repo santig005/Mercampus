@@ -4,23 +4,16 @@ import { AppError } from '@/utils/lib/errors';
 import { productIdSchema, updateProductSchema } from '@/lib/validators/product';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
-import { publicSellerFilter } from '@/lib/public-visibility';
-import { toPublicProduct } from '@/server/products/publicProduct';
+import { getPublicProduct } from '@/server/products/getPublicProduct';
 import { verifyOwnershipAndGetSellerId } from '@/utils/lib/auth';
-import { getSchedulesBySeller } from '@/utils/lib/schedules';
 import { Product } from '@/utils/models/productSchema';
-// Not used by name, but the import registers the model with Mongoose: the
-// GET's populate({ model: 'Seller' }) needs it registered, or it blows up
-// with MissingSchemaError (same pattern as api/products/route.js).
-import { Seller } from '@/utils/models/sellerSchema'; // eslint-disable-line no-unused-vars
 
 const notFound = () =>
   NextResponse.json({ message: 'Product not found' }, { status: 404 });
 
-// The public product detail. ProductPage (the buyer's screen) is its only
-// caller: the seller's edit screen used to read it too, and since T-97 it
-// resolves the product on the server instead - it needs its own product even
-// when the public would not be shown it.
+// The public product detail, for the modal stack's cold load (?producto=). The
+// product pages make the same read on the server (T-31b), and the seller's edit
+// screen has its own (T-97), because it needs products the public is not shown.
 export async function GET(req, { params }) {
   // T-97 (audit finding F29): a malformed id went straight to Mongoose and
   // came back as a 500 carrying the CastError - internal model name included -
@@ -34,42 +27,12 @@ export async function GET(req, { params }) {
   try {
     await connectDB();
 
-    // T-97 (audit finding F28): the owner is still populated behind a filter,
-    // but the result is now checked before being dereferenced. This used to
-    // populate with `match: { approved: true }` and then read
-    // `product.sellerId._id` on the very next line, so every product whose
-    // seller is not visible answered **500** with "Cannot read properties of
-    // null". Measured read-only against the real database on 2026-09-08: 17
-    // of 112 products - 14 belonging to 10 unapproved sellers, and 3 whose
-    // sellerId points at a seller that no longer exists.
-    //
-    // publicSellerFilter() rather than a fourth hand-written copy of the rule
-    // (T-74's note): this route disagreed with the listing, the seller list
-    // and the sitemap by leaving `paused` out, so a paused seller's product
-    // stayed reachable by direct link. No seller carries `paused` today (0 of
-    // 54, measured), so that half of the change moves no existing row.
-    const product = await Product.findById(parsedId.data)
-      .populate({ path: 'sellerId', model: 'Seller', match: publicSellerFilter() })
-      .lean();
-
-    // Two different reasons, one answer on purpose: the product does not
-    // exist, or its owner is not public. A 404 either way - telling them
-    // apart would say "this product exists but you may not see it", and the
-    // buyer has nothing to do with the difference.
-    if (!product || !product.sellerId) {
+    const product = await getPublicProduct(parsedId.data);
+    if (!product) {
       return notFound();
     }
 
-    const schedules =
-      (await getSchedulesBySeller([product.sellerId._id])).get(
-        product.sellerId._id.toString()
-      ) ?? [];
-
-    // .lean() already returns plain objects: .toObject() (what this called
-    // before) is unnecessary and would throw on them.
-    return NextResponse.json(toPublicProduct(product, schedules, new Date()), {
-      status: 200,
-    });
+    return NextResponse.json(product, { status: 200 });
   } catch (error) {
     // errorResponse never returns a 500's message to the client, which is the
     // other half of F29: the body used to carry the driver's text verbatim.
