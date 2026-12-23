@@ -27,7 +27,7 @@ const Schedule = () => {
   const locale = useLocale();
   const t = useTranslations('Schedule');
   const [schedules, setSchedules] = useState([
-    { id: null, day: '', startTime: '', endTime: '' },
+    { day: '', startTime: '', endTime: '' },
   ]);
   const [errorBanner, setErrorBanner] = useState(null);
   const [isLoadingSchedules, setIsLoadingSchedules] = useState(true);
@@ -47,7 +47,6 @@ const Schedule = () => {
         try {
           const response = await getSchedules(seller._id);
           const mappedSchedules = response.schedules.map(schedule => ({
-            id: schedule._id,
             day: schedule.day,
             startTime: schedule.startTime,
             endTime: schedule.endTime,
@@ -67,7 +66,7 @@ const Schedule = () => {
   const handleAddSchedule = () => {
     setSchedules([
       ...schedules,
-      { id: null, day: '', startTime: '', endTime: '' },
+      { day: '', startTime: '', endTime: '' },
     ]);
   };
 

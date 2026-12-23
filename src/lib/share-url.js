@@ -11,8 +11,8 @@ import { localizedHref, routing } from '@/i18n/routing';
 
 // T-132: every product document carries its own `section` - the Mongoose
 // schema declares it `required: true` with `default: 'antojos'`, and both
-// GET /api/products and GET /api/products/:id return the full lean document
-// (no `.select()` trimming fields), so `data.section` is always present in
+// GET /api/products and GET /api/products/:id keep it in their answer
+// (PUBLIC_PRODUCT_FIELDS in publicProduct.ts), so `data.section` is always present in
 // practice at every call site (ProductPage, ProductModal). The `|| 'antojos'`
 // below is defensive, not a guess at what's missing: if it were ever absent,
 // 'antojos' matches ProductPage's own default section prop for a product

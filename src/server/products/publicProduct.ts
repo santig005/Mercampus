@@ -12,6 +12,33 @@ type PopulatedProduct = Omit<ProductDoc, 'sellerId'> & {
   sellerId: SellerDoc & { _id: Types.ObjectId };
 };
 
+// T-191: the product's own fields a visitor may read. An allow-list, like
+// PUBLIC_SELLER_FIELDS, so a field added to the schema stays private until
+// someone adds it here. Left out: `createdAt`, `updatedAt`, `__v` and `stock`,
+// which no buyer screen reads. The listing's cursor and the sitemap take their
+// dates from the stored document, not from this.
+const PUBLIC_PRODUCT_FIELDS = [
+  '_id',
+  'name',
+  'price',
+  'description',
+  'images',
+  'section',
+  'category',
+  'availability',
+] as const;
+
+type PublicProductField = (typeof PUBLIC_PRODUCT_FIELDS)[number];
+
+/** A field the document does not have stays absent. */
+const pickPublicFields = (product: PopulatedProduct) =>
+  Object.fromEntries(
+    PUBLIC_PRODUCT_FIELDS.filter(field => field in product).map(field => [
+      field,
+      product[field],
+    ])
+  ) as Pick<PopulatedProduct, PublicProductField>;
+
 /**
  * A product as the public routes answer it: the listing, the detail and a
  * seller's own list (T-165: one shape, because ProductModal cannot tell them
@@ -30,7 +57,7 @@ export function toPublicProduct(
   now: Date
 ) {
   return {
-    ...product,
+    ...pickPublicFields(product),
     sellerId: toPublicSeller(product.sellerId),
     schedules: publicSchedules(schedules),
     // T-122: from the numeric days, not the names publicSchedules() writes.
