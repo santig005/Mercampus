@@ -1,6 +1,7 @@
 import { compressImageForUpload } from '@/lib/compressImageForUpload';
 import { logger } from '@/lib/logger';
 import { useTranslations } from 'next-intl';
+import SwitchError from '@/components/availability/SwitchError';
 import SubmitButton from '@/components/general/SubmitButton';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -20,6 +21,7 @@ export default function ImageGrid({
   const [images, setImages] = useState(initialImages || []);
   const [loading, setLoading] = useState(false);
   const [removingIndex, setRemovingIndex] = useState(null);
+  const [error, setError] = useState(null);
   const setUploading = uploading => {
     setLoading(uploading);
     onUploadingChange?.(uploading);
@@ -58,6 +60,7 @@ export default function ImageGrid({
     // still fires onChange.
     event.target.value = '';
 
+    setError(null);
     setUploading(true);
 
     // T-124a: Vercel rejects any request body over 4.5 MB before our route
@@ -74,7 +77,7 @@ export default function ImageGrid({
 
     if (!uploadFile) {
       setUploading(false);
-      alert(t('tooLarge'));
+      setError(t('tooLarge'));
       return;
     }
 
@@ -102,7 +105,7 @@ export default function ImageGrid({
       onUpdateImages(updatedImages); // Update parent component
     } catch (error) {
       logger.error('Error uploading image:', error);
-      alert(t('uploadFailed'));
+      setError(t('uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -110,6 +113,7 @@ export default function ImageGrid({
 
   const handleRemoveImage = async (index) => {
     if (removingIndex !== null || loading) return;
+    setError(null);
     setRemovingIndex(index);
     const imageUrl = images[index];
     logger.debug('imageUrl', imageUrl);
@@ -146,7 +150,7 @@ export default function ImageGrid({
     } catch (error) {
       logger.error('Error eliminando imagen:', error);
       focusAfter.current = index;
-      alert(t('deleteFailed'));
+      setError(t('deleteFailed'));
     } finally {
       setRemovingIndex(null);
     }
@@ -207,6 +211,11 @@ export default function ImageGrid({
           </div>
         )}
       </div>
+      {error && (
+        <div className='mt-4'>
+          <SwitchError>{error}</SwitchError>
+        </div>
+      )}
     </div>
   );
 }

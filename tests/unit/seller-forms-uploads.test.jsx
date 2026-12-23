@@ -58,7 +58,6 @@ const writes = () =>
 beforeEach(() => {
   answerUpload = undefined;
   compress.mockImplementation(async file => file);
-  vi.stubGlobal('alert', vi.fn());
   vi.stubGlobal(
     'fetch',
     vi.fn(url =>
@@ -173,7 +172,7 @@ describe.each(Object.entries(FORMS))('%s', (_, form) => {
     expect(submitButton(form).disabled).toBe(true);
     await act(async () => fail());
 
-    expect(alert).toHaveBeenCalledWith(es.ImageGrid.uploadFailed);
+    expect(screen.getByRole('alert').textContent).toBe(es.ImageGrid.uploadFailed);
     expect(submitButton(form).disabled).toBe(false);
     expect(reason()).toBeNull();
   });
@@ -183,7 +182,7 @@ describe.each(Object.entries(FORMS))('%s', (_, form) => {
     show(form);
     pickPhoto();
     expect(submitButton(form).disabled).toBe(true);
-    await waitFor(() => expect(alert).toHaveBeenCalledWith(es.ImageGrid.tooLarge));
+    expect((await screen.findByRole('alert')).textContent).toBe(es.ImageGrid.tooLarge);
     expect(submitButton(form).disabled).toBe(false);
   });
 
