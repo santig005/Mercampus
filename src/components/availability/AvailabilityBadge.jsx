@@ -8,9 +8,12 @@ import { DAY_KEYS } from '@/utils/resources/days';
 // src/lib/store-availability.ts) and product badges pass it as `status`. The
 // seller screens still pass the plain `availability` boolean, which keeps its
 // two states.
+//
+// T-192: green and red are the pairs of the availability filter (T-128, see
+// main.css). The old ones measured 1.9:1 (green, light) and 2.7:1 (red, dark).
 const TONES = {
-  available: 'bg-[#03CF30]/15 text-[#03CF30]',
-  off: 'bg-[#CF0303]/15 text-[#CF0303]',
+  available: 'bg-[#DCEEDF] text-[#1F6B3A] dark:bg-[#23372A] dark:text-[#8FD8A6]',
+  off: 'bg-[#F7DFDB] text-[#9A3B2A] dark:bg-[#3A2620] dark:text-[#E8A28F]',
   closed: 'bg-[#ff950b]/15 text-[#c96f00] dark:text-[#ffa733]',
   'no-schedule': 'bg-base-content/10 text-base-content/70',
 };

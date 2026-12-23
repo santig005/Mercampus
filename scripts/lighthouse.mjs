@@ -75,6 +75,28 @@ async function waitForServer(url, timeoutMs = 60_000) {
   }
 }
 
+// lhci prints a score only when it misses its budget. This puts them all in the
+// log, so two runs can be compared without downloading the reports.
+function printScores(directory) {
+  const manifest = `${directory}/manifest.json`;
+  if (!existsSync(manifest)) return;
+  console.log('\n──── scores ────');
+  for (const { url, jsonPath } of JSON.parse(readFileSync(manifest, 'utf8'))) {
+    const { categories, audits } = JSON.parse(readFileSync(jsonPath, 'utf8'));
+    const scores = Object.values(categories).map(
+      ({ id, score }) => `${id} ${score === null ? '-' : Math.round(score * 100)}`
+    );
+    const metrics = Object.entries({
+      FCP: 'first-contentful-paint',
+      LCP: 'largest-contentful-paint',
+      SI: 'speed-index',
+      TBT: 'total-blocking-time',
+      CLS: 'cumulative-layout-shift',
+    }).map(([name, id]) => `${name} ${audits[id]?.displayValue ?? '-'}`);
+    console.log(`${new URL(url).pathname}: ${[...scores, ...metrics].join(', ')}`);
+  }
+}
+
 let mongo;
 let server;
 try {
@@ -138,6 +160,7 @@ try {
     ...(DARK_THEME ? ['--upload.outputDir=./lighthouse-results-dark'] : []),
   ];
   process.exitCode = await run(`npx ${lhciArgs.join(' ')}`, env);
+  printScores(DARK_THEME ? 'lighthouse-results-dark' : 'lighthouse-results');
 } finally {
   server?.kill();
   await mongo?.stop();

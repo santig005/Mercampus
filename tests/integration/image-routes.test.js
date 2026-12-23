@@ -49,7 +49,8 @@ const addFile = (filePath, tags = null) => {
 
 vi.mock('@/utils/imagekit', () => ({
   getImageKit: () => ({
-    upload: async ({ fileName, folder, tags }) => {
+    upload: async ({ file: bytes, fileName, folder, tags }) => {
+      media.lastUpload = bytes;
       const file = addFile(`/${folder}/${fileName}`, tags);
       if (media.indexLag) media.unindexed.add(file.fileId);
       return file;
@@ -202,6 +203,28 @@ describe('T-116 · image routes', () => {
         fileId: uploaded.fileId,
       });
     });
+  });
+
+  it('POST keeps a portrait phone photo upright (T-193)', async () => {
+    signInAs(BUYER);
+    // How a phone stores it: lying down, plus "turn me" in the EXIF.
+    const photo = await sharp({
+      create: { width: 40, height: 30, channels: 3, background: '#ff7a00' },
+    })
+      .withMetadata({ orientation: 6 })
+      .jpeg()
+      .toBuffer();
+    const form = new FormData();
+    form.append('file', new File([photo], 'foto.jpg', { type: 'image/jpeg' }));
+    form.append('folder', 'products');
+
+    const response = await imagesRoute.POST(
+      new Request('http://localhost/api/images', { method: 'POST', body: form })
+    );
+
+    expect(response.status).toBe(201);
+    const { width, height } = await sharp(media.lastUpload).metadata();
+    expect(height).toBeGreaterThan(width);
   });
 
   describe('DELETE: who may', () => {

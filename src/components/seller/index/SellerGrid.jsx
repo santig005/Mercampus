@@ -2,6 +2,7 @@
 import { logger } from '@/lib/logger';
 import { getSellers } from '@/services/sellerService';
 import React, { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import SellerCard from '@/components/seller/index/SellerCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useUniversity } from '@/context/UniversityContext';
@@ -29,6 +30,7 @@ export default function SellerGrid({ section = 'antojos' }) {
   // an empty list would put "no sellers" in its HTML.
   const [sellers, setSellers] = useState(null);
   const { university } = useUniversity();
+  const t = useTranslations('SellerGrid');
   // T-167c: the layout's modal stack (?vendedor=), instead of its own
   // SellerModalHandler. The list already carries each seller's schedules.
   const { openSeller } = useModalStack();
@@ -74,13 +76,10 @@ export default function SellerGrid({ section = 'antojos' }) {
             </svg>
           </div>
           <h3 className='text-lg font-semibold text-gray-600 dark:text-base-content/70 mb-2'>
-            No hay vendedores disponibles
+            {t('emptyHeading')}
           </h3>
           <p className='text-gray-500 dark:text-base-content/70 max-w-md'>
-            {section === 'marketplace'
-              ? 'No hay vendedores registrados en el marketplace para tu universidad en este momento.'
-              : 'No hay vendedores registrados en antojos para tu universidad en este momento.'
-            }
+            {t(section === 'marketplace' ? 'emptyMarketplace' : 'emptyAntojos')}
           </p>
         </div>
       ) : (
