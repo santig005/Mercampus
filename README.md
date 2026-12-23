@@ -69,10 +69,10 @@ that's a fixture limitation, not a bug in the app.
   products are listed, product management (add/edit), weekly opening-hours
   schedules, and a switch to pause the store.
 - Buyer contact is a WhatsApp deep link per product — there's no in-app cart
-  or checkout yet. An `Order` model with its state machine exists
-  (`src/utils/models/orderSchema.ts`), and so does a seller panel that reads
-  it (`/antojos/sellers/panel`), but nothing creates orders, so the panel is
-  empty.
+  or checkout yet. Each tap on it is counted without saving anything about the
+  buyer (`src/utils/models/contactIntentSchema.ts`), and sellers see their own
+  count in `/antojos/sellers/panel`. An `Order` model with its state machine
+  exists (`src/utils/models/orderSchema.ts`), but nothing creates orders.
 - An admin section to approve or reject sellers (`/admin/sellers`), with an
   append-only history of each decision, and to read what buyers have reported
   (`/admin/reports`). A PQRS form (`/antojos/pqrs`) takes general

@@ -48,6 +48,9 @@ export const RATE_LIMITS = {
   // that bucket is the stricter of the two.
   reportAuthenticated: { limit: 10, windowMs: 10 * MINUTE },
   reportAnonymous: { limit: 3, windowMs: 10 * MINUTE },
+  // T-144: POST /api/contacts. High because most buyers have no session, so
+  // everyone on the campus Wi-Fi can share one IP, and one bucket.
+  contact: { limit: 60, windowMs: 10 * MINUTE },
 } as const;
 
 export type RateLimitScope = keyof typeof RATE_LIMITS;

@@ -1,6 +1,9 @@
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
 import { priceFormat } from '@/utils/utilFn';
 
-// T-44. Pure display, so it stays a Server Component (CLAUDE.md): no state,
+// T-44, T-144. Pure display, so it stays a Server Component (CLAUDE.md): no state,
 // no effects, no handlers. The data comes already derived from
 // src/server/orders/getSellerPanelStats (which itself reads through the pure
 // src/lib/seller-panel-stats, unit tested without a database).
@@ -74,7 +77,9 @@ function Section({ title, children, empty }) {
   );
 }
 
-export default function SellerPanel({ stats }) {
+// Only for a store with orders. Nothing creates one today, and a page of zeros
+// told a seller who had sold all morning that they had sold nothing (T-209).
+function OrderStats({ stats }) {
   const { salesPerDay, topProducts, peakHours, cancellationRate, totalOrders, cancelledOrders } =
     stats;
 
@@ -85,9 +90,7 @@ export default function SellerPanel({ stats }) {
   const maxHourOrders = Math.max(0, ...peakHours.map(entry => entry.orders));
 
   return (
-    <div className='flex flex-col gap-6 p-4'>
-      <h1 className='text-2xl font-bold'>Panel de ventas</h1>
-
+    <>
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
         <StatTile label='Pedidos totales' value={totalOrders} />
         <StatTile
@@ -158,6 +161,72 @@ export default function SellerPanel({ stats }) {
           ))}
         </ul>
       </Section>
+    </>
+  );
+}
+
+function ContactStats({ contacts }) {
+  const t = useTranslations('SellerPanel');
+  const { thisWeek, lastWeek, topProducts } = contacts;
+  const maxContacts = Math.max(0, ...topProducts.map(product => product.contacts));
+
+  return (
+    <>
+      <section className='flex flex-col gap-2 rounded bg-base-100 p-4 shadow-md'>
+        <h2 className='text-2xl font-semibold'>{t('thisWeek', { count: thisWeek })}</h2>
+        <p>{t('lastWeek', { count: lastWeek })}</p>
+        <p className='text-sm text-gray-500 dark:text-base-content/70'>{t('whatCounts')}</p>
+      </section>
+
+      <Section
+        title={t('topProducts')}
+        empty={topProducts.length === 0 ? t('noProductTaps') : null}
+      >
+        <ul className='flex flex-col gap-2'>
+          {topProducts.map(product => (
+            <BarRow
+              key={product.id}
+              label={product.name}
+              labelClassName='w-32'
+              value={product.contacts}
+              max={maxContacts}
+              valueLabel={t('taps', { count: product.contacts })}
+              title={`${product.name}: ${t('taps', { count: product.contacts })}`}
+            />
+          ))}
+        </ul>
+      </Section>
+    </>
+  );
+}
+
+function NoContacts({ sellerId }) {
+  const t = useTranslations('SellerPanel');
+
+  return (
+    <section className='flex flex-col items-start gap-3 rounded bg-base-100 p-4 shadow-md'>
+      <h2 className='text-lg font-semibold'>{t('emptyTitle')}</h2>
+      <p>{t('emptyBody')}</p>
+      <p>{t('emptyTip')}</p>
+      <Link href={`/antojos/sellers/${sellerId}`} className='btn btn-primary'>
+        {t('goToStore')}
+      </Link>
+    </section>
+  );
+}
+
+export default function SellerPanel({ sellerId, contacts, orders }) {
+  const t = useTranslations('SellerPanel');
+
+  return (
+    <div className='flex flex-col gap-6 p-4'>
+      <h1 className='text-2xl font-bold'>{t('title')}</h1>
+      {contacts.last30Days > 0 ? (
+        <ContactStats contacts={contacts} />
+      ) : (
+        <NoContacts sellerId={sellerId} />
+      )}
+      {orders && <OrderStats stats={orders} />}
     </div>
   );
 }

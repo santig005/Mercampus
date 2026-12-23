@@ -4,8 +4,8 @@ import SellerPanel from '@/components/seller/SellerPanel';
 import { signInHref } from '@/lib/auth-forms';
 import { getSellerPanelStats } from '@/server/orders/getSellerPanelStats';
 
-// T-44. Server Component: reads `Order` straight from Mongo
-// (src/server/orders/getSellerPanelStats) and writes nothing new. The
+// T-44, T-144. Server Component: reads the store's contacts and orders straight
+// from Mongo (src/server/orders/getSellerPanelStats) and writes nothing. The
 // redirects mirror useCheckSeller('sellerApproved', '/antojos/sellers/approving')
 // (SellerContext.js) - the same targets every other approved-seller-only
 // screen uses - so this page doesn't need a Client Component just to run that
@@ -23,5 +23,11 @@ export default async function SellerPanelPage() {
     redirect('/antojos/sellers/approving');
   }
 
-  return <SellerPanel stats={access.stats} />;
+  return (
+    <SellerPanel
+      sellerId={access.sellerId}
+      contacts={access.contacts}
+      orders={access.orders}
+    />
+  );
 }
