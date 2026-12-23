@@ -149,27 +149,31 @@ export default function SellerModal({ seller, open, onClose }) {
                 <div className='flex justify-center items-center h-full'>
                   <div className='flex flex-col justify-between w-full'>
                     <div className='join w-full'>
-                      <a
-                        href={`https://www.instagram.com/_u/${seller.instagramUser}`}
-                        className='btn btn-primary border-none join-item w-1/2'
-                        target='_blank'
-                        referrerPolicy='no-referrer'
-                        onClick={() => {
-                          sendGAEvent('event', 'click_instagram', {
-                            action: 'Clicked Instagram Link',
-                            seller_name: seller.businessName,
-                            seller_instagramUser: seller.instagramUser,
-                            seller_id: seller._id,
-                          });
-                        }}
-                      >
-                        <TbBrandInstagram className='icon' /> {t('instagram')}
-                      </a>
+                      {seller.instagramUser && (
+                        <a
+                          href={`https://www.instagram.com/_u/${seller.instagramUser}`}
+                          className='btn btn-primary border-none join-item w-1/2'
+                          target='_blank'
+                          referrerPolicy='no-referrer'
+                          onClick={() => {
+                            sendGAEvent('event', 'click_instagram', {
+                              action: 'Clicked Instagram Link',
+                              seller_name: seller.businessName,
+                              seller_instagramUser: seller.instagramUser,
+                              seller_id: seller._id,
+                            });
+                          }}
+                        >
+                          <TbBrandInstagram className='icon' /> {t('instagram')}
+                        </a>
+                      )}
                       <a
                         href={`https://wa.me/+57${seller.phoneNumber}?text=${encodeURIComponent(
                           t('whatsappMessage', { seller: seller.businessName ?? '' })
                         )}`}
-                        className='btn btn-primary join-item w-1/2'
+                        className={`btn btn-primary join-item ${
+                          seller.instagramUser ? 'w-1/2' : 'w-full'
+                        }`}
                         target='_blank'
                         referrerPolicy='no-referrer'
                         onClick={() => {
