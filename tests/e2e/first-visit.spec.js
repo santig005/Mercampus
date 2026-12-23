@@ -10,6 +10,12 @@ const SELLER_ID = process.env.E2E_SELLER_ID; // 'Arepas El Parche'
 
 const QUESTION = '¿En qué universidad estudias?';
 const question = (page, name = QUESTION) => page.getByRole('group', { name });
+// By value: a first visit goes through Clerk's development handshake, and the
+// address can come back with its parameters in another order.
+const isSearching = (product, category) => url =>
+  url.searchParams.size === 2 &&
+  url.searchParams.get('product') === product &&
+  url.searchParams.get('category') === category;
 const selector = page => page.getByRole('button', { name: /^Universidad:/ });
 
 for (const [path, text] of [
@@ -49,7 +55,7 @@ test('asked, answers with the keyboard, reloads: not asked again', async ({ page
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeFocused();
   await expect(page.getByRole('status').filter({ hasText: 'Universidad EIA' })).toHaveCount(1);
   // What was being looked for is still there.
-  await expect(page).toHaveURL(/\?product=mango&category=Frutas$/);
+  await expect(page).toHaveURL(isSearching('mango', 'Frutas'));
   await expect(page.getByRole('textbox')).toHaveValue('mango');
 
   await page.reload();
@@ -131,7 +137,7 @@ test.describe('an empty list', () => {
     await expect(page).not.toHaveURL(/product|category/);
     // Back brings the search again, box included.
     await page.goBack();
-    await expect(page).toHaveURL(/product=sushi&category=Dulces/);
+    await expect(page).toHaveURL(isSearching('sushi', 'Dulces'));
     await expect(page.getByRole('textbox')).toHaveValue('sushi');
   });
 });
