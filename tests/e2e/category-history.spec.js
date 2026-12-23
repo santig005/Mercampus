@@ -56,3 +56,23 @@ test('the chosen category lights up before the server answers', async ({ page })
   await expect(page).toHaveURL(/category=Frutas/);
   await expectLit(page, 'Frutas');
 });
+
+// SearchBox used to push the address again after every category click.
+test('a category click is one navigation, and keeps the search', async ({ page }) => {
+  await page.goto('/antojos?product=mango');
+  await page.waitForLoadState('networkidle');
+  // Next asks the server for each address it navigates to.
+  const navigations = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (request.headers().rsc && url.searchParams.get('category') === 'Frutas') {
+      navigations.push(url.search);
+    }
+  });
+
+  await chip(page, 'Frutas').click();
+  await expect(page).toHaveURL(/product=mango&category=Frutas/);
+  await expect(page.getByText('Jugo de mango').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(navigations).toHaveLength(1);
+});

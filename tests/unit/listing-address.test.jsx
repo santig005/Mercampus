@@ -40,6 +40,8 @@ const show = (search = '') => {
 };
 const lit = () => [...document.querySelectorAll('.category-active')].map(chip => chip.textContent);
 const choose = name => fireEvent.click(screen.getByRole('button', { name }));
+const type = value => fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+const wait = () => act(async () => vi.advanceTimersByTime(600));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -89,5 +91,49 @@ describe('the lit category (T-200, R15)', () => {
     show();
     expect(nav.replace).toHaveBeenLastCalledWith('?category=Galletas');
     expect(lit()).toEqual(['Galletas']);
+  });
+});
+
+describe('the search box and the address (T-200)', () => {
+  it('a category click pushes once', async () => {
+    show('product=arepa');
+    choose('Galletas');
+    await wait();
+    expect(nav.push.mock.calls).toEqual([['?product=arepa&category=Galletas']]);
+  });
+
+  it('typing pushes the search and keeps the rest', async () => {
+    show('category=Galletas&availability=available');
+    type('avena');
+    await wait();
+    expect(nav.push).toHaveBeenCalledTimes(1);
+    expect(Object.fromEntries(new URLSearchParams(nav.search))).toEqual({
+      product: 'avena',
+      category: 'Galletas',
+      availability: 'available',
+    });
+
+    type('');
+    await wait();
+    expect(nav.search).not.toContain('product');
+    expect(nav.push).toHaveBeenCalledTimes(2);
+  });
+
+  it('a single letter searches nothing, so it pushes nothing', async () => {
+    show();
+    type('a');
+    await wait();
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('a search lost to a category chosen meanwhile is put back', async () => {
+    show();
+    type('avena');
+    await wait();
+    // The click read the address before the search had reached it.
+    act(() => go('?category=Galletas'));
+    await wait();
+    expect(nav.search).toContain('product=avena');
+    expect(nav.search).toContain('category=Galletas');
   });
 });
