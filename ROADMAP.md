@@ -69,26 +69,21 @@ Nothing. Check the open PRs before starting, all the same.
 
 ### Safe to take alone
 
-- **T-211** · search that finds what is on sale. The one a student notices most.
-- **T-212**, **T-213**, **T-214**, **T-215** · the other findings of the second
-  walkthrough that need no decision. T-212, T-213 and T-215 share files: one at a time.
-- **T-217** · screen-reader text of the selects, and a hydration error. Both have a
-  tried fix written in PR #472.
-- **T-188** · the React lint warnings, a few files per PR.
+- **T-221** · small leftovers of the second round. Independent items: take a few.
 
 ### Needs the owner, in this order
 
 1. **A quick look closes or unblocks it:** T-178 (upload one photo, open the admin
    screens), T-149 (open `/admin/reports`), T-124 (upload one photo over 4.5 MB),
    T-12, T-77 and T-137 (confirm what is left), T-53 (close in favour of T-160?).
-2. **A decision:** T-202 and T-216 first, because they affect what users see. Then T-207, T-186
+2. **A decision:** T-202, T-216 (P3 and P4) and T-220 (the Google button) first, because they
+   affect what users see. Then T-186
    (`CLAUDE.md`), T-138 (split this file), T-150 (domain), T-139 (TypeScript pace),
    T-62b (old PRs), T-41 (chat, draft PR #446), T-185 (a licensed snacks icon),
    T-130, T-131 and T-68.
 3. **An account or a dashboard:** T-60b (Sentry, unblocked by T-190), T-157 (restore
    a backup), T-118 (restricted ImageKit key).
-4. **A working session, code:** T-144 (record the WhatsApp click), T-30 and then
-   T-32, T-135 (drafts; after T-198).
+4. **A working session, code:** T-30 and then T-32, T-135 (drafts; after T-198).
 5. **The first AI feature:** T-160 together with T-51. Then T-50, T-52 and T-129.
 6. **Larger features:** T-42, T-43, T-45.
 
@@ -6090,6 +6085,8 @@ live on `mercampus.vercel.app/auth/login` right now.
 running on the correct keys anyway (the development ones, unintentionally),
 so this already worked; nobody just tested it after the production domain
 broke and the doubt set in.
+**Corrected 2026-12-23:** the import is there but the button is commented out in both forms,
+so no visitor can use it. See T-220.
 **No task to do here.** Left documented so nobody wonders again whether
 Google login "is a production thing" — it isn't: in Clerk, `development`
 comes with its own or Clerk's shared credentials with nothing to
@@ -6730,7 +6727,7 @@ it still writes to real user documents, so if it is ever revived, rule 8 and
 the `opus` flag below still apply.
 **Model:** `opus` — touches identity and real user data · **Nightly:** no
 
-### [ ] T-144 · The WhatsApp click is the only conversion in the product, and it is not recorded anywhere we own
+### [x] T-144 · The WhatsApp click is the only conversion in the product, and it is not recorded anywhere we own
 **Why:** measured by grep across `src/`, not assumed. Contacting a seller is
 the entire funnel - there is no cart and no checkout - and it is instrumented
 only as a Google Analytics event:
@@ -6776,6 +6773,10 @@ contact-intent record is honest about what it is; forcing a half-populated
 `Order` through T-40's state machine to make the panel light up would be
 building a demo prop, and the state machine's missing caller is T-147's
 problem, not this one's.
+**Done (2026-12-23, PR #481):** `POST /api/contacts` saves product, store, screen and time
+in `ContactIntent`, from all four surfaces, and the seller's panel shows them. A seller's own
+tap does not count. The rate limiter keeps its usual counter for about ten minutes, keyed by
+Clerk id or a hash of the IP; the contact itself holds nothing about the buyer.
 **Model:** `opus` — the `Order`-vs-new-collection call shapes later work
 **Nightly:** no
 
@@ -8373,13 +8374,18 @@ a newline, which made the inline script a syntax error on every page.
 script. To confirm on the live site after the next promotion.
 **Model:** `sonnet` · **Nightly:** no
 
-### [ ] T-188 · Go through the 18 places the new React lint rules flag
+### [x] T-188 · Go through the 18 places the new React lint rules flag
 **Why:** `eslint-config-next` 16 brought `react-hooks/set-state-in-effect` (13),
 `immutability` (4) and `purity` (1). The code predates them and works, so
 `eslint.config.mjs` makes them warnings.
 **Done when:** each one is fixed or has a written reason, and the override is gone.
 **Checked 2026-12-23:** 15 places are left, not 18: `set-state-in-effect` 11,
 `immutability` 3 and `purity` 1, counted with `npx eslint src`.
+**Done (2026-12-23, PR #490):** the three rules are errors everywhere except two files kept on
+a list in `eslint.config.mjs`: the unlinked game page and the unused `ProductGridFavorite`,
+which go with the decision to delete them (T-221). Effects that are right have a reason beside
+them. The Clerk webhook, the last API route in JavaScript, is TypeScript now (T-139), and a
+deletion event without an id is ignored.
 **Model:** `sonnet` · **Nightly:** yes, a few files per PR
 
 ### [x] T-189 · Rename `middleware.js` to `proxy.js`
@@ -8552,35 +8558,43 @@ fixed. Its 15 findings are T-211 to T-216.
 **Done (2026-12-23, PR #472):** seven of nine. The other two are T-217.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-211 · Search finds what is on sale
+### [x] T-211 · Search finds what is on sale
 **Why:** finding 1. `jugo mango` does not find "Jugo de mango", `brownies` finds no
 brownie, and a store's name finds nothing.
 **Done when:** the ten searches listed in the finding give the product. Text from the
 visitor must stay escaped, and the query must stay bounded in size.
+**Done (2026-12-23, PR #479):** words in any order, plurals, accents, store names and
+categories. Words of four letters or more also match inside a word ("cake", "Cheesecake").
 **Model:** `opus` · **Nightly:** yes
 
-### [ ] T-212 · Say who sells it, and show the price in shared links
+### [x] T-212 · Say who sells it, and show the price in shared links
 **Why:** findings 2 and 7. The list never names the store, and a WhatsApp preview has no
 price, or no product at all with `?producto=`.
 **Done when:** the card shows the store, and both kinds of link preview name and price.
+**Done (2026-12-23, PR #480).**
 **Model:** `sonnet` · **Nightly:** yes
 
-### [ ] T-213 · Readable text, titles and the 404 page
+### [x] T-213 · Readable text, titles and the 404 page
 **Why:** findings 13, 14 and 15, and the first half of 8 (hours cut to `08:(` on a laptop).
 **Done when:** small text reaches 4.5:1, each page has its title, and the 404 page
 follows the theme and the language.
+**Done (2026-12-23, PR #490):** contrasts in `docs/audits/t-213/README.md`; what is left is in
+T-221. A test reads the routes from the folders, so a new page without a title fails.
 **Model:** `sonnet` · **Nightly:** yes, with captures
 
-### [ ] T-214 · One answer to "is this store open?"
+### [x] T-214 · One answer to "is this store open?"
 **Why:** finding 4. The store list says "No disponible" while its products say "abre 14:00".
 **Done when:** the store's badge is calculated when it is read, like the products'.
 **In progress with T-218**, which changes the same rule.
+**Done (2026-12-23, PR #483),** with T-218.
 **Model:** `opus` · **Nightly:** yes
 
-### [ ] T-215 · Laptop layout, contact bar and "Reportar" in the pop-ups
+### [x] T-215 · Laptop layout, contact bar and "Reportar" in the pop-ups
 **Why:** findings 8, 9 and 10.
 **Done when:** the pages have a centred width, the list has columns, the bar keeps only
 price and WhatsApp, and a product opened from the list can be reported.
+**Done (2026-12-23, PR #490):** the bar is 73px (it was up to 236px). It also fixed Escape on a
+dialog inside a pop-up closing the pop-up. Images in `docs/audits/t-215/`.
 **Model:** `opus` · **Nightly:** no, it needs an eye on it
 
 ### [ ] T-216 · Product decisions from the second walkthrough
@@ -8590,31 +8604,59 @@ price and WhatsApp, and a product opened from the list can be reported.
 - **P2** (finding 5) Everybody starts in EAFIT. **Decided 2026-12-23:** ask once (T-219).
 - **P3** (finding 6) A new seller can prepare nothing while waiting. Decide it with O1.
 - **P4** (finding 11) A report cannot be opened or closed.
-- **P5** (finding 12) The sales panel always says zero. T-144 gives it contacts to show.
+- **P5** (finding 12) The sales panel always says zero. **Solved by T-144:** it shows contacts.
 - **Ideas:** A, say where on campus the seller is; B, a "Hoy" screen for sellers;
   C, count the WhatsApp contacts and show them to the seller. **C decided 2026-12-23** (T-144).
 **Model:** `opusplan` · **Nightly:** no
 
-### [ ] T-217 · Two fixes left out of T-210
+### [x] T-217 · Two fixes left out of T-210
 **Why:** `react-select` speaks English to screen readers, and if Clerk is ready before
 React the sign-in pages log a hydration error and lose the dark theme.
 **Done when:** both patches written in PR #472 are applied and tested in a browser.
+**Done (2026-12-23, PR #488).** Also: a code offered by the phone fills all six boxes, and a
+removed photo is deleted only after the form is saved.
 **Model:** `sonnet` · **Nightly:** yes
 
 ---
 
-### [ ] T-218 · "Cerrar por hoy", and one rule for "is this store open?"
+### [x] T-218 · "Cerrar por hoy", and one rule for "is this store open?"
 **Why:** decision P1 of T-216, joined with T-214 because both change the same rule.
 **Done when:** the seller closes the store until tomorrow with one button, its products
 stop saying "Disponible", nothing turns it back on early, and the store and its products
 always say the same.
+**Done (2026-12-23, PRs #483 and #485):** `Seller.closedUntil`, until midnight in Bogotá. An e2e
+closes the store as its seller and reads what a buyer sees.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-219 · Ask the university once
+### [x] T-219 · Ask the university once
 **Why:** decision P2 of T-216. A student elsewhere sees food they cannot reach.
 **Done when:** a new visitor is asked once, and a university without products says so by
 name and offers what to do next.
+**Done (2026-12-23, PR #482).**
 **Model:** `opus` · **Nightly:** no
+
+### [ ] T-220 · The Google button has been hidden since January 2025
+**Why:** `ProvidersButton` works, but both sign-in forms have it commented out since commit
+`7e69e0c` (2025-01-30), which does not say why. T-64c says Google sign-in "works": the
+provider does, but nobody can reach it. Without it every account needs an emailed code.
+**Done when:** the owner says whether it comes back. If it does: test a real sign-in, keep the
+page the visitor came from and their language (the component always goes to `/antojos`), and
+decide on Microsoft, which it also offers. If not, delete the component.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-221 · Small leftovers of the second round
+**Why:** seen by the agents of T-213, T-215, T-217 and T-188, outside their tasks.
+- Text under 4.5:1: "Visible" / "En pausa" in the profile, the states and "Universidad:" in
+  `admin/sellers`, the reject counter, and the category placeholder. Table in
+  `docs/audits/t-213/README.md`.
+- Photos from before T-116 stay in ImageKit once removed: the server only lets the uploader's
+  tag delete them. Deleting during the save, on the server, would solve it.
+- Removing a store's logo and saving keeps the old one without saying so.
+- A pop-up whose product fails to load draws its text under the close button.
+- `<html lang>` stays `es` on an unknown address under `/en/`.
+- Dead code, for the owner to confirm: `ProductGridFavorite`, `ProductCardFavorite`, the
+  unlinked `/antojos/game` (three e2e specs use it) and the `react-dropzone` package.
+**Model:** `sonnet` · **Nightly:** yes, except the dead code
 
 ## Phase 8 — The two stories this repo can tell
 
