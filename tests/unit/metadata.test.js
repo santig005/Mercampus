@@ -1,8 +1,13 @@
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
+
+import en from '../../messages/en.json';
+import es from '../../messages/es.json';
 
 import {
   buildProductMetadata,
   buildSellerMetadata,
+  SITE_OG_IMAGE,
   titleMetadata,
 } from '@/lib/metadata';
 
@@ -23,109 +28,164 @@ describe('titleMetadata (T-76)', () => {
   });
 });
 
-describe('buildProductMetadata', () => {
-  const product = {
-    name: 'Arepa de queso',
-    description: 'Arepas y fritos recién hechos entre clases.',
-    price: 6000,
-    image: 'https://ik.imagekit.io/seed/arepa.jpg',
-  };
+const NBSP = '\u00a0';
+const PRODUCT_ID = '64b7f0c2a1b2c3d4e5f60001';
+const SELLER_ID = '64b7f0c2a1b2c3d4e5f60718';
 
-  // T-76: this used to be a title.absolute with the suffix written by hand, to
-  // step around the root layout's broken template. Now the template adds it.
-  it('leaves the product name alone, so the template adds the suffix', () => {
-    const metadata = buildProductMetadata(product);
-    expect(metadata.title).toBe('Arepa de queso');
+const product = {
+  id: PRODUCT_ID,
+  name: 'Brownie de chocolate',
+  description: 'Brownie húmedo con nueces.',
+  price: 7000,
+  image: 'https://ik.imagekit.io/seed/brownie.jpg',
+  section: 'antojos',
+  storeName: 'Postres Laura',
+};
+const seller = {
+  id: SELLER_ID,
+  businessName: 'Arepas El Parche',
+  description: 'Arepas y fritos recién hechos entre clases.',
+  slogan: 'De la plancha a tu clase',
+  logo: 'https://ik.imagekit.io/seed/logo.png',
+};
+const language = locale => ({
+  locale,
+  t: createTranslator({ locale, messages: { es, en }[locale], namespace: 'LinkPreview' }),
+});
+const forProduct = (changes, locale = 'es') =>
+  buildProductMetadata({ ...product, ...changes }, language(locale));
+const forSeller = (changes, locale = 'es') =>
+  buildSellerMetadata({ ...seller, ...changes }, language(locale));
+
+describe('buildProductMetadata (T-212)', () => {
+  it('shows the price in the shared title, written as the page writes it', () => {
+    const { openGraph, twitter } = forProduct();
+    expect(openGraph.title).toBe(`Brownie de chocolate · $${NBSP}7.000`);
+    expect(twitter.title).toBe(openGraph.title);
+    expect(openGraph.siteName).toBe('Mercampus');
   });
 
-  it('openGraph and twitter do carry the full title: the template does not apply to them', () => {
-    const metadata = buildProductMetadata(product);
-    expect(metadata.openGraph.title).toBe('Arepa de queso · Mercampus');
-    expect(metadata.twitter.title).toBe('Arepa de queso · Mercampus');
+  it('leaves the tab title to the root layout’s template', () => {
+    expect(forProduct().title).toBe('Brownie de chocolate');
   });
 
-  it("uses the product's description as-is, in description/openGraph/twitter", () => {
-    const metadata = buildProductMetadata(product);
-    expect(metadata.description).toBe(product.description);
-    expect(metadata.openGraph.description).toBe(product.description);
-    expect(metadata.twitter.description).toBe(product.description);
+  it.each([0, undefined, null, NaN])('shows no price when it is %s', price => {
+    expect(forProduct({ price }).openGraph.title).toBe('Brownie de chocolate');
   });
 
-  it('falls back to the formatted price when there is no description', () => {
-    const metadata = buildProductMetadata({ ...product, description: undefined });
-    expect(metadata.description).toContain('6.000');
+  it('shortens a very long name, never the price', () => {
+    const { title } = forProduct({ name: 'Combo gigante de buñuelos '.repeat(5) }).openGraph;
+    expect(title.length).toBeLessThanOrEqual(80);
+    expect(title).toMatch(/^Combo gigante .*[a-zñ]… · \$\s7\.000$/);
+  });
+
+  it('describes it with the store first, the same text everywhere', () => {
+    const { description, openGraph, twitter } = forProduct();
+    expect(description).toBe('Postres Laura · Brownie húmedo con nueces.');
+    expect(openGraph.description).toBe(description);
+    expect(twitter.description).toBe(description);
+  });
+
+  it('shortens the description at a word, on one line', () => {
+    const { description } = forProduct({ description: 'Húmedo,\n\ncon nueces  y arequipe. '.repeat(20) });
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(description).toMatch(/^Postres Laura · Húmedo, con nueces y arequipe\. Húmedo.*\p{L}…$/u);
+    expect('Húmedo, con nueces y arequipe.').toContain(description.match(/(\p{L}+)…$/u)[1]);
+  });
+
+  it('keeps room for the description after a very long store name', () => {
+    const { description } = forProduct({ storeName: 'La Repostería Artesanal '.repeat(5) });
+    expect(description).toMatch(/^La Repostería Artesanal .*… · Brownie húmedo con nueces\.$/);
+  });
+
+  it('never cuts an emoji in half', () => {
+    const { description } = forProduct({ description: '👩🏽‍🍳'.repeat(100) });
+    expect(description).toMatch(/^Postres Laura · (👩🏽‍🍳)+…$/u);
+  });
+
+  it('leaves quotes and emoji as they were typed', () => {
+    const { openGraph } = forProduct({ name: '"El Duro" 🍫', description: 'Con "todo" & <más>' });
+    expect(openGraph.title).toBe(`"El Duro" 🍫 · $${NBSP}7.000`);
+    expect(openGraph.description).toBe('Postres Laura · Con "todo" & <más>');
+  });
+
+  it.each([undefined, '', '  \n', JSON.stringify('')])('with no description (%j)', description => {
+    expect(forProduct({ description }).description).toBe('Postres Laura · A la venta en Mercampus.');
+    expect(forProduct({ description }, 'en').description).toBe(
+      'Postres Laura · For sale on Mercampus.'
+    );
   });
 
   it('unwraps a description stored as a JSON string', () => {
-    const metadata = buildProductMetadata({
-      ...product,
-      description: JSON.stringify('Descripción real'),
-    });
-    expect(metadata.description).toBe('Descripción real');
+    expect(forProduct({ description: JSON.stringify('Real') }).description).toBe(
+      'Postres Laura · Real'
+    );
   });
 
-  it('a description that parses to an object (not text) is used as-is, not as an object', () => {
-    const metadata = buildProductMetadata({
-      ...product,
-      description: JSON.stringify({ blocks: [] }),
-    });
-    expect(typeof metadata.description).toBe('string');
+  it('a description that parses to an object is used as text', () => {
+    expect(forProduct({ description: '{"blocks":[]}' }).description).toBe(
+      'Postres Laura · {"blocks":[]}'
+    );
   });
 
-  it("puts the product's image in openGraph and twitter", () => {
-    const metadata = buildProductMetadata(product);
-    expect(metadata.openGraph.images).toEqual([{ url: product.image }]);
-    expect(metadata.twitter.images).toEqual([{ url: product.image }]);
+  it.each([
+    ['antojos', 'es', `/antojos/${PRODUCT_ID}`],
+    ['antojos', 'en', `/en/antojos/${PRODUCT_ID}`],
+    ['marketplace', 'es', `/marketplace/${PRODUCT_ID}`],
+    ['marketplace', 'en', `/en/marketplace/${PRODUCT_ID}`],
+  ])('is canonical at its own page (%s, %s)', (section, locale, path) => {
+    const metadata = forProduct({ section }, locale);
+    expect(metadata.alternates.canonical).toBe(path);
+    expect(metadata.openGraph.url).toBe(path);
   });
 
-  it('with no image, images stays undefined instead of an array with an empty url', () => {
-    const metadata = buildProductMetadata({ ...product, image: undefined });
-    expect(metadata.openGraph.images).toBeUndefined();
-    expect(metadata.twitter.images).toBeUndefined();
+  it('uses the photo as it is, in the large card', () => {
+    const { openGraph, twitter } = forProduct();
+    // No width or height: the photo's shape is not known, and a wrong one is
+    // worse than none.
+    expect(openGraph.images).toEqual([{ url: product.image }]);
+    expect(twitter.images).toEqual([{ url: product.image }]);
+    expect(twitter.card).toBe('summary_large_image');
+  });
+
+  it.each([undefined, ''])('without photos (%j) shows the site’s image, small', image => {
+    const { openGraph, twitter } = forProduct({ image });
+    expect(openGraph.images).toEqual([SITE_OG_IMAGE]);
+    expect(twitter.images).toEqual([SITE_OG_IMAGE]);
+    expect(twitter.card).toBe('summary');
   });
 });
 
 describe('buildSellerMetadata', () => {
-  const seller = {
-    businessName: 'Arepas El Parche',
-    description: 'Arepas y fritos recién hechos entre clases.',
-    slogan: 'De la plancha a tu clase',
-    logo: 'https://ik.imagekit.io/seed/logo.png',
-  };
-
-  it('leaves the business name alone, so the template adds the suffix', () => {
-    const metadata = buildSellerMetadata(seller);
+  it('names the business; the template adds the site to the tab only', () => {
+    const metadata = forSeller();
     expect(metadata.title).toBe('Arepas El Parche');
-  });
-
-  it('openGraph and twitter do carry the full title', () => {
-    const metadata = buildSellerMetadata(seller);
     expect(metadata.openGraph.title).toBe('Arepas El Parche · Mercampus');
     expect(metadata.twitter.title).toBe('Arepas El Parche · Mercampus');
+    expect(metadata.openGraph.siteName).toBe('Mercampus');
   });
 
-  it('prefers the description over the slogan when both exist', () => {
-    const metadata = buildSellerMetadata(seller);
-    expect(metadata.description).toBe(seller.description);
+  it('describes it with the description, then the slogan, then a general text', () => {
+    expect(forSeller().description).toBe(seller.description);
+    expect(forSeller({ description: '' }).description).toBe(seller.slogan);
+    const none = { description: undefined, slogan: '' };
+    expect(forSeller(none).description).toBe('Conócelo en Mercampus.');
+    expect(forSeller(none, 'en').description).toBe('Find it on Mercampus.');
   });
 
-  it('falls back to the slogan when there is no description', () => {
-    const metadata = buildSellerMetadata({ ...seller, description: undefined });
-    expect(metadata.description).toBe(seller.slogan);
+  it('shortens a long description at a word', () => {
+    const { description } = forSeller({ description: 'arepas y fritos '.repeat(30) });
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(description).toMatch(/(arepas|y|fritos)…$/);
   });
 
-  it('falls back to generic text when there is neither description nor slogan', () => {
-    const metadata = buildSellerMetadata({
-      ...seller,
-      description: undefined,
-      slogan: undefined,
-    });
-    expect(metadata.description).toContain('Mercampus');
+  it('is canonical at its own page', () => {
+    expect(forSeller().alternates.canonical).toBe(`/antojos/sellers/${SELLER_ID}`);
+    expect(forSeller({}, 'en').openGraph.url).toBe(`/en/antojos/sellers/${SELLER_ID}`);
   });
 
   it("puts the seller's logo in openGraph and twitter", () => {
-    const metadata = buildSellerMetadata(seller);
-    expect(metadata.openGraph.images).toEqual([{ url: seller.logo }]);
-    expect(metadata.twitter.images).toEqual([{ url: seller.logo }]);
+    expect(forSeller().openGraph.images).toEqual([{ url: seller.logo }]);
+    expect(forSeller().twitter.images).toEqual([{ url: seller.logo }]);
   });
 });

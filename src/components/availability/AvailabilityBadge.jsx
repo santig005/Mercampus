@@ -18,6 +18,16 @@ const TONES = {
   'no-schedule': 'bg-base-content/10 text-base-content/70',
 };
 
+// T-212: `size='md'` is the product card's. Its "closed" text is darker, because
+// the one above measures 3.2:1 in light mode.
+const SIZES = {
+  sm: { text: 'text-[10px]', tones: TONES },
+  md: {
+    text: 'text-xs',
+    tones: { ...TONES, closed: 'bg-[#ff950b]/15 text-[#9A5300] dark:text-[#ffa733]' },
+  },
+};
+
 // T-81 (seller profile zone): the four labels used to come from
 // `availabilityLabel()` in src/lib/store-availability.ts, hardcoded to
 // Spanish - flagged as a gap by the product detail zone's own PR (rule 9),
@@ -25,7 +35,8 @@ const TONES = {
 // this (now migrated) seller profile. The wording itself is unchanged, just
 // moved into messages/{es,en}.json under this component's own namespace, so
 // /en/antojos/sellers/<id> and /en/antojos/<id> both read English here.
-const AvailabilityBadge = ({ availability, status }) => {
+const AvailabilityBadge = ({ availability, status, size = 'sm' }) => {
+  const { text, tones } = SIZES[size];
   const t = useTranslations('AvailabilityBadge');
   const resolved = status ?? { state: availability ? 'available' : 'off' };
 
@@ -48,8 +59,8 @@ const AvailabilityBadge = ({ availability, status }) => {
   return (
     <div className='flex items-center space-x-2'>
       <span
-        className={`inline-flex items-center justify-center min-w-20 h-[20px] px-2 rounded-md text-[10px] font-semibold whitespace-nowrap transition-colors ${
-          TONES[resolved.state]
+        className={`inline-flex items-center justify-center min-w-20 h-[20px] px-2 rounded-md ${text} font-semibold whitespace-nowrap transition-colors ${
+          tones[resolved.state]
         }`}
       >
         {label()}

@@ -1,6 +1,7 @@
 import { getSellerForPage } from '@/server/sellers/getPublicSeller';
 
 export type SellerPreview = {
+  id: string;
   businessName: string;
   description: string | undefined;
   slogan: string | undefined;
@@ -14,6 +15,7 @@ export async function getSellerForMetadata(id: string): Promise<SellerPreview | 
   if (!seller) return null;
 
   return {
+    id: String(seller._id),
     businessName: seller.businessName,
     description: seller.description ?? undefined,
     slogan: seller.slogan ?? undefined,

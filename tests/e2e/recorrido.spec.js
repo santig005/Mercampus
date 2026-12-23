@@ -61,9 +61,10 @@ test.describe('public walkthrough', () => {
     // T-69: a shared link has to carry its own preview, not the root layout's
     // generic one (the same title and image for every page).
     await expect(page).toHaveTitle('Arepa de queso · Mercampus');
+    // T-212: with the price, not the site's name.
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       'content',
-      'Arepa de queso · Mercampus'
+      /^Arepa de queso · \$\s6\.000$/
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
 

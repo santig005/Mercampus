@@ -602,5 +602,9 @@
     "genericError": "Couldn't send the report. Please try again.",
     "tooManyRequests": "Too many reports. Please wait a moment before trying again.",
     "close": "Close"
+  },
+  "LinkPreview": {
+    "productNoDescription": "For sale on Mercampus.",
+    "sellerNoDescription": "Find it on Mercampus."
   }
 }
