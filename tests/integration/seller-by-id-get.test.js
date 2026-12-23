@@ -38,7 +38,7 @@ describe('GET /api/sellers/[id] (T-170)', () => {
 
   const get = id =>
     route.GET(new Request(`http://localhost/api/sellers/${encodeURIComponent(id)}`), {
-      params: { id },
+      params: Promise.resolve({ id }),
     });
 
   it('200 by id, with the schedules and day names', async () => {

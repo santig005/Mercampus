@@ -84,7 +84,7 @@ that's a fixture limitation, not a bug in the app.
 
 ## Stack
 
-- **[Next.js 14](https://nextjs.org)**, App Router — `src/app/`.
+- **[Next.js 16](https://nextjs.org)**, App Router — `src/app/`.
 - **MongoDB** via **Mongoose** — schemas in `src/utils/models/`.
 - **[Clerk](https://clerk.com)** for authentication, including its Next.js
   middleware (`src/middleware.js`) gating signed-in routes.
@@ -137,6 +137,7 @@ you pass `--yes` — that guard exists on purpose, to keep a misconfigured
 npm run verify    # lint + dead code + typecheck + test + build — the CI gate (`quality`)
 npm run test      # Vitest unit/integration tests only
 npm run test:e2e  # Playwright, orchestrated by scripts/e2e.mjs
+npm run test:visual  # screenshots vs. committed baselines (tests/visual/README.md)
 ```
 
 `npm run test:e2e` needs more than `.env`: Clerk's middleware performs a

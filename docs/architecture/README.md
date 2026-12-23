@@ -1,6 +1,6 @@
 # Architecture
 
-Mercampus is one Next.js 14 application on Vercel, one MongoDB database per
+Mercampus is one Next.js 16 application on Vercel, one MongoDB database per
 environment, and three hosted services it does not own: Clerk (identity),
 ImageKit (photos) and WhatsApp (where a sale is actually closed). There is no
 separate backend, queue or cache.
@@ -434,4 +434,3 @@ What a reviewer would find anyway:
 | Production runs on a Clerk *development* instance | A production instance requires a domain the project no longer owns | T-64 |
 | Sentry is wired but not switched on | Errors are only in Vercel's logs | T-60b |
 | Backups exist, but a restore has never been rehearsed | They are unproven | T-157 |
-| Next.js 14 is behind the current major version | The upgrade is planned as its own task | T-178 |

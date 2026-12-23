@@ -77,7 +77,7 @@ function isNextControlFlowError(error: unknown): boolean {
 /**
  * Best-effort address for the T-77 log line.
  *
- * Next 14 hands a Server Component no pathname, and the middleware that would
+ * Next hands a Server Component no pathname, and the middleware that would
  * normally set a header for it is exactly what is missing when this fires. So
  * this reads the headers that carry it when they exist: `next-url` on a
  * client-side (RSC) navigation, `x-matched-path` on Vercel, `x-invoke-path` /
@@ -87,9 +87,9 @@ function isNextControlFlowError(error: unknown): boolean {
  */
 const PATH_HEADERS = ['next-url', 'x-matched-path', 'x-invoke-path', 'x-pathname', 'referer'];
 
-function requestAddressForLog(): { path: string; pathSource: string } {
+async function requestAddressForLog(): Promise<{ path: string; pathSource: string }> {
   try {
-    const requestHeaders = headers();
+    const requestHeaders = await headers();
 
     for (const name of PATH_HEADERS) {
       const value = requestHeaders.get(name);
@@ -140,7 +140,7 @@ export async function getSellerContextData(): Promise<{
     // session" result an anonymous visitor already gets, and leave an
     // address behind so the next occurrence can be placed.
     logger.warn('getSellerContextData: auth() threw, rendering as signed out', {
-      ...requestAddressForLog(),
+      ...(await requestAddressForLog()),
       // First line only: Clerk's message is a six-line troubleshooting note
       // and the first line is what identifies it.
       error: (error instanceof Error ? error.message : String(error)).split('\n')[0],

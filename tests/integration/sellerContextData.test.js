@@ -20,7 +20,7 @@ vi.mock('@clerk/nextjs/server', () => ({
 const requestHeaders = vi.hoisted(() => ({ current: new Map() }));
 
 vi.mock('next/headers', () => ({
-  headers: () => ({ get: name => requestHeaders.current.get(name) ?? null }),
+  headers: async () => ({ get: name => requestHeaders.current.get(name) ?? null }),
 }));
 
 const signInAs = clerkId => {

@@ -16,7 +16,7 @@ const session = vi.hoisted(() => ({ userId: null, publicMetadata: {} }));
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: session.userId }),
-  clerkClient: () => ({
+  clerkClient: async () => ({
     users: {
       getUser: async id => {
         if (id !== session.userId) {
@@ -103,7 +103,7 @@ describe('authorization on mutations', () => {
   describe('PUT /api/products/[id]', () => {
     it('401 without a session, and the product is untouched', async () => {
       const response = await productRoute.PUT(jsonRequest({ name: 'Hackeado' }), {
-        params: { id: ids.approvedProduct },
+        params: Promise.resolve({ id: ids.approvedProduct }),
       });
 
       expect(response.status).toBe(401);
@@ -115,7 +115,7 @@ describe('authorization on mutations', () => {
       signInAs(OTHER_SELLER);
 
       const response = await productRoute.PUT(jsonRequest({ name: 'Hackeado' }), {
-        params: { id: ids.approvedProduct },
+        params: Promise.resolve({ id: ids.approvedProduct }),
       });
 
       expect(response.status).toBe(403);
@@ -127,7 +127,7 @@ describe('authorization on mutations', () => {
       signInAs(BUYER);
 
       const response = await productRoute.PUT(jsonRequest({ name: 'Hackeado' }), {
-        params: { id: ids.approvedProduct },
+        params: Promise.resolve({ id: ids.approvedProduct }),
       });
 
       expect(response.status).toBe(403);
@@ -138,7 +138,7 @@ describe('authorization on mutations', () => {
 
       const response = await productRoute.PUT(
         jsonRequest({ name: 'Arepa de queso y jamón' }),
-        { params: { id: ids.approvedProduct } }
+        { params: Promise.resolve({ id: ids.approvedProduct }) }
       );
 
       expect(response.status).toBe(200);
@@ -150,7 +150,7 @@ describe('authorization on mutations', () => {
   describe('DELETE /api/products/[id]', () => {
     it('401 without a session, and the product still exists', async () => {
       const response = await productRoute.DELETE(new Request('http://localhost/api'), {
-        params: { id: ids.approvedProduct },
+        params: Promise.resolve({ id: ids.approvedProduct }),
       });
 
       expect(response.status).toBe(401);
@@ -161,7 +161,7 @@ describe('authorization on mutations', () => {
       signInAs(OTHER_SELLER);
 
       const response = await productRoute.DELETE(new Request('http://localhost/api'), {
-        params: { id: ids.approvedProduct },
+        params: Promise.resolve({ id: ids.approvedProduct }),
       });
 
       expect(response.status).toBe(403);
@@ -172,7 +172,7 @@ describe('authorization on mutations', () => {
       signInAs(OWNER);
 
       const response = await productRoute.DELETE(new Request('http://localhost/api'), {
-        params: { id: ids.approvedProduct },
+        params: Promise.resolve({ id: ids.approvedProduct }),
       });
 
       expect(response.status).toBe(200);
@@ -184,7 +184,7 @@ describe('authorization on mutations', () => {
     it('401 without a session, and the seller is untouched', async () => {
       const response = await sellerRoute.PUT(
         jsonRequest({ businessName: 'Robado' }),
-        { params: { id: ids.approvedSeller } }
+        { params: Promise.resolve({ id: ids.approvedSeller }) }
       );
 
       expect(response.status).toBe(401);
@@ -197,7 +197,7 @@ describe('authorization on mutations', () => {
 
       const response = await sellerRoute.PUT(
         jsonRequest({ businessName: 'Robado' }),
-        { params: { id: ids.approvedSeller } }
+        { params: Promise.resolve({ id: ids.approvedSeller }) }
       );
 
       expect(response.status).toBe(403);
@@ -210,7 +210,7 @@ describe('authorization on mutations', () => {
 
       const response = await sellerRoute.PUT(
         jsonRequest({ slogan: 'Recién hechas' }),
-        { params: { id: ids.approvedSeller } }
+        { params: Promise.resolve({ id: ids.approvedSeller }) }
       );
 
       expect(response.status).toBe(200);
@@ -223,7 +223,7 @@ describe('authorization on mutations', () => {
 
       const response = await sellerRoute.PUT(
         jsonRequest({ businessName: 'Robado' }),
-        { params: { id: OWNER.email } }
+        { params: Promise.resolve({ id: OWNER.email }) }
       );
 
       expect(response.status).toBe(403);
@@ -234,7 +234,7 @@ describe('authorization on mutations', () => {
 
       const response = await sellerRoute.PUT(
         jsonRequest({ slogan: 'Con mi propio email' }),
-        { params: { id: OWNER.email } }
+        { params: Promise.resolve({ id: OWNER.email }) }
       );
 
       expect(response.status).toBe(200);
@@ -254,7 +254,7 @@ describe('authorization on mutations', () => {
 
       const response = await sellerRoute.PUT(
         jsonRequest({ slogan: 'Aprobado por un admin' }),
-        { params: { id: ids.approvedSeller } }
+        { params: Promise.resolve({ id: ids.approvedSeller }) }
       );
 
       expect(response.status).toBe(200);
@@ -273,7 +273,7 @@ describe('authorization on mutations', () => {
 
       const response = await sellerRoute.PUT(
         jsonRequest({ slogan: 'Robado' }),
-        { params: { id: ids.approvedSeller } }
+        { params: Promise.resolve({ id: ids.approvedSeller }) }
       );
 
       expect(response.status).toBe(403);

@@ -29,7 +29,7 @@ import { Seller } from '@/utils/models/sellerSchema';
  * future change to the matcher cannot silently open it.
  */
 export async function PATCH(req, { params }) {
-  const parsedId = sellerIdSchema.safeParse(params.id);
+  const parsedId = sellerIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);
   }

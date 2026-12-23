@@ -8,7 +8,7 @@ import { startTestDb, stopTestDb } from '../setup.js';
 // since T-136. Signed out in every case.
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: null }),
-  clerkClient: () => {
+  clerkClient: async () => {
     throw new Error('A signed-out request must not reach Clerk.');
   },
 }));
@@ -55,7 +55,7 @@ const productReads = [
     async () => [
       await json(
         await productRoute.GET(request(`/products/${ids.approvedProduct}`), {
-          params: { id: ids.approvedProduct },
+          params: Promise.resolve({ id: ids.approvedProduct }),
         })
       ),
     ],
@@ -66,7 +66,7 @@ const productReads = [
       (
         await json(
           await sellerProductsRoute.GET(request(`/products/seller/${ids.approvedSeller}`), {
-            params: { id: ids.approvedSeller },
+            params: Promise.resolve({ id: ids.approvedSeller }),
           })
         )
       ).products,

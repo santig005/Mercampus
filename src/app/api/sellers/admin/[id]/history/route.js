@@ -30,7 +30,7 @@ export const dynamic = 'force-dynamic';
  * an empty list, not a 404: "no history yet" is a valid answer.
  */
 export async function GET(_req, { params }) {
-  const parsedId = sellerIdSchema.safeParse(params.id);
+  const parsedId = sellerIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);
   }

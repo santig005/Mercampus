@@ -10,7 +10,7 @@ const session = vi.hoisted(() => ({ userId: null }));
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: session.userId }),
-  clerkClient: () => ({
+  clerkClient: async () => ({
     users: { getUser: async () => ({ publicMetadata: {} }) },
   }),
 }));
@@ -32,7 +32,7 @@ const putSeller = (id, body) =>
       body: JSON.stringify(body),
       headers: { 'content-type': 'application/json' },
     }),
-    { params: { id } }
+    { params: Promise.resolve({ id }) }
   );
 
 // T-83. Mirrors seller-pause.test.js (T-71): the ownership checks are the
