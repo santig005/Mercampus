@@ -5,6 +5,20 @@ export const authErrorCode = (error: unknown): string | undefined =>
   (error as { errors?: { code?: string }[] } | undefined)?.errors?.[0]?.code;
 
 /**
+ * Throws when Clerk resolved without reaching its server.
+ *
+ * Offline, clerk-js swallows the failed request and hands back the attempt as
+ * it was: no status, or the one an earlier try left. Read as an answer, that
+ * would tell someone without signal that their account needs another step, or
+ * that a code is on its way.
+ */
+export function assertAnswered(attempt: { status: string | null }): void {
+  if (!attempt.status || !navigator.onLine) {
+    throw new Error('Clerk did not get an answer');
+  }
+}
+
+/**
  * The text to show for anything thrown by a Clerk call.
  *
  * Only an API answer carries `errors[0].code`. A dropped request is a plain

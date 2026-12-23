@@ -15,6 +15,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
 import {
+  assertAnswered,
   authErrorCode,
   authErrorMessage,
   safeRedirectPath,
@@ -105,6 +106,7 @@ export default function SignInForm({ redirectUrl }) {
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
+        assertAnswered(signInAttempt);
         // A second factor or a forced new password: no screen here for either.
         logger.error('Sign-in did not complete', { status: signInAttempt.status });
         setErrorCode(tErrors('incompleteSignIn'));

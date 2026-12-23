@@ -18,6 +18,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
 import {
+  assertAnswered,
   authErrorCode,
   authErrorMessage,
   safeRedirectPath,
@@ -115,16 +116,18 @@ export default function SignUpForm({ redirectUrl }) {
         setLoading(false);
         return;
       }
-      await signUp.create({
+      const attempt = await signUp.create({
         ...splitFullName(userName),
         emailAddress,
         password,
       });
+      assertAnswered(attempt);
 
       // Send the user an email with the verification code
-      await signUp.prepareEmailAddressVerification({
+      const prepared = await signUp.prepareEmailAddressVerification({
         strategy: 'email_code',
       });
+      assertAnswered(prepared);
 
       // Set 'verifying' true to display second form
       // and capture the OTP code
@@ -194,6 +197,7 @@ export default function SignUpForm({ redirectUrl }) {
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
+        assertAnswered(completeSignUp);
         // The instance asks for something this form does not collect.
         logger.error('Sign-up did not complete', { status: completeSignUp.status });
         setErrorCode(tErrors('incompleteSignUp'));

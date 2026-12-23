@@ -11,7 +11,7 @@ import InputFields from '@/components/auth/register/InputFields';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import ForgotPasswordImg from '@/../public/images/forgot_password.svg';
 import { useTranslations } from 'next-intl';
-import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
+import { assertAnswered, authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 
 export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
   const tErrors = useTranslations('AuthErrors');
@@ -131,10 +131,11 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
     setLoading(true);
     setError('');
     try {
-      await signIn.create({
+      const attempt = await signIn.create({
         strategy: 'reset_password_email_code',
         identifier: email,
       });
+      assertAnswered(attempt);
       setSuccessfulCreation(true);
     } catch (err) {
       logger.warn('Recovery email failed', { code: authErrorCode(err) ?? err?.name });
@@ -162,6 +163,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
+        assertAnswered(result);
         // A second factor, usually: no screen here for it.
         logger.error('Recovery did not complete', { status: result.status });
         setError(tErrors('incompleteSignIn'));

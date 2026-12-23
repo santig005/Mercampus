@@ -98,7 +98,7 @@ const STEPS = {
     label: { es: 'Verificar', en: 'Verificar' },
     async press(options) {
       signUp.create.mockResolvedValue({ status: 'missing_requirements' });
-      signUp.prepareEmailAddressVerification.mockResolvedValue({});
+      signUp.prepareEmailAddressVerification.mockResolvedValue({ status: 'missing_requirements' });
       const { container } = await STEPS['sign-up'].press(options);
       await waitFor(() => expect(button('Verificar').disabled).toBe(false));
       typeCode(container);
@@ -141,6 +141,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.resetAllMocks();
 });
 
@@ -159,6 +160,20 @@ describe.each(Object.keys(STEPS))('R6 · %s', name => {
     expect(document.body.textContent).not.toMatch(/raw text|brand_new_code|[{}]/);
   });
 
+  // Offline, Clerk does not throw: it resolves with the attempt as it was.
+  it.each([
+    ['nothing done yet', null, true],
+    ['the status of an earlier try', 'needs_first_factor', false],
+  ])('a request Clerk swallowed (%s) is a connection problem', async (_, status, onLine) => {
+    step.call.mockImplementation(async () => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(onLine);
+      return { status };
+    });
+    await step.press();
+    await waitFor(() => expect(alertText()).toBe(es.AuthErrors.connection));
+    expect(button(step.label.es).disabled).toBe(false);
+  });
+
   it('clears the message on the next try', async () => {
     step.call.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await step.press();
@@ -167,6 +182,17 @@ describe.each(Object.keys(STEPS))('R6 · %s', name => {
     fireEvent.click(button(step.label.es));
     expect(alertText()).toBe('');
   });
+});
+
+it('R6 · sign-up does not ask for a code that was never sent', async () => {
+  signUp.create.mockResolvedValue({ status: 'missing_requirements' });
+  signUp.prepareEmailAddressVerification.mockImplementation(async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    return { status: 'missing_requirements' };
+  });
+  await STEPS['sign-up'].press();
+  await waitFor(() => expect(alertText()).toBe(es.AuthErrors.connection));
+  expect(screen.queryByRole('button', { name: 'Verificar', hidden: true })).toBeNull();
 });
 
 describe('R6 · an attempt that ends without a session', () => {
