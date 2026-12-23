@@ -80,3 +80,55 @@ test.describe('dead ends 404 (T-90)', () => {
     await expect(wayOut(page)).toHaveCount(0);
   });
 });
+
+// T-213: always white and in Spanish before. The first address has no page at all;
+// the second is a page that calls notFound(), which Next answers with an empty
+// document for the browser to fill in.
+test.describe('the 404 page follows the visitor (T-213)', () => {
+  const addresses = [
+    ['/foo/bar', 'Esto ya no está aquí', 'Página no encontrada · Mercampus', '/antojos'],
+    [`/antojos/${MISSING_ID}`, 'Esto ya no está aquí', 'Página no encontrada · Mercampus', '/antojos'],
+    ['/en/foo', 'This is no longer here', 'Page not found · Mercampus', '/en/antojos'],
+    [`/en/antojos/${MISSING_ID}`, 'This is no longer here', 'Page not found · Mercampus', '/en/antojos'],
+    [`/en/antojos/sellers/${MISSING_ID}`, 'This is no longer here', 'Page not found · Mercampus', '/en/antojos'],
+  ];
+
+  for (const [path, heading, title, back] of addresses) {
+    test(`${path}: status, language, title and way back`, async ({ page }) => {
+      expect((await page.goto(path)).status()).toBe(404);
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+      await expect(page).toHaveTitle(title);
+      await expect(page.locator('title')).toHaveCount(1);
+      await expect(page.getByRole('main')).toHaveAttribute('lang', back === '/antojos' ? 'es' : 'en');
+      await expect(page.getByRole('main').getByRole('link')).toHaveAttribute('href', back);
+    });
+  }
+
+  for (const [saved, system] of [['dark', 'light'], [null, 'dark'], ['light', 'dark']]) {
+    const theme = saved ?? system;
+
+    test(`saved theme ${saved}, system ${system}: ${theme} from the first paint`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: system });
+      if (saved) await page.addInitScript(value => localStorage.setItem('theme', value), saved);
+
+      let sendScripts;
+      const held = new Promise(resolve => (sendScripts = resolve));
+      await page.route(/_next\/static\/chunks\/.*\.js/, async route => {
+        await held;
+        await route.continue();
+      });
+      for (const path of ['/foo/bar', `/antojos/${MISSING_ID}`]) {
+        await page.goto(path, { waitUntil: 'commit' });
+        const html = page.locator('html');
+        // No script of the page has arrived yet.
+        await expect(html).toHaveAttribute('data-theme', theme);
+        expect(await html.evaluate(node => getComputedStyle(node).colorScheme)).toMatch(
+          theme === 'dark' ? /dark/ : /light|normal/
+        );
+      }
+      sendScripts();
+      await expect(wayOut(page)).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    });
+  }
+});

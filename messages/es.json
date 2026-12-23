@@ -135,6 +135,7 @@
     "sellerMessage": "¡Mira este vendedor en Mercampus! \n{business}\n{url}"
   },
   "SellerList": {
+    "metaDescription": "Los estudiantes que venden en tu universidad. Mira qué ofrecen, en qué horario atienden y escríbeles por WhatsApp.",
     "headingAntojosLead": "¡Conoce a los",
     "headingAntojosHighlight": "maestros",
     "headingAntojosTail": "del sabor! 🎉",
@@ -634,5 +635,29 @@
   "LinkPreview": {
     "productNoDescription": "A la venta en Mercampus.",
     "sellerNoDescription": "Conócelo en Mercampus."
+  },
+  "PageTitles": {
+    "sellers": "Vendedores",
+    "login": "Inicia sesión",
+    "register": "Regístrate",
+    "callback": "Iniciando sesión",
+    "pqrs": "PQRS",
+    "game": "Juego de la ardilla",
+    "sellerRegister": "Registra tu negocio",
+    "approving": "Solicitud en proceso",
+    "schedules": "Mis horarios",
+    "profile": "Editar mi perfil",
+    "addProduct": "Agregar producto",
+    "products": "Editar mis productos",
+    "product": "Editar producto",
+    "contacts": "Contactos por WhatsApp",
+    "adminSellers": "Gestionar vendedores",
+    "adminReports": "Gestionar reportes"
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "heading": "Esto ya no está aquí",
+    "body": "El producto o el vendedor que buscas no existe, o dejó de estar publicado. Puede que el enlace que te compartieron esté viejo.",
+    "cta": "Ver los antojos"
   }
 }
