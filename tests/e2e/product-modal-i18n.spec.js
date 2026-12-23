@@ -15,11 +15,9 @@ const SELLER_NAME = 'Arepas El Parche';
 const MISSING_ID = '0'.repeat(24);
 
 const openDialog = page => page.locator('dialog[open]');
-// The modal's own back/close button, in its top action row. Scoped because
-// the ShareButton sheet mounted inside the same dialog has a "Close" of its
-// own.
-const closeButton = (dialog, name) =>
-  dialog.locator('.modal-action').getByRole('button', { name, exact: true });
+// The modal's own. The share and report dialogs inside have a "Close" too, but
+// getByRole leaves out what is hidden, and they are while closed.
+const closeButton = (dialog, name) => dialog.getByRole('button', { name, exact: true });
 
 const COPY = {
   es: {

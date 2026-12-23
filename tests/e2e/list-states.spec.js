@@ -25,6 +25,9 @@ test.describe('a list that fails to load (T-200)', () => {
   });
 
   test('products: a failed later page keeps the ones on screen', async ({ page }) => {
+    // T-215: at this size the second page needs the scroll. On a laptop the first
+    // one fits in three columns, and the next is asked for at once.
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/antojos');
     const laterPages = url => url.pathname === '/api/products' && url.searchParams.has('cursor');
     let asked = 0;
