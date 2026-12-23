@@ -1,14 +1,14 @@
 import { routing } from '@/i18n/routing';
 
-// T-81 (middleware gate): the paths src/middleware.js gates, and the rule
+// T-81 (middleware gate): the paths src/proxy.js gates, and the rule
 // that turns each one into every URL that can reach it.
 //
-// This lives outside middleware.js so tests/unit/routing.test.js can assert
+// This lives outside proxy.js so tests/unit/routing.test.js can assert
 // against the *real* patterns the middleware is built from, not a copy of
 // them. A guardrail that re-declares the list it is guarding proves nothing:
 // the two drift, the test stays green, and the gate is the thing that moved.
-// middleware.js cannot be imported from vitest (it pulls clerkMiddleware and
-// the whole edge runtime), so the shared definition had to move down here.
+// proxy.js cannot be imported from vitest (it pulls clerkMiddleware and
+// a request runtime), so the shared definition had to move down here.
 
 // Paths that require a session. Every one of them is a seller's own form.
 //

@@ -91,7 +91,7 @@ flowchart TB
   ([decision 5](decisions.md#5-the-browser-calls-the-api-with-a-relative-url)).
 - **The middleware checks identity before language.** It runs the session gate,
   then the admin gate, and locale routing last, so translating a page can never
-  un-gate it (`src/middleware.js`, T-81). It runs on every request, including
+  un-gate it (`src/proxy.js`, T-81). It runs on every request, including
   the two arrows drawn straight to the API for legibility.
 - **Middleware is not the only lock.** Handlers that change a seller's data check
   identity and ownership again themselves (`src/utils/lib/auth.ts`).
