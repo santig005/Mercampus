@@ -359,7 +359,9 @@
     "startTimeLabel": "Hora Inicial",
     "endTimeLabel": "Hora Final",
     "addScheduleButton": "+ Agregar horario",
-    "saveSchedulesButton": "Guardar horarios"
+    "saveSchedulesButton": "Guardar horarios",
+    "loadError": "No pudimos cargar tus horarios. Siguen guardados: intenta de nuevo para editarlos.",
+    "retryButton": "Intentar de nuevo"
   },
   "SideBar": {
     "closeSidebar": "Cerrar menú lateral",

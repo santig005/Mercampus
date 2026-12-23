@@ -31,6 +31,8 @@ const Schedule = () => {
   ]);
   const [errorBanner, setErrorBanner] = useState(null);
   const [isLoadingSchedules, setIsLoadingSchedules] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   // Get seller data and loading state from the context
   const { seller, loading: sellerLoading } = useSeller();
@@ -54,14 +56,21 @@ const Schedule = () => {
           setSchedules(mappedSchedules);
         } catch (error) {
           logger.error('Error fetching schedules:', error);
+          setLoadFailed(true);
         } finally {
           setIsLoadingSchedules(false);
         }
       };
       fetchSchedules();
     }
-  }, [seller, sellerLoading, router]);
+  }, [seller, sellerLoading, router, loadAttempt]);
   if (!checkedSeller || isLoadingSchedules) return <Loading />;
+
+  const handleRetryLoad = () => {
+    setLoadFailed(false);
+    setIsLoadingSchedules(true);
+    setLoadAttempt(attempt => attempt + 1);
+  };
 
   const handleAddSchedule = () => {
     setSchedules([
@@ -175,94 +184,107 @@ const Schedule = () => {
         <div className='bg-base-100 text-base-content rounded-t-3xl min-h-dvh h-max w-full absolute px-6 pt-6 pb-16'>
           <div className='p-6'>
             <h1 className='text-xl font-bold mb-4'>{t('yourSchedulesHeading')}</h1>
-            <h2>{t('intro')}</h2>
-            <p className='mt-4 font-semibold'>{t('keepInMind')}</p>
-            <ul className='list-decimal mb-4'>
-              <li>
-                {t('tip1Before')}{' '}
-                <span className='text-white bg-gray-800 rounded-md p-1 text-nowrap'>
-                  6:00 am
-                </span>{' '}
-                {t('tip1Between')}{' '}
-                <span className='text-white bg-gray-800 rounded-md p-1 text-nowrap'>
-                  9:00 pm
-                </span>{' '}
-                {t('tip1After')}
-              </li>
-              <li>{t('tip2')}</li>
-            </ul>
-            {errorBanner && (
-              <div className='alert alert-error mb-4'>{errorBanner}</div>
-            )}
-            {schedules.map((schedule, index) => (
-              <div
-                key={index}
-                className='flex flex-col md:flex-row items-center gap-2 mb-4'
-              >
-                <div className='flex gap-2 w-full md:w-auto'>
-                  <select
-                    className='select select-bordered w-full md:w-40'
-                    value=''
-                    onChange={e =>
-                      handleScheduleChange(index, 'day', e.target.value)
-                    }
+            {/* T-196: saving replaces the whole schedule, so an editor that
+                could not load it must not offer to save. */}
+            {loadFailed ? (
+              <div role='alert' className='flex flex-col items-start gap-4'>
+                <p>{t('loadError')}</p>
+                <button className='btn btn-primary' onClick={handleRetryLoad}>
+                  {t('retryButton')}
+                </button>
+              </div>
+            ) : (
+              <>
+                <h2>{t('intro')}</h2>
+                <p className='mt-4 font-semibold'>{t('keepInMind')}</p>
+                <ul className='list-decimal mb-4'>
+                  <li>
+                    {t('tip1Before')}{' '}
+                    <span className='text-white bg-gray-800 rounded-md p-1 text-nowrap'>
+                      6:00 am
+                    </span>{' '}
+                    {t('tip1Between')}{' '}
+                    <span className='text-white bg-gray-800 rounded-md p-1 text-nowrap'>
+                      9:00 pm
+                    </span>{' '}
+                    {t('tip1After')}
+                  </li>
+                  <li>{t('tip2')}</li>
+                </ul>
+                {errorBanner && (
+                  <div className='alert alert-error mb-4'>{errorBanner}</div>
+                )}
+                {schedules.map((schedule, index) => (
+                  <div
+                    key={index}
+                    className='flex flex-col md:flex-row items-center gap-2 mb-4'
                   >
-                    <option value=''>{schedule.day || ''}</option>
-                    {daysOfWeekES.map(day => (
-                      <option key={day.id} value={day.name}>
-                        {day.name}
-                      </option>
-                    ))}
-                  </select>
+                    <div className='flex gap-2 w-full md:w-auto'>
+                      <select
+                        className='select select-bordered w-full md:w-40'
+                        value=''
+                        onChange={e =>
+                          handleScheduleChange(index, 'day', e.target.value)
+                        }
+                      >
+                        <option value=''>{schedule.day || ''}</option>
+                        {daysOfWeekES.map(day => (
+                          <option key={day.id} value={day.name}>
+                            {day.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        className='btn btn-error btn-sm ml-2'
+                        onClick={() => handleRemoveSchedule(index)}
+                      >
+                        {t('removeButton')}
+                      </button>
+                    </div>
+                    <div className='flex flex-col md:flex-row md:items-center gap-2 w-full md:w-auto'>
+                      <div className='flex items-center gap-2'>
+                        <label className='text-sm font-medium text-gray-600 dark:text-base-content/70'>
+                          {t('startTimeLabel')}
+                        </label>
+                        <input
+                          type='time'
+                          className='input input-bordered w-full md:w-24'
+                          value={schedule.startTime}
+                          onChange={e =>
+                            handleScheduleChange(index, 'startTime', e.target.value)
+                          }
+                        />
+                      </div>
+                      <div className='flex items-center gap-2'>
+                        <label className='text-sm font-medium text-gray-600 dark:text-base-content/70'>
+                          {t('endTimeLabel')}
+                        </label>
+                        <input
+                          type='time'
+                          className='input input-bordered w-full md:w-24'
+                          value={schedule.endTime}
+                          onChange={e =>
+                            handleScheduleChange(index, 'endTime', e.target.value)
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div className='flex gap-4'>
+                  <button className='btn btn-primary' onClick={handleAddSchedule}>
+                    {' '}
+                    {t('addScheduleButton')}
+                  </button>
                   <button
-                    className='btn btn-error btn-sm ml-2'
-                    onClick={() => handleRemoveSchedule(index)}
+                    className='btn btn-secondary'
+                    onClick={handlePrintSchedules}
                   >
-                    {t('removeButton')}
+                    {t('saveSchedulesButton')}
                   </button>
                 </div>
-                <div className='flex flex-col md:flex-row md:items-center gap-2 w-full md:w-auto'>
-                  <div className='flex items-center gap-2'>
-                    <label className='text-sm font-medium text-gray-600 dark:text-base-content/70'>
-                      {t('startTimeLabel')}
-                    </label>
-                    <input
-                      type='time'
-                      className='input input-bordered w-full md:w-24'
-                      value={schedule.startTime}
-                      onChange={e =>
-                        handleScheduleChange(index, 'startTime', e.target.value)
-                      }
-                    />
-                  </div>
-                  <div className='flex items-center gap-2'>
-                    <label className='text-sm font-medium text-gray-600 dark:text-base-content/70'>
-                      {t('endTimeLabel')}
-                    </label>
-                    <input
-                      type='time'
-                      className='input input-bordered w-full md:w-24'
-                      value={schedule.endTime}
-                      onChange={e =>
-                        handleScheduleChange(index, 'endTime', e.target.value)
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-            <div className='flex gap-4'>
-              <button className='btn btn-primary' onClick={handleAddSchedule}>
-                {' '}
-                {t('addScheduleButton')}
-              </button>
-              <button
-                className='btn btn-secondary'
-                onClick={handlePrintSchedules}
-              >
-                {t('saveSchedulesButton')}
-              </button>
-            </div>
+              </>
+            )}
           </div>
         </div>
       </div>

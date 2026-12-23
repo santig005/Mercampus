@@ -39,9 +39,17 @@ export async function POST(req) {
       day: daysES.indexOf(schedule.day) + 1,
     }));
 
-    // delete the previous schedules
-    await Schedule.deleteMany({ sellerId });
-    const result = await Schedule.insertMany(newSchedules);
+    // T-196: the new entries go in before the old ones go out, so a failed
+    // insert leaves the seller with the schedule they had.
+    const previousIds = await Schedule.distinct('_id', { sellerId });
+    let result;
+    try {
+      result = await Schedule.insertMany(newSchedules);
+    } catch (error) {
+      await Schedule.deleteMany({ sellerId, _id: { $nin: previousIds } });
+      throw error;
+    }
+    await Schedule.deleteMany({ _id: { $in: previousIds } });
 
     return NextResponse.json({ message: 'Schedules created succesfully.', schedules: result }, { status: 200 });
     } catch (error) {

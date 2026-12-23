@@ -359,7 +359,9 @@
     "startTimeLabel": "Start Time",
     "endTimeLabel": "End Time",
     "addScheduleButton": "+ Add schedule",
-    "saveSchedulesButton": "Save schedules"
+    "saveSchedulesButton": "Save schedules",
+    "loadError": "We couldn't load your schedule. It is still saved: try again to edit it.",
+    "retryButton": "Try again"
   },
   "SideBar": {
     "closeSidebar": "Close sidebar",
