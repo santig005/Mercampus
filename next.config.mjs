@@ -12,6 +12,9 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig = {
   images: {
+    // Next 16 only serves the qualities listed here (default: 75 alone). The
+    // landing page asks for 100 on its two illustrations.
+    qualities: [75, 100],
     remotePatterns: [
       {
         protocol: 'https',

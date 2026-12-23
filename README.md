@@ -84,7 +84,7 @@ that's a fixture limitation, not a bug in the app.
 
 ## Stack
 
-- **[Next.js 14](https://nextjs.org)**, App Router — `src/app/`.
+- **[Next.js 16](https://nextjs.org)**, App Router — `src/app/`.
 - **MongoDB** via **Mongoose** — schemas in `src/utils/models/`.
 - **[Clerk](https://clerk.com)** for authentication, including its Next.js
   middleware (`src/middleware.js`) gating signed-in routes.
