@@ -4,7 +4,8 @@ import { expect, test } from '@playwright/test';
 // first page comes from the server, so these change the sort order: from then
 // on the browser asks the API, and the test decides the answer.
 const sortByNewest = page => page.getByLabel('Ordenar productos').selectOption('newest');
-const productCards = page => page.locator('a[href^="/antojos/"]');
+// Inside its heading: the sidebar has /antojos/ links too.
+const productCards = page => page.locator('h2 > a[href^="/antojos/"]');
 
 test.describe('a list that fails to load (T-200)', () => {
   test('products: says so, is not "no products", and retrying brings them', async ({ page }) => {

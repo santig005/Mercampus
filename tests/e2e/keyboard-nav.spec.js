@@ -255,7 +255,8 @@ test.describe('cards in a list (T-200)', () => {
       .getByRole('link', { name: 'Arepa de queso', exact: true })
       .click({ modifiers: ['ControlOrMeta'] });
 
-    expect(new URL((await newTab).url()).pathname).toBe(`/antojos/${PRODUCT_ID}`);
+    // It is about:blank until it loads.
+    await expect(await newTab).toHaveURL(new RegExp(`/antojos/${PRODUCT_ID}$`));
     await expect(openDialog(page)).toHaveCount(0);
     await expect(page).toHaveURL(/\/antojos$/);
   });
