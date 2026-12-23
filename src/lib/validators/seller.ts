@@ -18,14 +18,22 @@ const phoneNumber = z
 // `new Seller(body)` used to let the client send approved: true and
 // self-approve.
 const sellerFields = {
-  businessName: z.string().trim().min(1, 'El nombre del negocio es obligatorio').max(120),
-  slogan: z.string().trim().max(160).optional(),
-  description: z.string().trim().max(2000).optional(),
+  businessName: z
+    .string()
+    .trim()
+    .min(1, 'El nombre del negocio es obligatorio')
+    .max(120, 'El nombre del negocio no puede superar 120 caracteres'),
+  slogan: z.string().trim().max(160, 'El eslogan no puede superar 160 caracteres').optional(),
+  description: z.string().trim().max(2000, 'La descripción no puede superar 2000 caracteres').optional(),
   logo: z.string().url('El logo debe ser una URL').optional(),
-  instagramUser: z.string().trim().max(60).optional(),
+  instagramUser: z.string().trim().max(60, 'El usuario de Instagram no puede superar 60 caracteres').optional(),
   availability: z.boolean().optional(),
   phoneNumber,
-  university: z.enum(universities as [string, ...string[]]).optional(),
+  university: z
+    .enum(universities as [string, ...string[]], {
+      error: 'Elige una universidad de la lista',
+    })
+    .optional(),
 };
 
 export const createSellerSchema = z.object(sellerFields);

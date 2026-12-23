@@ -1,6 +1,8 @@
 import SellerPage from '@/components/seller/SellerPage'
 import React from 'react'
 import { notFound } from 'next/navigation'
+import { getSellerProductsForPage } from '@/server/products/getSellerProducts'
+import { getSellerForPage } from '@/server/sellers/getPublicSeller'
 import { getSellerForMetadata } from '@/server/sellers/getSellerForMetadata'
 import { buildSellerMetadata } from '@/lib/metadata'
 
@@ -33,10 +35,11 @@ export async function generateMetadata({ params }) {
 // generateMetadata's check ever stops running first.
 export default async function page({ params }) {
   const { id } = await params;
-  const seller = await getSellerForMetadata(id);
+  const seller = await getSellerForPage(id);
   if (!seller) notFound();
+  const products = await getSellerProductsForPage(id);
 
   return (
-    <> <SellerPage id={id}/> </>
+    <> <SellerPage seller={seller} products={products}/> </>
   )
 }

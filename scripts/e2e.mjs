@@ -126,6 +126,8 @@ try {
     E2E_PORT: String(PORT),
     E2E_PRODUCT_ID: summary.ids.approvedProduct,
     E2E_SELLER_ID: summary.ids.approvedSeller,
+    // T-31b: that seller's User id, which no public page may contain.
+    E2E_OWNER_ID: summary.ids.approvedOwner,
     // T-132: 'Termo Mercampus', the seeded marketplace product - lets the
     // e2e open a marketplace product and check its share link.
     E2E_MARKETPLACE_PRODUCT_ID: summary.ids.marketplaceProduct,

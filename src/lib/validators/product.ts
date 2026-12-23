@@ -44,14 +44,22 @@ const priceField = z
     z
       .number({ error: 'El precio debe ser un número de pesos, como 5000 o 5.000' })
       .int('El precio debe ser un entero')
-      .nonnegative()
+      .nonnegative('El precio no puede ser negativo')
   );
 
 const productFields = {
-  name: z.string().trim().min(1, 'El nombre es obligatorio').max(120),
+  name: z.string().trim().min(1, 'El nombre es obligatorio').max(120, 'El nombre no puede superar 120 caracteres'),
   price: priceField,
-  description: z.string().trim().min(1, 'La descripción es obligatoria').max(2000),
-  images: z.array(z.string().url('Cada imagen debe ser una URL')).min(1),
+  description: z
+    .string()
+    .trim()
+    .min(1, 'La descripción es obligatoria')
+    .max(2000, 'La descripción no puede superar 2000 caracteres'),
+  images: z
+    .array(z.string().url('Cada imagen debe ser una URL'), {
+      error: 'Agrega al menos una foto',
+    })
+    .min(1, 'Agrega al menos una foto'),
   section: z.enum(SECTIONS).default('antojos'),
   category: z.array(z.string()).min(1, 'Indica al menos una categoría'),
   availability: z.boolean().optional(),

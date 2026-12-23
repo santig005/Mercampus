@@ -199,6 +199,18 @@
     "haveAccountQuestion": "Already have an account?",
     "haveAccountCta": "Sign in"
   },
+  "FormErrors": {
+    "requiredHint": "Fields marked with * are required.",
+    "checkFields": "Something is missing before saving. Check these fields:",
+    "name": "Enter the product name.",
+    "category": "Choose at least one category.",
+    "price": "Enter a price above zero.",
+    "description": "Enter a description.",
+    "images": "Add at least one photo.",
+    "businessName": "Enter your business name.",
+    "university": "Choose your university.",
+    "phoneNumber": "Enter a 10-digit number."
+  },
   "SellerRegister": {
     "heading": "Register your business",
     "subtitle": "Please fill in your business details",
@@ -212,6 +224,7 @@
     "sloganLabel": "Slogan",
     "sloganPlaceholder": "Business slogan",
     "universityLabel": "University",
+    "universityPlaceholder": "Select university",
     "instagramLabel": "Instagram username",
     "instagramPlaceholder": "username",
     "phoneLabel": "Phone",
@@ -293,6 +306,10 @@
     "descriptionPlaceholder": "Description",
     "imagesTitle": "Product Images",
     "deleteButton": "Delete Product",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "It is removed from your store and you cannot get it back.",
+    "deleteConfirm": "Yes, delete",
+    "deleteCancel": "Cancel",
     "saveButton": "Save Changes",
     "updateError": "There was a problem updating the product.",
     "deleteError": "There was a problem deleting the product."
@@ -348,7 +365,8 @@
     "phonePlaceholder": "Contact number",
     "logoTitle": "Your Business Logo or a Photo of You",
     "saveButton": "Save Changes",
-    "updateError": "There was a problem updating the seller profile."
+    "updateError": "There was a problem updating the seller profile.",
+    "availabilityError": "Your availability could not be changed, so it stays as it was. Check your connection and try again."
   },
   "Schedule": {
     "heading": "Add schedules",

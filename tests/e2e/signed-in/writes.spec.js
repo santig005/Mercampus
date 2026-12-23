@@ -122,7 +122,17 @@ test.describe('seller writes reach the API with the session (T-112b)', () => {
   test('deleting the product removes it', async ({ page }) => {
     await openOwnProduct(page);
 
-    await page.getByRole('button', { name: 'Eliminar Producto' }).click();
+    // T-198: it asks first, naming the product. Leaving sends nothing.
+    const deleteButton = page.getByRole('button', { name: 'Eliminar Producto' });
+    await deleteButton.click();
+    const dialog = page.getByRole('dialog', { name: `¿Eliminar «${name}»?` });
+    await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(deleteButton).toBeFocused();
+
+    await deleteButton.click();
+    await dialog.getByRole('button', { name: 'Sí, eliminar' }).click();
 
     await expect(page.getByText('Error al eliminar el producto.')).toHaveCount(0);
     await expect(page).toHaveURL(new RegExp(`${PRODUCTS}$`));

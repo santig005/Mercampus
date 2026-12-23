@@ -3,7 +3,7 @@ import Layout from '@/components/layout/Layout';
 import SideBar from '@/components/seller/SideBar';
 
 // T-168: only the app's chrome, the same as src/app/antojos/layout.jsx. Who may
-// see /admin is decided in src/middleware.js, before this renders.
+// see /admin is decided in src/proxy.js, before this renders.
 export default async function AdminLayout({ children }) {
   const { userId } = await auth();
   return (
