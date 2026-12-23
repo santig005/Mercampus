@@ -67,7 +67,7 @@
       "cta": "Sign up now",
       "instagram": "Follow us on Instagram"
     },
-    "footer": "© 2025 Mercampus. All rights reserved."
+    "footer": "© {year} Mercampus. All rights reserved."
   },
   "Antojos": {
     "greetingHi": "Hi",

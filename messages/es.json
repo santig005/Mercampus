@@ -67,7 +67,7 @@
       "cta": "Regístrate ahora",
       "instagram": "Síguenos en Instagram"
     },
-    "footer": "© 2025 Mercampus. Todos los derechos reservados."
+    "footer": "© {year} Mercampus. Todos los derechos reservados."
   },
   "Antojos": {
     "greetingHi": "Hola",

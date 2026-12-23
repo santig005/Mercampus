@@ -533,7 +533,7 @@ const InfoPage = () => {
         </div>
       </section>
 
-      {/* T-75: this section and the footer below keep their raw classes on
+      {/* T-75: this section and the footer (layout.jsx) keep their raw classes on
           purpose. Here `bg-white` is a contrast colour *on* the orange band
           (the button, and the three blurred glows), not a themeable surface -
           turning it into bg-base-100 would darken them while the band stays
@@ -595,11 +595,6 @@ const InfoPage = () => {
         </div>
       </section>
 
-      <footer className="bg-gray-900 text-white py-12 w-full">
-        <div className="mx-auto max-w-6xl px-6 text-center">
-          <p className="text-gray-400">{t('footer')}</p>
-        </div>
-      </footer>
     </div>
   );
 };
