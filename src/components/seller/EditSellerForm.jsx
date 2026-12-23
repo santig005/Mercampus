@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import Loading from '@/components/general/Loading';
 import ToggleSwitch from '@/components/availability/ToggleSwitch';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
+import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import { useSeller } from '@/context/SellerContext';
 import { useCheckSeller } from '@/context/SellerContext';
@@ -42,6 +43,8 @@ export default function EditSellerForm({ checklist }) {
   const [seller, setSeller] = useState(null);
 
   const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [savingOverride, setSavingOverride] = useState(false);
   const router = useRouter();
   const {
     seller: dataSeller,
@@ -67,12 +70,15 @@ export default function EditSellerForm({ checklist }) {
   // relative browser fetch and Clerk's session cookie identifies the caller.
   const handleSubmit = async e => {
     e.preventDefault();
+    if (saving) return;
+    setSaving(true);
     try {
       await updateSeller(seller._id, seller);
       setDataSeller(seller);
       router.push(localizedHref(APP_HOME, locale));
     } catch (error) {
       setError(t('updateError'));
+      setSaving(false);
       logger.error(error);
     }
   };
@@ -129,6 +135,8 @@ export default function EditSellerForm({ checklist }) {
   };
 
   const handleSetOverride = async hours => {
+    if (savingOverride) return;
+    setSavingOverride(true);
     const previous = overrideUntil;
     const until = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
 
@@ -139,9 +147,12 @@ export default function EditSellerForm({ checklist }) {
       applyOverride(previous);
       logger.error('Error setting extraordinary availability:', error);
     }
+    setSavingOverride(false);
   };
 
   const handleClearOverride = async () => {
+    if (savingOverride) return;
+    setSavingOverride(true);
     const previous = overrideUntil;
 
     applyOverride(null);
@@ -151,6 +162,7 @@ export default function EditSellerForm({ checklist }) {
       applyOverride(previous);
       logger.error('Error clearing extraordinary availability:', error);
     }
+    setSavingOverride(false);
   };
 
   const overrideActive = Boolean(overrideUntil) && new Date(overrideUntil) > new Date();
@@ -237,25 +249,27 @@ export default function EditSellerForm({ checklist }) {
                         ),
                       })}
                     </p>
-                    <button
+                    <SubmitButton
                       type='button'
-                      className='btn btn-sm'
+                      className='btn-sm'
                       onClick={handleClearOverride}
+                      busy={savingOverride}
                     >
                       {t('cancel')}
-                    </button>
+                    </SubmitButton>
                   </div>
                 ) : (
                   <div className='flex gap-2'>
                     {OVERRIDE_PRESET_HOURS.map(hours => (
-                      <button
+                      <SubmitButton
                         key={hours}
                         type='button'
-                        className='btn btn-sm'
+                        className='btn-sm'
                         onClick={() => handleSetOverride(hours)}
+                        busy={savingOverride}
                       >
                         {t('openForHours', { hours })}
-                      </button>
+                      </SubmitButton>
                     ))}
                   </div>
                 )}
@@ -332,9 +346,9 @@ export default function EditSellerForm({ checklist }) {
               />
 
               <div className='flex justify-end'>
-                <button type='submit' className='btn btn-primary'>
+                <SubmitButton className='btn-primary' busy={saving}>
                   {t('saveButton')}
-                </button>
+                </SubmitButton>
               </div>
             </div>
           </form>

@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/utils/connectDB";
-import {
-  getClerkUserId,
-  verifySellerEmail,
-  verifySellerId,
-} from "@/utils/lib/auth";
+import { getClerkUserId, verifySellerId } from "@/utils/lib/auth";
 import { sellerIdSchema, updateSellerSchema } from "@/lib/validators/seller";
 import { errorResponse, invalidPayload } from "@/lib/api-response";
 import { PUBLIC_SELLER_FIELDS } from '@/lib/public-visibility';
@@ -76,33 +72,29 @@ export async function PUT(req, { params }) {
   const limited = await enforceRateLimit(req, 'sellerUpdate');
   if (limited) return limited;
 
+  // T-197: only an id. It also took the owner's email, which no caller sent
+  // (T-170 did the same for the GET).
+  const parsedId = sellerIdSchema.safeParse((await params).id);
+  if (!parsedId.success) {
+    return invalidPayload(parsedId.error);
+  }
+
   try {
       await connectDB();
 
       // Identity first, so a request without a session gets a 401 and not
-      // the 400 of a malformed body. Ownership is checked below, where it is
-      // already known how the seller is being identified.
+      // the 400 of a malformed body. Ownership is checked below.
       await getClerkUserId();
 
       const parsed = updateSellerSchema.safeParse(await req.json());
       if (!parsed.success) {
         return invalidPayload(parsed.error);
       }
-      const data = parsed.data;
-      const { id } = await params;
-      let seller;
-      if (id.includes('@')) {
-          // Identifies the seller by their owner's email. If the email is
-          // the session's own, the seller is the one the User already
-          // references: no need to look it up again.
-          const user = await verifySellerEmail(id);
-          seller = user.sellerId
-            ? await Seller.findByIdAndUpdate(user.sellerId, data, { new: true })
-            : null;
-      } else {
-          await verifySellerId(id);
-          seller = await Seller.findByIdAndUpdate(id, data, { new: true });
-      }
+
+      await verifySellerId(parsedId.data);
+      const seller = await Seller.findByIdAndUpdate(parsedId.data, parsed.data, {
+        new: true,
+      });
 
       if (!seller) {
           return NextResponse.json({ error: "Seller not found" }, { status: 404 });

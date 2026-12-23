@@ -36,7 +36,7 @@ const UniGraphicSelector = ({ value, onUniversityChange }) => {
       <div className='relative flex-grow'>
         <button
           type='button'
-          className={`flex items-center justify-between w-full pl-3 pr-8 py-2 text-sm border rounded-md bg-base-100 text-base-content shadow-sm ${value !== 'Seleccionar Universidad' ? 'border-orange-500' : 'border-base-300 focus:ring-indigo-500 focus:border-indigo-500'}`}
+          className={`flex items-center justify-between w-full min-h-12 pl-3 pr-11 py-2 text-sm border rounded-lg bg-base-100 text-base-content shadow-sm ${value !== 'Seleccionar Universidad' ? 'border-orange-500' : 'border-base-300'}`}
           onClick={() => setIsOpen(!isOpen)}
         >
           <span className='truncate mr-2'>{value}</span>
@@ -60,7 +60,7 @@ const UniGraphicSelector = ({ value, onUniversityChange }) => {
         <button
           type='button'
           onClick={toggleTooltip}
-          className='absolute right-1 top-1/2 transform -translate-y-1/2 p-1'
+          className='absolute right-0 top-1/2 transform -translate-y-1/2 size-11 flex items-center justify-center'
           aria-label={t('infoAria')}
         >
           <IoInformationCircle

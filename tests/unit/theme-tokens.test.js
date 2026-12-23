@@ -34,7 +34,7 @@ const ALLOWED = [
       'bg-orange-500.',
   },
   {
-    file: 'src/app/[locale]/(landing)/page.jsx',
+    file: 'src/app/[locale]/(landing)/layout.jsx',
     classes: ['text-gray-400'],
     reason: 'Footer text inside a self-contained bg-gray-900 block.',
   },

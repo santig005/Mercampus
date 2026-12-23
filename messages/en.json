@@ -67,7 +67,7 @@
       "cta": "Sign up now",
       "instagram": "Follow us on Instagram"
     },
-    "footer": "© 2025 Mercampus. All rights reserved."
+    "footer": "© {year} Mercampus. All rights reserved."
   },
   "Antojos": {
     "greetingHi": "Hi",
@@ -136,6 +136,11 @@
     "antojosTab": "🍕 Antojos",
     "marketplaceTab": "🛍️ Marketplace"
   },
+  "SellerGrid": {
+    "emptyHeading": "No sellers available",
+    "emptyAntojos": "There are no sellers registered in antojos for your university right now.",
+    "emptyMarketplace": "There are no sellers registered in the marketplace for your university right now."
+  },
   "AvailabilityBadge": {
     "available": "Available",
     "off": "Unavailable",
@@ -199,6 +204,7 @@
     "subtitle": "Please fill in your business details",
     "modalAttention": "Attention!",
     "networkError": "Network error. Please try again.",
+    "alreadyRegistered": "Your account already has a registered business. Reload the page to see it.",
     "businessNameLabel": "Business name",
     "businessNamePlaceholder": "Business name",
     "descriptionLabel": "Description",
@@ -409,6 +415,7 @@
     "recommend": "Recommend to a friend"
   },
   "SellerPage": {
+    "back": "Back",
     "scheduleHeading": "Schedule",
     "productsHeading": "Check out all of this seller's products!",
     "instagram": "Instagram",

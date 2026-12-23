@@ -57,7 +57,7 @@ export default function CategoryGrid({ section = 'antojos' }) {
       {currentCategoriesList.map(category => (
         <button
           key={category.name}
-          className={`btn hover:text-primary hover:bg-primary/25 hover:border-primary ${
+          className={`btn ${
             category.name === activeCategory
               ? 'category-active'
               : 'bg-base-100 text-base-content'
