@@ -134,6 +134,11 @@
     "antojosTab": "🍕 Antojos",
     "marketplaceTab": "🛍️ Marketplace"
   },
+  "SellerGrid": {
+    "emptyHeading": "No hay vendedores disponibles",
+    "emptyAntojos": "No hay vendedores registrados en antojos para tu universidad en este momento.",
+    "emptyMarketplace": "No hay vendedores registrados en el marketplace para tu universidad en este momento."
+  },
   "AvailabilityBadge": {
     "available": "Disponible",
     "off": "No disponible",
