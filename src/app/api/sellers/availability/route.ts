@@ -19,9 +19,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ message: 'No autorizado.' }, { status: 401 });
   }
 
-  await connectDB();
-
   try {
+    await connectDB();
+
     const sellers = await Seller.find();
     if (!sellers.length) {
       return NextResponse.json(

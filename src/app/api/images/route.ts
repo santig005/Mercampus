@@ -29,7 +29,7 @@ const deleteImageSchema = z.object({
     .optional(),
 });
 
-export async function POST(req) {
+export async function POST(req: Request) {
   const limited = await enforceRateLimit(req, 'images');
   if (limited) return limited;
 
@@ -90,7 +90,7 @@ export async function POST(req) {
   }
 }
 
-export async function DELETE(req) {
+export async function DELETE(req: Request) {
   const limited = await enforceRateLimit(req, 'images');
   if (limited) return limited;
 

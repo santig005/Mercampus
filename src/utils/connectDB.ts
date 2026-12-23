@@ -1,5 +1,5 @@
 import { logger } from '@/lib/logger';
-import { connect } from 'mongoose';
+import { connect, MongooseError, type Connection } from 'mongoose';
 
 // Every model, imported here for the side effect of registering it with
 // Mongoose - not used by name below.
@@ -37,7 +37,7 @@ import '@/utils/models/userSchema';
 
 const MONGODB_URI = process.env.MONGO_URI;
 
-const connected = {
+const connected: { isConnected: boolean | Connection['readyState'] } = {
   isConnected: false,
 };
 
@@ -47,7 +47,16 @@ export async function connectDB() {
     return;
   }
 
+  // The error connect(undefined) already threw, raised here so the type narrows.
+  if (MONGODB_URI === undefined) {
+    throw new MongooseError(
+      'The `uri` parameter to `openUri()` must be a string, got "undefined". ' +
+        'Make sure the first parameter to `mongoose.connect()` or ' +
+        '`mongoose.createConnection()` is a string.'
+    );
+  }
+
   const db = await connect(MONGODB_URI);
   connected.isConnected = db.connections[0].readyState;
-  logger.debug('Database connected to:', db.connection.db.databaseName);
+  logger.debug('Database connected to:', db.connection.db?.databaseName);
 }
