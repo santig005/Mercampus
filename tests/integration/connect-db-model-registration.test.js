@@ -31,7 +31,7 @@ describe('connectDB registers every model (hotfix for the Seller populate crash)
     await stopTestDb();
   });
 
-  it('registers Order, Pqrs, Product, Schedule, Seller and User just by being imported', async () => {
+  it('registers ContactIntent, Order, Pqrs, Product, Schedule, Seller and User just by being imported', async () => {
     // Dynamic, and the only import in this file that touches app code: static
     // imports are hoisted above any other test file's own imports, and this
     // one has to run after startTestDb() connects, so mongoose.connect()
@@ -40,7 +40,7 @@ describe('connectDB registers every model (hotfix for the Seller populate crash)
     const { connectDB } = await import('@/utils/connectDB');
     await connectDB();
 
-    for (const name of ['Order', 'Pqrs', 'Product', 'Schedule', 'Seller', 'SellerAudit', 'User']) {
+    for (const name of ['ContactIntent', 'Order', 'Pqrs', 'Product', 'Schedule', 'Seller', 'SellerAudit', 'User']) {
       expect(mongoose.models[name], `mongoose.models.${name}`).toBeDefined();
     }
   });

@@ -12,6 +12,7 @@ import {
 import TableSchema from '@/components/seller/index/table/TableSchema';
 import ShareButton from './share/ShareButton';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
+import WhatsAppContactLink from '@/components/contact/WhatsAppContactLink';
 import { sendGAEvent } from '@next/third-parties/google';
 import { useTranslations } from 'next-intl';
 
@@ -149,31 +150,21 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
               <div className='bg-base-200 text-base-content rounded-t-3xl p-4 flex flex-col h-auto justify-center modal-width shadow-2xl shadow-black drop-shadow-2xl'>
                 <h3 className='font-bold text-lg'>{priceFormat(price)}</h3>
                 <div className='pt-2'>
-                  <a
+                  <WhatsAppContactLink
+                    place='product_modal'
+                    seller={seller}
+                    product={{ _id: product._id, name }}
+                    message={t('whatsappMessage', {
+                      seller: seller?.businessName || t('defaultSellerGreeting'),
+                      product: name,
+                    })}
                     className='btn btn-primary w-full'
-                    target='_blank'
-                    href={`https://wa.me/+57${encodeURIComponent(
-                      seller?.phoneNumber || ''
-                    )}?text=${encodeURIComponent(
-                      t('whatsappMessage', {
-                        seller: seller?.businessName || t('defaultSellerGreeting'),
-                        product: name,
-                      })
-                    )}`}
                     aria-label={t('contactWhatsappAria', {
                       seller: seller?.businessName || t('defaultSeller'),
                     })}
-                    onClick={() => {
-                      sendGAEvent('event', 'click_whatsapp_product', {
-                        action: 'Clicked WhatsApp Link',
-                        product_name: name,
-                        product_id: product._id,
-                        seller_name: seller.businessName,
-                      });
-                    }}
                   >
                     {t('contactWhatsapp')} <TbBrandWhatsapp className='icon' />
-                  </a>
+                  </WhatsAppContactLink>
 
                   <button
                     className='btn btn-secondary w-full mt-2'
