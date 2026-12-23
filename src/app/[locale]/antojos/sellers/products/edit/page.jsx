@@ -174,6 +174,7 @@ export default function EditProductsPage() {
                             : { state: 'off' },
                         }}
                         variant='embedded'
+                        showStore={false}
                       />
                     </Link>
                     <div className='flex justify-between'>

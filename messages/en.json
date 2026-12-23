@@ -107,8 +107,11 @@
       "available": "Available now",
       "unavailable": "Unavailable"
     },
-    "emptyAvailable": "No products available right now",
-    "emptyDefault": "No products found"
+    "emptyAntojos": "There are no products at {university} yet",
+    "emptyMarketplace": "There are no marketplace products at {university} yet",
+    "noResults": "No results at {university} for: {filters}",
+    "filterSeller": "a single seller",
+    "clearFilters": "Clear search and filters"
   },
   "ProductPage": {
     "back": "Back",
@@ -143,9 +146,8 @@
   },
   "SellerGrid": {
     "loadError": "We couldn't load the sellers. Check your connection and try again.",
-    "emptyHeading": "No sellers available",
-    "emptyAntojos": "There are no sellers registered in antojos for your university right now.",
-    "emptyMarketplace": "There are no sellers registered in the marketplace for your university right now."
+    "emptyAntojos": "There are no food sellers at {university} yet",
+    "emptyMarketplace": "There are no marketplace sellers at {university} yet"
   },
   "AvailabilityBadge": {
     "available": "Available",
@@ -311,6 +313,15 @@
     "waitForUpload": "Wait for the photo to finish uploading.",
     "waitForRemoval": "Wait for the photo to be removed.",
     "add": "+ Add"
+  },
+  "UniversityQuestion": {
+    "question": "Which university do you study at?",
+    "notNow": "Not now",
+    "answered": "You are now seeing the list for {university}."
+  },
+  "EmptyUniversity": {
+    "otherUniversity": "See another university",
+    "becomeSeller": "Become a seller"
   },
   "UniGraphicSelector": {
     "label": "University:",
@@ -489,7 +500,7 @@
     "becomeSeller": "Become a seller",
     "applicationPending": "Application in review",
     "manage": "Manage",
-    "salesPanel": "Sales dashboard",
+    "contactsPanel": "WhatsApp contacts",
     "addProducts": "Add products",
     "editProducts": "Edit my products",
     "editProfile": "Edit my profile",
@@ -502,6 +513,19 @@
     "signIn": "Sign In",
     "signUp": "Sign Up",
     "signOut": "Sign Out"
+  },
+  "SellerPanel": {
+    "title": "WhatsApp contacts",
+    "thisWeek": "{count, plural, one {# WhatsApp tap} other {# WhatsApp taps}} this week",
+    "lastWeek": "Last week: {count, plural, one {# tap} other {# taps}}",
+    "whatCounts": "We count every time someone taps the WhatsApp button on your store or on one of your products. These are taps, not people or sales: we don't know whether they then wrote to you or bought something. Your own don't count while you are signed in. The week starts on Monday.",
+    "topProducts": "Products with the most taps (last 30 days)",
+    "noProductTaps": "Nobody has tapped WhatsApp on one of your current products in the last 30 days.",
+    "taps": "{count, plural, one {# tap} other {# taps}}",
+    "emptyTitle": "No WhatsApp taps in the last 30 days",
+    "emptyBody": "When someone taps the WhatsApp button on your store or on one of your products, you will see here how many taps you get each week and which products get the most.",
+    "emptyTip": "To get started, share a product: open it from your store and tap “Recommend to a friend”.",
+    "goToStore": "Go to my store"
   },
   "ThemeToggle": {
     "label": "Dark mode",
@@ -606,5 +630,9 @@
     "genericError": "Couldn't send the report. Please try again.",
     "tooManyRequests": "Too many reports. Please wait a moment before trying again.",
     "close": "Close"
+  },
+  "LinkPreview": {
+    "productNoDescription": "For sale on Mercampus.",
+    "sellerNoDescription": "Find it on Mercampus."
   }
 }

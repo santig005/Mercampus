@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Carousel from '@/components/Carousel';
 import TableSchema from '@/components/seller/index/table/TableSchema';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
+import WhatsAppContactLink from '@/components/contact/WhatsAppContactLink';
 import SellerProductsBySection from '@/components/seller/SellerProductsBySection';
 import { sendGAEvent } from '@next/third-parties/google';
 import ShareButton from '../products/share/ShareButton';
@@ -136,25 +137,17 @@ export default function SellerPage({ seller, products }) {
                       <TbBrandInstagram className='icon' /> {t('instagram')}
                     </a>
                   )}
-                  <a
-                    href={`https://wa.me/+57${seller.phoneNumber}?text=${encodeURIComponent(
-                      t('whatsappMessage', { seller: seller.businessName ?? '' })
-                    )}`}
+                  <WhatsAppContactLink
+                    place='seller_page'
+                    seller={seller}
+                    message={t('whatsappMessage', { seller: seller.businessName ?? '' })}
                     className={`btn btn-primary join-item ${
                       seller.instagramUser ? 'w-1/2' : 'w-full'
                     }`}
-                    target='_blank'
                     referrerPolicy='no-referrer'
-                    onClick={() => {
-                      sendGAEvent('event', 'click_whatsapp_seller', {
-                        action: 'Clicked WhatsApp Link',
-                        seller_name: seller.businessName,
-                        seller_id: seller._id,
-                      });
-                    }}
                   >
                     <TbBrandWhatsapp className='icon' /> {t('whatsapp')}
-                  </a>
+                  </WhatsAppContactLink>
                 </div>
                 <button
                   className='btn btn-secondary w-full mt-2'

@@ -107,8 +107,11 @@
       "available": "Disponibles ahora",
       "unavailable": "No disponibles"
     },
-    "emptyAvailable": "No hay productos disponibles en este momento",
-    "emptyDefault": "No se encontraron productos"
+    "emptyAntojos": "Todavía no hay productos en la {university}",
+    "emptyMarketplace": "Todavía no hay productos de marketplace en la {university}",
+    "noResults": "No hay resultados en la {university} para: {filters}",
+    "filterSeller": "un solo vendedor",
+    "clearFilters": "Borrar búsqueda y filtros"
   },
   "ProductPage": {
     "back": "Volver",
@@ -143,9 +146,8 @@
   },
   "SellerGrid": {
     "loadError": "No pudimos cargar los vendedores. Revisa tu conexión e intenta de nuevo.",
-    "emptyHeading": "No hay vendedores disponibles",
-    "emptyAntojos": "No hay vendedores registrados en antojos para tu universidad en este momento.",
-    "emptyMarketplace": "No hay vendedores registrados en el marketplace para tu universidad en este momento."
+    "emptyAntojos": "Todavía no hay vendedores de antojos en la {university}",
+    "emptyMarketplace": "Todavía no hay vendedores de marketplace en la {university}"
   },
   "AvailabilityBadge": {
     "available": "Disponible",
@@ -311,6 +313,15 @@
     "waitForUpload": "Espera a que termine de subir la foto.",
     "waitForRemoval": "Espera a que termine de quitarse la foto.",
     "add": "+ Agregar"
+  },
+  "UniversityQuestion": {
+    "question": "¿En qué universidad estudias?",
+    "notNow": "Ahora no",
+    "answered": "Estás viendo la lista de la {university}."
+  },
+  "EmptyUniversity": {
+    "otherUniversity": "Ver otra universidad",
+    "becomeSeller": "Quiero ser vendedor"
   },
   "UniGraphicSelector": {
     "label": "Universidad:",
@@ -489,7 +500,7 @@
     "becomeSeller": "Quiero ser vendedor",
     "applicationPending": "Solicitud en proceso",
     "manage": "Gestionar",
-    "salesPanel": "Panel de ventas",
+    "contactsPanel": "Contactos por WhatsApp",
     "addProducts": "Agregar productos",
     "editProducts": "Editar mis productos",
     "editProfile": "Editar mi perfil",
@@ -502,6 +513,19 @@
     "signIn": "Iniciar Sesión",
     "signUp": "Regístrate",
     "signOut": "Cerrar Sesión"
+  },
+  "SellerPanel": {
+    "title": "Contactos por WhatsApp",
+    "thisWeek": "{count, plural, one {# toque} other {# toques}} en WhatsApp esta semana",
+    "lastWeek": "La semana pasada: {count, plural, one {# toque} other {# toques}}",
+    "whatCounts": "Contamos cada vez que alguien toca el botón de WhatsApp en tu tienda o en uno de tus productos. Son toques, no personas ni ventas: no sabemos si después te escribieron o te compraron. Los tuyos no cuentan si tienes la sesión iniciada. La semana empieza el lunes.",
+    "topProducts": "Productos con más toques (últimos 30 días)",
+    "noProductTaps": "Nadie ha tocado WhatsApp desde uno de tus productos actuales en los últimos 30 días.",
+    "taps": "{count, plural, one {# toque} other {# toques}}",
+    "emptyTitle": "Sin toques en WhatsApp en los últimos 30 días",
+    "emptyBody": "Cuando alguien toque el botón de WhatsApp en tu tienda o en uno de tus productos, aquí vas a ver cuántos toques recibes cada semana y cuáles productos reciben más.",
+    "emptyTip": "Para empezar, comparte un producto: ábrelo desde tu tienda y toca «Recomendar a un amigo».",
+    "goToStore": "Ir a mi tienda"
   },
   "ThemeToggle": {
     "label": "Modo oscuro",
@@ -606,5 +630,9 @@
     "genericError": "No se pudo enviar el reporte. Intenta de nuevo.",
     "tooManyRequests": "Demasiados reportes. Espera un momento antes de volver a intentarlo.",
     "close": "Cerrar"
+  },
+  "LinkPreview": {
+    "productNoDescription": "A la venta en Mercampus.",
+    "sellerNoDescription": "Conócelo en Mercampus."
   }
 }

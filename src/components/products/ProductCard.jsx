@@ -19,10 +19,18 @@ import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
 // `onOpen` (T-200) turns the card into a link to the product that runs it on a
 // normal click. Without it there is no link inside: the seller's own list
 // already wraps the card in one.
-export default function ProductCard({ product, isClicked, variant = 'standalone', onOpen }) {
+// `showStore={false}` (T-212): for a list that is already one store's.
+export default function ProductCard({
+  product,
+  isClicked,
+  variant = 'standalone',
+  onOpen,
+  showStore = true,
+}) {
   const t = useTranslations('ProductCard');
   const categoryLabel = useCategoryLabel();
   const { name, availability, availabilityStatus, category, price, images } = product;
+  const storeName = showStore ? product.sellerId?.businessName : undefined;
 
   const renderCategories = () => {
     try {
@@ -41,12 +49,13 @@ export default function ProductCard({ product, isClicked, variant = 'standalone'
 
   return (
     <div className={`relative ${productCardClassName({ variant, isClicked })}`}>
-      <div className='h-24 w-32 rounded-md overflow-hidden flex-shrink-0'>
+      {/* Narrower on the smallest phones, where the "closed" status needs the room. */}
+      <div className='h-24 w-24 min-[390px]:w-32 rounded-md overflow-hidden flex-shrink-0'>
         <img className='img-full' src={images[0]} alt={t('imageAlt', { name })} />
       </div>
       {/* min-w-0: this column may be narrower than its text, which is then cut. */}
       <div className='flex flex-col justify-between min-w-0'>
-        <h2 className='my-card-title truncate w-60 max-w-full block'>
+        <h2 className='my-card-title leading-5 truncate w-60 max-w-full block'>
           {onOpen ? (
             <CardLink path={`/${product.section || 'antojos'}/${product._id}`} onOpen={onOpen}>
               {name}
@@ -55,11 +64,16 @@ export default function ProductCard({ product, isClicked, variant = 'standalone'
             name
           )}
         </h2>
+        {storeName && (
+          <p className='text-xs leading-4 truncate w-60 max-w-full text-base-content/80'>
+            {storeName}
+          </p>
+        )}
         <div className='my-card-subtitle truncate w-60 max-w-full block text-orange-700 dark:text-primary/90'>
           {renderCategories()}
         </div>
-        <p className='card-price'>{priceFormat(price)}</p>
-        <AvailabilityBadge availability={availability} status={availabilityStatus} />
+        <p className='text-base leading-5 font-bold'>{priceFormat(price)}</p>
+        <AvailabilityBadge availability={availability} status={availabilityStatus} size='md' />
       </div>
     </div>
   );

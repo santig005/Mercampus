@@ -20,7 +20,8 @@ vi.mock('@/components/modals/ModalStack', () => ({ useModalStack: () => ({ openP
 vi.mock('@/context/UniversityContext', () => ({
   useUniversity: () => ({ university: env.university }),
 }));
-vi.mock('next-intl', () => ({ useTranslations: () => key => key }));
+vi.mock('next-intl', () => ({ useTranslations: () => key => key, useLocale: () => 'es' }));
+vi.mock('@/context/SellerContext', () => ({ useSeller: () => ({ seller: false }) }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace() {} }),
   useSearchParams: () => new URLSearchParams(env.search),
@@ -184,7 +185,7 @@ describe('ProductGrid when loading fails (T-200)', () => {
     await hydrate(null);
 
     expect(alert().textContent).toContain('loadError');
-    expect(container.textContent).not.toContain('emptyDefault');
+    expect(container.textContent).not.toContain('emptyAntojos');
 
     await retry();
     expect(getProducts).toHaveBeenCalledTimes(2);
@@ -207,7 +208,7 @@ describe('ProductGrid when loading fails (T-200)', () => {
     getProducts.mockResolvedValue(apiPage([]));
     await hydrate(null);
 
-    expect(container.textContent).toContain('emptyDefault');
+    expect(container.textContent).toContain('emptyAntojos');
     expect(alert()).toBeNull();
   });
 

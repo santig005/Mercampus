@@ -26,6 +26,7 @@ import { connect, MongooseError, type Connection } from 'mongoose';
 // unconditionally instead of file by file. This does not remove the three
 // existing defensive imports - they're harmless now, and safer left alone
 // while this is fresh - but no new file should ever need to add a fourth.
+import '@/utils/models/contactIntentSchema';
 import '@/utils/models/orderSchema';
 import '@/utils/models/pqrsSchema';
 import '@/utils/models/productSchema';

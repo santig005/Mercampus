@@ -31,9 +31,9 @@ test.describe('the server sends the page, not a loading screen (T-163)', () => {
   }
 
   for (const [path, claim] of [
-    ['/antojos', 'No se encontraron productos'],
-    ['/marketplace', 'No se encontraron productos'],
-    ['/antojos/sellers/list', 'No hay vendedores'],
+    ['/antojos', 'Todavía no hay productos'],
+    ['/marketplace', 'Todavía no hay productos'],
+    ['/antojos/sellers/list', 'Todavía no hay vendedores'],
   ]) {
     test(`${path} does not claim to be empty before anything loaded`, async ({ request }) => {
       expect(await htmlOf(request, path)).not.toContain(claim);
@@ -60,6 +60,7 @@ test('a page works when Clerk\'s script never arrives (T-163)', async ({ page })
 });
 
 test('hydration finds the HTML it expects, with saved preferences (T-163)', async ({ page }) => {
+  await page.context().clearCookies(); // T-219: see tests/visitor-state.js
   // The server cannot see these. If the first browser render used them, React
   // would throw the server's HTML away (errors 418, 423 and 425).
   await page.addInitScript(() => {
@@ -114,7 +115,7 @@ test.describe('the first page of products is in the HTML (T-31)', () => {
     // The seed has no approved seller there.
     const eia = await withCampus('Universidad EIA');
     expect(eia).not.toContain('Arepa de queso');
-    expect(eia).toContain('No se encontraron productos');
+    expect(eia).toContain('Todavía no hay productos en la Universidad EIA');
     expect(campusInHtml(eia)).toBe('Universidad EIA');
   });
 });
@@ -146,6 +147,7 @@ test('the browser does not ask for the products the server sent (T-31)', async (
 test('a campus saved before the cookie existed is kept, and reaches the server (T-31)', async ({
   page,
 }) => {
+  await page.context().clearCookies(); // T-219: see tests/visitor-state.js
   await page.addInitScript(() => {
     window.localStorage.setItem('selectedUniversity', JSON.stringify('Universidad EIA'));
   });

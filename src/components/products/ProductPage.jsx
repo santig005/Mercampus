@@ -1,6 +1,7 @@
 'use client';
 
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
+import WhatsAppContactLink from '@/components/contact/WhatsAppContactLink';
 import Carousel from '@/components/Carousel';
 import TableSchema from '@/components/seller/index/table/TableSchema';
 import { useModalStack } from '@/components/modals/ModalStack';
@@ -127,24 +128,22 @@ const ProductPage = ({ product, section = 'antojos' }) => {
               {priceFormat(product.price)}
             </h3>
             <div className='py-4'>
-              <a
+              <WhatsAppContactLink
+                place='product_page'
+                seller={seller}
+                product={product}
+                message={t('whatsappMessage', {
+                  seller: seller?.businessName || t('defaultSellerGreeting'),
+                  product: product.name,
+                })}
                 className='btn btn-primary w-full'
-                target='_blank'
-                href={`https://wa.me/+57${encodeURIComponent(
-                  seller?.phoneNumber || ''
-                )}?text=${encodeURIComponent(
-                  t('whatsappMessage', {
-                    seller: seller?.businessName || t('defaultSellerGreeting'),
-                    product: product.name,
-                  })
-                )}`}
                 aria-label={t('contactWhatsappAria', {
                   seller: seller?.businessName || t('defaultSeller'),
                 })}
               >
                 {t('contactWhatsapp')}{' '}
                 <TbBrandWhatsapp className='icon' />
-              </a>
+              </WhatsAppContactLink>
               <button
                 className='btn btn-secondary w-full mt-2'
                 onClick={handleShowModal}

@@ -14,7 +14,7 @@ import '../../public/css/main.css';
 import AnimationProvider from '@/components/AnimationProvider';
 import { SITE_ICONS, SITE_OG_IMAGE, SITE_URL, titleMetadata } from '@/lib/metadata';
 import { APP_HOME } from '@/lib/app-home';
-import { UNIVERSITY_COOKIE } from '@/lib/university';
+import { knownUniversity, markSavedUniversityScript, UNIVERSITY_COOKIE } from '@/lib/university';
 import { buildOrganizationJsonLd, serializeJsonLd } from '@/lib/structured-data';
 
 // T-171: self-hosted so no build depends on Google Fonts answering. One
@@ -103,6 +103,9 @@ export default async function RootLayout({ children }) {
                 "(function(){var ok=function(v){return v==='dark'||v==='light'};var t=new URLSearchParams(location.search).get('theme');if(!ok(t)){try{t=localStorage.getItem('theme')}catch(e){}}if(!ok(t)){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();",
             }}
           />
+          {!knownUniversity(universityCookie) && (
+            <script dangerouslySetInnerHTML={{ __html: markSavedUniversityScript }} />
+          )}
           {/* T-152c: the Organization JSON-LD lives here, in the server-
               rendered <head>, so it ships on every page, which Google
               accepts for Organization. */}

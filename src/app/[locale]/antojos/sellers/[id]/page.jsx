@@ -1,6 +1,7 @@
 import SellerPage from '@/components/seller/SellerPage'
 import React from 'react'
 import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import { getSellerProductsForPage } from '@/server/products/getSellerProducts'
 import { getSellerForPage } from '@/server/sellers/getPublicSeller'
 import { getSellerForMetadata } from '@/server/sellers/getSellerForMetadata'
@@ -23,10 +24,13 @@ import { buildSellerMetadata } from '@/lib/metadata'
 // be set. Same reasoning as the deleted file; see its git history for the
 // full note.
 export async function generateMetadata({ params }) {
-  const { id } = await params;
+  const { id, locale } = await params;
   const seller = await getSellerForMetadata(id);
   if (!seller) notFound();
-  return buildSellerMetadata(seller);
+  return buildSellerMetadata(seller, {
+    locale,
+    t: await getTranslations({ locale, namespace: 'LinkPreview' }),
+  });
 }
 
 // The page body checks again on purpose - see the deleted file's note this
