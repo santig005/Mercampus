@@ -51,12 +51,18 @@ for (const [name, path, dialog] of SCREENS) {
     page,
     context,
   }) => {
-    await context.route(/^https:\/\/(?:wa\.me|[^/]*whatsapp\.com)\//, route => route.fulfill({ body: 'WhatsApp' }));
+    await context.route(/^https:\/\/(?:wa\.me|[^/]*whatsapp\.com)\//, route =>
+      route.fulfill({ body: 'WhatsApp' })
+    );
     // Not saved: the signed-in suite counts this same store's contacts.
     await page.route('**/api/contacts', route => route.fulfill({ status: 204 }));
     await page.goto(path);
     const link = page.locator(`${dialog} > [data-contact-bar]`).getByRole('link');
     await expect(link).toBeVisible();
+    // A store's products arrive later, and are the last thing before the bar.
+    if (/seller/.test(name)) {
+      await expect(page.locator(`${dialog} h2 > a[href^="/antojos/"]`).first()).toBeVisible();
+    }
 
     // From the last thing before the bar, so the test does not depend on how
     // many products the store has.
