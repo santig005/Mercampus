@@ -66,6 +66,11 @@ export default async function RootLayout({ children }) {
 
   return (
     <ClerkProvider
+      // T-178: Clerk 6 stopped handing the session to the server render unless
+      // asked. Without this, useAuth() answers "signed out" in every page's
+      // HTML and the header flashes a sign-in button (T-163). It costs no
+      // static page: getSellerContextData() above already reads the request.
+      dynamic
       localization={clerkLocalization}
       // T-152b: Clerk's default is '/', which is about to become the landing
       // page. Signing out keeps landing on the catalogue, as it always has.
