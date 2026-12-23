@@ -13,6 +13,7 @@ import { useCheckSeller } from '@/context/SellerContext';
 import { useSeller } from '@/context/SellerContext';
 import { getCategoriesBySection } from '@/utils/resources/categories';
 import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
+import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
@@ -36,6 +37,9 @@ export default function EditProductForm({ product: initialProduct }) {
   const t = useTranslations('EditProductForm');
   const [product, setProduct] = useState(initialProduct);
   const [error, setError] = useState(null);
+  // null | 'save' | 'delete': one at a time, or a save could land on a product
+  // that is being deleted.
+  const [pending, setPending] = useState(null);
   // T-119: fetchFromApi (browserApi.js) now attaches the failed response's
   // body to the thrown Error, so the per-field `fields` the API already
   // returns (see invalidPayload in src/lib/api-response.ts) can be shown
@@ -71,10 +75,13 @@ export default function EditProductForm({ product: initialProduct }) {
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (pending) return;
+    setPending('save');
     try {
       await updateProduct(id, product);
       router.push(localizedHref('/antojos/sellers/products/edit', locale));
     } catch (error) {
+      setPending(null);
       setError(t('updateError'));
       setFieldErrors(Array.isArray(error?.body?.fields) ? error.body.fields : []);
       logger.error(error);
@@ -92,10 +99,13 @@ export default function EditProductForm({ product: initialProduct }) {
     setProduct({ ...product, images: updatedImages });
   };
   const handleDeleteProduct = async () => {
+    if (pending) return;
+    setPending('delete');
     try {
       await deleteProduct(id);
       router.push(localizedHref('/antojos/sellers/products/edit', locale));
     } catch (error) {
+      setPending(null);
       setError(t('deleteError'));
       // Deleting has no body to validate, so no `fields` to show - but clear
       // any left over from a failed edit, or they would be shown next to an
@@ -260,16 +270,22 @@ export default function EditProductForm({ product: initialProduct }) {
                 maxImages={5}
               />
               <div className='flex justify-end'>
-                <button
+                <SubmitButton
                   type='button'
-                  className='btn btn-danger mr-4'
+                  className='btn-danger mr-4'
                   onClick={handleDeleteProduct}
+                  busy={pending === 'delete'}
+                  disabled={pending === 'save'}
                 >
                   {t('deleteButton')}
-                </button>
-                <button type='submit' className='btn btn-primary'>
+                </SubmitButton>
+                <SubmitButton
+                  className='btn-primary'
+                  busy={pending === 'save'}
+                  disabled={pending === 'delete'}
+                >
                   {t('saveButton')}
-                </button>
+                </SubmitButton>
               </div>
             </div>
           </form>

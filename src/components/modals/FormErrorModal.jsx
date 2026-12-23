@@ -28,7 +28,7 @@ const FormErrorModal = ({ attentionLabel, message, fields = [], onClose }) => {
               {attentionLabel}
               <form method='dialog'>
                 {/* if there is a button in form, it will close the modal */}
-                <button className='font-normal' onClick={onClose}>
+                <button className='btn btn-ghost btn-circle btn-sm [--mc-fg:currentColor]' onClick={onClose}>
                   <IoClose className='text-2xl' />
                 </button>
               </form>

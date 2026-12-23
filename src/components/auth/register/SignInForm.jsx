@@ -6,6 +6,7 @@ import { ClerkLoaded, ClerkLoading, useSignIn } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ProvidersButton from '@/components/auth/ProvidersButton';
 import { TbChevronLeft } from 'react-icons/tb';
+import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
 import { FcHighPriority } from 'react-icons/fc';
 import { IoClose } from 'react-icons/io5';
@@ -65,12 +66,12 @@ export default function SignInForm() {
 
   // Handle the submission of the sign-in form
   const handleSubmit = async e => {
-    setLoading(true);
     e.preventDefault();
 
-    if (!isLoaded) {
+    if (!isLoaded || loading) {
       return;
     }
+    setLoading(true);
 
     // Start the sign-in process using the email and password provided
     try {
@@ -84,6 +85,8 @@ export default function SignInForm() {
       if (signInAttempt.status === 'complete') {
         await setActive({ session: signInAttempt.createdSessionId });
         router.push(localizedHref(APP_HOME, locale));
+        // Stays busy: the form is still on screen while the next page loads.
+        return;
       } else {
         // If the status is not complete, check why. User may need to
         // complete further steps.
@@ -144,7 +147,7 @@ export default function SignInForm() {
                   <form method='dialog'>
                     {/* if there is a button in form, it will close the modal */}
                     <button
-                      className='font-normal'
+                      className='btn btn-ghost btn-circle btn-sm'
                       onClick={() => setErrorCode('')}
                     >
                       <IoClose className='text-red-400 text-2xl' />
@@ -208,19 +211,13 @@ export default function SignInForm() {
                     required
                   />
 
-                  <button
-                    type='submit'
-                    className='btn btn-primary w-full'
-                    disabled={
-                      email.length === 0 || password.length === 0 || loading
-                    }
+                  <SubmitButton
+                    className='btn-primary w-full'
+                    disabled={email.length === 0 || password.length === 0}
+                    busy={loading}
                   >
-                    {loading ? (
-                      <span className='loading loading-infinity loading-lg'></span>
-                    ) : (
-                      t('submit')
-                    )}
-                  </button>
+                    {t('submit')}
+                  </SubmitButton>
                   <div className='flex justify-center'>
                     <button
                       type='button'

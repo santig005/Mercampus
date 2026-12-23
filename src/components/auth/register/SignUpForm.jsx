@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ClerkLoaded, ClerkLoading, useSignUp } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ProvidersButton from '@/components/auth/ProvidersButton';
+import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbChevronLeft } from 'react-icons/tb';
@@ -35,7 +36,7 @@ export default function SignUpForm() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isPasswordMatch, setIsPasswordMatch] = useState({
     match: false,
-    onFalse: 'border-transparent',
+    onFalse: '',
     onTrue: 'border-green-500',
   });
   // const [code, setCode] = useState('');
@@ -85,14 +86,14 @@ export default function SignUpForm() {
   // Handle submission of the sign-up form
   const handleSubmit = async e => {
     e.preventDefault();
+    if (!isLoaded || loading) return;
     setLoading(true);
-
-    if (!isLoaded) return;
 
     // Start the sign-up process using the email and password provided
     try {
       if (password !== confirmPassword) {
         setErrorCode('Las contraseñas no coinciden');
+        setLoading(false);
         return;
       }
       await signUp.create({
@@ -160,9 +161,9 @@ export default function SignUpForm() {
     }
     // e.preventDefault();
     try {
+      if (!isLoaded || loading) return;
       setLoading(true);
 
-      if (!isLoaded) return;
       // Use the code the user provided to attempt verification
       const completeSignUp = await signUp.attemptEmailAddressVerification({
         code,
@@ -174,6 +175,8 @@ export default function SignUpForm() {
         setVerification(true);
         await setActive({ session: completeSignUp.createdSessionId });
         router.push(localizedHref(APP_HOME, locale));
+        // Stays busy: the form is still on screen while the next page loads.
+        return;
       } else {
         // If the status is not complete, check why. User may need to
         // complete further steps.
@@ -272,18 +275,14 @@ export default function SignUpForm() {
                   />
                 ))}
               </div>
-              <button
+              <SubmitButton
                 type='button'
-                className='btn btn-primary mt-4 w-full'
+                className='btn-primary mt-4 w-full'
                 onClick={() => handleVerify(code)} // The code is passed here too
-                disabled={loading}
+                busy={loading}
               >
-                {loading ? (
-                  <span className='loading loading-infinity loading-lg'></span>
-                ) : (
-                  'Verificar'
-                )}
-              </button>
+                Verificar
+              </SubmitButton>
               {verification && (
                 <p className='py-2 text-xs'>
                   <span className='text-green-500'>
@@ -311,7 +310,7 @@ export default function SignUpForm() {
                   <form method='dialog'>
                     {/* if there is a button in form, it will close the modal */}
                     <button
-                      className='font-normal'
+                      className='btn btn-ghost btn-circle btn-sm'
                       onClick={() => setErrorCode('')}
                     >
                       <IoClose className='text-red-400 text-2xl' />
@@ -467,24 +466,19 @@ export default function SignUpForm() {
                     )}
                   </div>
 
-                  <button
-                    type='submit'
-                    className='btn btn-primary'
+                  <SubmitButton
+                    className='btn-primary'
                     disabled={
                       !passwordSecurity.length ||
                       !passwordSecurity.number ||
                       // !passwordSecurity.specialCharacter ||
                       !passwordSecurity.uppercase ||
-                      !isPasswordMatch.match ||
-                      loading
+                      !isPasswordMatch.match
                     }
+                    busy={loading}
                   >
-                    {loading ? (
-                      <span className='loading loading-infinity loading-lg'></span>
-                    ) : (
-                      t('submit')
-                    )}
-                  </button>
+                    {t('submit')}
+                  </SubmitButton>
                 </div>
               </form>
             </ClerkLoaded>

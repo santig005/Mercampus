@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
 import { pqrsTypes } from '@/utils/resources/pqrs';
 import { supportWhatsAppUrl } from '@/utils/resources/support';
@@ -12,9 +13,12 @@ export default function PqrsForm() {
   });
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [message, setMessage] = useState(null);
+  const [sending, setSending] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (sending) return;
+    setSending(true);
     const emailToSend = isAnonymous ? '' : pqrs.email;
 
     try {
@@ -34,6 +38,7 @@ export default function PqrsForm() {
     } catch (error) {
       setMessage({ type: 'error', text: 'Error al enviar la solicitud PQRS.' });
     }
+    setSending(false);
   };
 
   return (
@@ -60,7 +65,7 @@ export default function PqrsForm() {
             type="checkbox"
             checked={isAnonymous}
             onChange={() => setIsAnonymous(!isAnonymous)}
-            className="w-6 h-6"
+            className="checkbox"
           />
         </div>
 
@@ -84,7 +89,7 @@ export default function PqrsForm() {
           </label>
           <select
             id="pqrs-type"
-            className="w-full px-4 py-2 border border-base-300 rounded-lg"
+            className="select select-bordered w-full"
             value={pqrs.type}
             onChange={(e) => setPqrs({ ...pqrs, type: e.target.value })}
             required
@@ -121,12 +126,9 @@ export default function PqrsForm() {
           >
             O hablar con soporte <TbBrandWhatsapp className='icon'></TbBrandWhatsapp>
           </a>
-          <button
-            type="submit"
-            className="btn btn-primary"
-          >
+          <SubmitButton className="btn-primary" busy={sending}>
             Enviar
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </div>
