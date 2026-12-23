@@ -10,11 +10,13 @@ import es from '../../messages/es.json';
 import EditProductForm from '@/components/products/edit/EditProductForm';
 import EditSellerForm from '@/components/seller/EditSellerForm';
 import { SellerProvider, useSeller } from '@/context/SellerContext';
+import { getSchedules } from '@/services/scheduleService';
 import { updateSeller } from '@/services/sellerService';
 
 const { router } = vi.hoisted(() => ({ router: { push: () => {} } }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/services/sellerService', () => ({ updateSeller: vi.fn() }));
+vi.mock('@/services/scheduleService', () => ({ getSchedules: vi.fn() }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn() } }));
 
 const MESSAGES = { es, en };
@@ -61,6 +63,7 @@ const button = name => screen.getByRole('button', { name });
 
 beforeEach(() => {
   writes = [];
+  getSchedules.mockResolvedValue({ schedules: [] });
   updateSeller.mockImplementation(
     () => new Promise((resolve, reject) => writes.push({ resolve, reject }))
   );
@@ -74,9 +77,8 @@ describe.each(['es', 'en'])('%s: every switch has a name', locale => {
   it('profile', () => {
     showProfile({ locale });
     const t = MESSAGES[locale].EditSellerForm;
-    expect(toggle(t.availabilityHeading).checked).toBe(true);
     expect(toggle(t.visibilityHeading).checked).toBe(true);
-    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
   });
 
   it('product', () => {
@@ -98,7 +100,7 @@ describe('visibility', () => {
     expect(updateSeller).toHaveBeenCalledTimes(1);
     expect(toggle(name).getAttribute('aria-disabled')).toBe('true');
     // Only its own switch waits.
-    expect(toggle(es.EditSellerForm.availabilityHeading).hasAttribute('aria-disabled')).toBe(false);
+    expect(button(es.StoreToday.close).disabled).toBe(false);
 
     await settle(() => writes[0].reject(new Error('500')));
     expect(alerts()).toEqual([es.EditSellerForm.visibilityError]);
@@ -111,15 +113,6 @@ describe('visibility', () => {
     expect(shared.paused).toBe(!paused);
     expect(toggle(name).checked).toBe(paused);
   });
-});
-
-it('the availability switch says it is waiting', async () => {
-  showProfile();
-  const name = es.EditSellerForm.availabilityHeading;
-  fireEvent.click(toggle(name));
-  expect(toggle(name).getAttribute('aria-disabled')).toBe('true');
-  await settle(() => writes[0].resolve({}));
-  expect(toggle(name).hasAttribute('aria-disabled')).toBe(false);
 });
 
 describe('extraordinary opening', () => {
@@ -145,5 +138,24 @@ describe('extraordinary opening', () => {
     expect(alerts()).toEqual([es.EditSellerForm.overrideError]);
     expect(button('Cancelar').disabled).toBe(false);
     expect(shared.availabilityOverrideUntil).toBe(until);
+  });
+
+  it('opening ends "Cerrar por hoy", and a failed one brings it back (T-218)', async () => {
+    const closedUntil = new Date(Date.now() + 3_600_000).toISOString();
+    showProfile({ seller: { ...SELLER, closedUntil } });
+    expect(button(es.StoreToday.reopen)).toBeTruthy();
+    fireEvent.click(button('Abrir 1h'));
+    expect(shared.closedUntil).toBeNull();
+    // One change to the opening at a time.
+    expect(button(es.StoreToday.close).disabled).toBe(true);
+
+    await settle(() => writes[0].reject(new Error('500')));
+    expect(shared.closedUntil).toBe(closedUntil);
+    expect(button(es.StoreToday.reopen).disabled).toBe(false);
+
+    fireEvent.click(button('Abrir 1h'));
+    await settle(() => writes[1].resolve({}));
+    expect(shared.closedUntil).toBeNull();
+    expect(screen.getByText(/^Abierta ahora/)).toBeTruthy();
   });
 });

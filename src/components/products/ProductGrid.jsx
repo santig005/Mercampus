@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger';
 
 import { getProducts } from '@/services/productService';
 import LoadError from '@/components/general/LoadError';
+import EmptyUniversity from '@/components/university/EmptyUniversity';
 import ProductCard from '@/components/products/ProductCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useTranslations } from 'next-intl';
@@ -11,6 +12,8 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { useInView } from 'react-intersection-observer';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useUniversity } from '@/context/UniversityContext';
+import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
+import { useLocalStorage } from '@/utils/hooks/useLocalStorage';
 import { listingFilters, listingKey, PAGE_SIZE } from '@/lib/product-listing';
 
 // T-70: the sort options GET /api/products exposes (see SORT_CONFIGS).
@@ -105,7 +108,12 @@ function startList(queryKey, initialPage, offeredPage) {
   };
 }
 
-export default function ProductGrid({ sellerIdParam = '', section = 'antojos', initialPage = null }) {
+export default function ProductGrid({
+  sellerIdParam = '',
+  section = 'antojos',
+  initialPage = null,
+  onClearFilters,
+}) {
   const t = useTranslations('ProductGrid');
   // Local state, not a query param: SearchBox rebuilds the URL from scratch
   // on every keystroke (see SearchBox.jsx) and would wipe out any param it
@@ -169,6 +177,29 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
       params.set('availability', next);
     }
     router.replace(`?${params.toString()}`, { scroll: false });
+  };
+
+  const categoryLabel = useCategoryLabel();
+  // CategoryGrid applies the remembered one again on the next visit.
+  const [, rememberCategory] = useLocalStorage(`category_${section}`, 'Todos');
+
+  // T-219: what narrows the list, in words. With none of it, an empty list
+  // means that the university has nothing yet.
+  const activeFilters = [
+    product && `“${product}”`,
+    category && categoryLabel(category),
+    sellerId && t('filterSeller'),
+    ...AVAILABILITY_OPTIONS.filter(option => option.value === availability).map(option =>
+      t(option.labelKey)
+    ),
+  ].filter(Boolean);
+
+  const clearFilters = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const name of ['product', 'category', 'sellerId', 'availability']) params.delete(name);
+    rememberCategory('Todos');
+    onClearFilters?.();
+    router.push(`?${params.toString()}`);
   };
 
   const query = { product, category, sellerId, availability, university, section, sort };
@@ -321,14 +352,21 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
               onOpen={() => openProduct(product)}
             />
           ))
-        ) : failed ? null : (
-          <div className='w-full flex justify-center my-4'>
-            <p>
-              {availability === 'available'
-                ? t('emptyAvailable')
-                : t('emptyDefault')}
+        ) : failed ? null : activeFilters.length > 0 ? (
+          <div className='flex w-full flex-col items-center gap-4 px-2 py-8 text-center'>
+            <p className='max-w-full break-words'>
+              {t('noResults', { university, filters: activeFilters.join(', ') })}
             </p>
+            <button type='button' className='btn btn-secondary' onClick={clearFilters}>
+              {t('clearFilters')}
+            </button>
           </div>
+        ) : (
+          <EmptyUniversity
+            message={t(section === 'marketplace' ? 'emptyMarketplace' : 'emptyAntojos', {
+              university,
+            })}
+          />
         )}
       </div>
       {/* Not inside the list: auto-animate puts what it removes back for its

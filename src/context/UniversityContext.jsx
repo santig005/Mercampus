@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_UNIVERSITY, knownUniversity, universityCookie } from '@/lib/university';
 import { useLocalStorage } from '@/utils/hooks/useLocalStorage';
 
@@ -27,7 +27,14 @@ export const UniversityProvider = ({ children, cookieValue }) => {
   );
 
   const university = chosen ?? legacy ?? DEFAULT_UNIVERSITY;
-  const value = useMemo(() => ({ university, setUniversity }), [university, setUniversity]);
+  // T-219: nobody chose yet, so `university` is only the default.
+  const isUndecided = (chosen ?? legacy) === null;
+  // T-219: the header's selector, so an empty list can open it.
+  const selectorRef = useRef(null);
+  const value = useMemo(
+    () => ({ university, setUniversity, isUndecided, selectorRef }),
+    [university, setUniversity, isUndecided]
+  );
 
   return <UniversityContext.Provider value={value}>{children}</UniversityContext.Provider>;
 };

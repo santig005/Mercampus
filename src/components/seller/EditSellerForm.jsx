@@ -8,7 +8,6 @@ import InputFields from '@/components/auth/register/InputFields';
 import { useRouter } from 'next/navigation';
 import Loading from '@/components/general/Loading';
 import ToggleSwitch from '@/components/availability/ToggleSwitch';
-import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import SwitchError from '@/components/availability/SwitchError';
 import FormAlert from '@/components/general/FormAlert';
 import SubmitButton from '@/components/general/SubmitButton';
@@ -18,9 +17,11 @@ import { useSeller } from '@/context/SellerContext';
 import { useCheckSeller } from '@/context/SellerContext';
 import UniGraphicSelector from '@/components/university/UniGraphicSelector';
 import ProfileChecklist from '@/components/seller/ProfileChecklist';
+import StoreToday, { OPENING_SECTION_ID, useStoreToday } from '@/components/seller/StoreToday';
 import { MAX_AVAILABILITY_OVERRIDE_HOURS } from '@/lib/validators/seller';
 import { APP_HOME } from '@/lib/app-home';
 import { labelFields } from '@/lib/form-errors';
+import { bogotaClock, formatOpeningTime } from '@/lib/store-availability';
 
 // T-83: preset durations for "open right now" - short enough that a seller
 // who forgets to cancel it isn't stuck marked open for long, and all within
@@ -35,7 +36,6 @@ const OVERRIDE_PRESET_HOURS = [1, 2, 4].filter(
 export default function EditSellerForm({ checklist }) {
   const t = useTranslations('EditSellerForm');
   const locale = useLocale();
-  const [sellerAvailability, setSellerAvailability] = useState(false);
   // T-71. Sellers created before this field existed have no `paused` at all -
   // getSellerContextData reads them with .lean(), which skips Mongoose's
   // schema defaults - so this reads `undefined` for them, not `false`.
@@ -50,13 +50,12 @@ export default function EditSellerForm({ checklist }) {
   const [fieldErrors, setFieldErrors] = useState([]);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [savingAvailability, setSavingAvailability] = useState(false);
-  const [availabilityFailed, setAvailabilityFailed] = useState(false);
   const [savingPaused, setSavingPaused] = useState(false);
   const [pausedFailed, setPausedFailed] = useState(false);
   const [savingOverride, setSavingOverride] = useState(false);
   const [overrideFailed, setOverrideFailed] = useState(false);
   const router = useRouter();
+  const store = useStoreToday();
   const {
     seller: dataSeller,
     setSeller: setDataSeller,
@@ -76,13 +75,12 @@ export default function EditSellerForm({ checklist }) {
           current && current._id === dataSeller._id
             ? {
                 ...current,
-                availability: dataSeller.availability,
                 paused: dataSeller.paused,
+                closedUntil: dataSeller.closedUntil,
                 availabilityOverrideUntil: dataSeller.availabilityOverrideUntil,
               }
             : dataSeller
         );
-        setSellerAvailability(dataSeller.availability);
         setSellerPaused(Boolean(dataSeller.paused));
         setOverrideUntil(dataSeller.availabilityOverrideUntil ?? null);
       }
@@ -102,7 +100,9 @@ export default function EditSellerForm({ checklist }) {
     setSaving(true);
     setError(null);
     try {
-      await updateSeller(seller._id, seller);
+      // Not the opening: it has its own buttons, and one kept by a page open for
+      // a while would reopen a store closed for today since then (T-218).
+      await updateSeller(seller._id, { ...seller, availabilityOverrideUntil: undefined });
       setDataSeller(seller);
       router.push(localizedHref(APP_HOME, locale));
     } catch (error) {
@@ -126,30 +126,7 @@ export default function EditSellerForm({ checklist }) {
     setField('logo', updatedImages[0]);
   };
 
-  // Shown at once and put back in the catch: updateSeller throws on a non-2xx.
-  const handleSellerAvailability = async () => {
-    if (savingAvailability) return;
-    const next = !sellerAvailability;
-    const applyAvailability = availability => {
-      setSellerAvailability(availability);
-      setField('availability', availability);
-      setDataSeller(prev => ({ ...prev, availability }));
-    };
-
-    setSavingAvailability(true);
-    setAvailabilityFailed(false);
-    applyAvailability(next);
-    try {
-      await updateSeller(seller._id, { availability: next });
-    } catch (error) {
-      applyAvailability(!next);
-      setAvailabilityFailed(true);
-      logger.error('Error updating seller availability:', error);
-    }
-    setSavingAvailability(false);
-  };
-
-  // Optimistic with a rollback, like the availability switch above. Keeps
+  // Optimistic with a rollback: updateSeller throws on a non-2xx. Keeps
   // `seller` in sync too, or the next full-form submit would send back the
   // pre-toggle value.
   const handleSellerPaused = async () => {
@@ -178,23 +155,25 @@ export default function EditSellerForm({ checklist }) {
   // toggle can't represent "how long", so this sends a computed timestamp
   // instead. `null` cancels the window early, e.g. once the seller is
   // actually done for the day.
-  const applyOverride = until => {
+  const applyOverride = (until, closedUntil) => {
     setOverrideUntil(until);
     setField('availabilityOverrideUntil', until);
-    setDataSeller(prev => ({ ...prev, availabilityOverrideUntil: until }));
+    setDataSeller(prev => ({ ...prev, availabilityOverrideUntil: until, closedUntil }));
   };
 
   const saveOverride = async until => {
-    if (savingOverride) return;
+    if (savingOverride || store.saving) return;
     setSavingOverride(true);
     setOverrideFailed(false);
     const previous = overrideUntil;
+    const previousClosed = dataSeller.closedUntil ?? null;
 
-    applyOverride(until);
+    // Opening ends "Cerrar por hoy" (T-218), as the server does.
+    applyOverride(until, until ? null : previousClosed);
     try {
       await updateSeller(seller._id, { availabilityOverrideUntil: until });
     } catch (error) {
-      applyOverride(previous);
+      applyOverride(previous, previousClosed);
       setOverrideFailed(true);
       logger.error('Error updating extraordinary availability:', error);
     }
@@ -231,28 +210,14 @@ export default function EditSellerForm({ checklist }) {
             <div className='flex flex-col gap-7'>
               <ProfileChecklist checklist={checklist} />
 
-              <div className='flex flex-col gap-2 p-2 bg-base-100 rounded shadow-md'>
-                <div className='flex justify-between items-center gap-4'>
-                  <div>
-                    <h3>{t('availabilityHeading')}</h3>
-                    <AvailabilityBadge availability={sellerAvailability} />
-                  </div>
-                  <ToggleSwitch
-                    isOn={sellerAvailability}
-                    onToggle={() => handleSellerAvailability()}
-                    label={t('availabilityHeading')}
-                    disabled={savingAvailability}
-                  />
-                </div>
-                {availabilityFailed && <SwitchError>{t('availabilityError')}</SwitchError>}
+              <div className='p-2 bg-base-100 rounded shadow-md'>
+                <StoreToday store={store} disabled={savingOverride} />
               </div>
 
-              {/* T-71. Separate from the availability row above on purpose:
-                  that one is today's schedule and the T-14 cron rewrites it
-                  on every run, so it can't hold a multi-day absence. The
+              {/* T-71. Separate from the row above on purpose: that one lasts
+                  until midnight, this one until the seller turns it back. The
                   switch tracks visibility (green = listed) rather than the
-                  pause itself, to keep the same colour meaning as the toggle
-                  right above it. */}
+                  pause itself. */}
               <div className='flex flex-col gap-2 p-2 bg-base-100 rounded shadow-md'>
                 <div className='flex justify-between items-center gap-4'>
                   <div className='pr-2'>
@@ -278,12 +243,9 @@ export default function EditSellerForm({ checklist }) {
                 {pausedFailed && <SwitchError>{t('visibilityError')}</SwitchError>}
               </div>
 
-              {/* T-83. Separate row from "Mi disponibilidad" above: that one
-                  reflects today's Schedule and the T-14 cron overwrites it
-                  every run, so it can't hold a bounded exception. This opens
-                  the store despite the schedule saying closed, for one of a
-                  few preset windows - never with no expiry. */}
-              <div className='flex flex-col gap-2 p-2 bg-base-100 rounded shadow-md'>
+              {/* T-83. Opens the store despite the schedule saying closed, for
+                  one of a few preset windows - never with no expiry. */}
+              <div id={OPENING_SECTION_ID} className='flex flex-col gap-2 p-2 bg-base-100 rounded shadow-md'>
                 <div>
                   <h3>{t('extraordinaryHeading')}</h3>
                   <p className='text-xs text-gray-500 dark:text-base-content/70'>
@@ -293,18 +255,17 @@ export default function EditSellerForm({ checklist }) {
                 {overrideActive ? (
                   <div className='flex justify-between items-center gap-4'>
                     <p className='text-sm font-semibold text-[#03CF30]'>
-                      {t('openUntil', {
-                        time: new Date(overrideUntil).toLocaleTimeString(
-                          locale === 'en' ? 'en-US' : 'es-CO',
-                          { hour: '2-digit', minute: '2-digit' }
-                        ),
-                      })}
+                      {t(
+                        'openUntil',
+                        formatOpeningTime(bogotaClock(new Date(overrideUntil)).time)
+                      )}
                     </p>
                     <SubmitButton
                       type='button'
                       className='btn-secondary btn-sm'
                       onClick={handleClearOverride}
                       busy={savingOverride}
+                      disabled={store.saving}
                     >
                       {t('cancel')}
                     </SubmitButton>
@@ -318,6 +279,7 @@ export default function EditSellerForm({ checklist }) {
                         className='btn-secondary btn-sm'
                         onClick={() => handleSetOverride(hours)}
                         busy={savingOverride}
+                        disabled={store.saving}
                       >
                         {t('openForHours', { hours })}
                       </SubmitButton>

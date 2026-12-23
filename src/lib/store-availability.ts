@@ -6,23 +6,23 @@
 // 95 visible products said "Disponible" while their store was closed.
 //
 // This is the single definition of "open". The T-14 cron (api/sellers/
-// availability) uses isOpenAt() to write `Seller.availability`, and the product
-// routes use productAvailability() to label each product. T-123's filter is the
-// same rule as a Mongo query, in src/server/products/availableSellers.ts: change
-// one and the other has to follow, or the filter and the badge disagree.
+// availability) writes isStoreOpen() to `Seller.availability`; products and
+// stores are labelled with storeAvailability(). T-123's filter is the same rule
+// as a Mongo query, in src/server/products/availableSellers.ts: change one and
+// the other has to follow, or the filter and the badge disagree
+// (tests/store-hours-cases.js runs both).
 //
 // Computed from the schedules at read time rather than read from
 // `Seller.availability`: that field is only as fresh as the last cron run (a
 // GitHub Actions schedule, every 10-20 minutes as measured on 2026-09-14), and
 // "abre mar 6:38" needs the schedules anyway.
 //
-// T-83: `Seller.availabilityOverrideUntil` (a nullable timestamp) opens the
-// store outside its schedule for a bounded window. Its override lives in
-// isOpenAt(), so both callers - the T-14 cron and productAvailability() -
-// see it the same way. isOpenAt() itself never touches the database or reads
-// `now`: callers resolve the timestamp into a plain boolean with
-// isOverrideActive() and pass that in, keeping isOpenAt() a pure function of
-// `clock` (Bogotá day + HH:MM) exactly as before.
+// Two private dates on the seller change what the schedule says while they are
+// in the future, and mean nothing once past or missing:
+// - `closedUntil` (T-218): closed, whatever else is true.
+// - `availabilityOverrideUntil` (T-83): open outside the schedule.
+// Writing one clears the other (openingChange()), so the seller's last action
+// wins.
 
 export type ScheduleSlot = {
   day: number; // 1 = Monday ... 7 = Sunday, as stored
@@ -32,11 +32,19 @@ export type ScheduleSlot = {
 
 export type BogotaClock = { day: number; time: string };
 
+/** The seller's two dates. Both private: see src/lib/public-visibility.ts. */
+export type StoreDates = {
+  availabilityOverrideUntil?: Date | string | null;
+  closedUntil?: Date | string | null;
+};
+
 export type NextOpening = { day: number; startTime: string };
 
 export type AvailabilityStatus =
   | { state: 'available' }
-  | { state: 'closed'; nextOpening: NextOpening }
+  // `closedToday`: the seller closed it (T-218), so `nextOpening` can be a week
+  // away on this same weekday, or unknown without a schedule.
+  | { state: 'closed'; nextOpening: NextOpening | null; closedToday?: true }
   // The seller has no schedule at all, so "closed" would be a guess. 9 of 36
   // visible sellers on 2026-09-14. The human's call: a neutral label, not
   // "Cerrado".
@@ -58,6 +66,15 @@ export function bogotaClock(now: Date): BogotaClock {
     time: bogota.toISOString().slice(11, 16),
   };
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const BOGOTA_OFFSET_MS = BOGOTA_OFFSET_HOURS * 60 * 60 * 1000;
+
+const startOfBogotaDay = (now: Date): number =>
+  Math.floor((now.getTime() - BOGOTA_OFFSET_MS) / DAY_MS) * DAY_MS + BOGOTA_OFFSET_MS;
+
+/** The midnight that ends `now`'s day in Bogotá: how long "Cerrar por hoy" lasts. */
+export const endOfBogotaDay = (now: Date): Date => new Date(startOfBogotaDay(now) + DAY_MS);
 
 // Schedules saved before the Zod validator could carry day: 0 (see
 // api/schedules/route.js). They can never match, so they don't count as a
@@ -129,25 +146,116 @@ export function nextOpening(
   return null;
 }
 
+// Same reading of a date as the override's: missing or past means nothing.
+const isClosedBySeller = (store: StoreDates, now: Date) =>
+  isOverrideActive(store.closedUntil, now);
+
+export function isStoreOpen(
+  schedules: ScheduleSlot[],
+  now: Date,
+  store: StoreDates = {}
+): boolean {
+  return (
+    !isClosedBySeller(store, now) &&
+    isOpenAt(
+      schedules,
+      bogotaClock(now),
+      isOverrideActive(store.availabilityOverrideUntil, now)
+    )
+  );
+}
+
+/** What a buyer is told about a store: its badge, and that of its products. */
+export function storeAvailability(
+  schedules: ScheduleSlot[],
+  now: Date = new Date(),
+  store: StoreDates = {}
+): AvailabilityStatus {
+  if (store.closedUntil && isClosedBySeller(store, now)) {
+    // Counted from the moment the closing ends, which can be inside a slot.
+    const reopens = bogotaClock(new Date(store.closedUntil));
+    return {
+      state: 'closed',
+      closedToday: true,
+      nextOpening: isOpenAt(schedules, reopens)
+        ? { day: reopens.day, startTime: reopens.time }
+        : nextOpening(schedules, reopens),
+    };
+  }
+
+  if (isStoreOpen(schedules, now, store)) {
+    return { state: 'available' };
+  }
+
+  const next = nextOpening(schedules, bogotaClock(now));
+  return next ? { state: 'closed', nextOpening: next } : { state: 'no-schedule' };
+}
+
 export function productAvailability(
   productOn: unknown,
   schedules: ScheduleSlot[],
   now: Date = new Date(),
-  overrideUntil: Date | string | null | undefined = null
+  store: StoreDates = {}
 ): AvailabilityStatus {
   // The seller's switch wins: a product they turned off is not coming back
   // when the store opens, override or not.
-  if (!productOn) {
-    return { state: 'off' };
-  }
+  return productOn ? storeAvailability(schedules, now, store) : { state: 'off' };
+}
 
-  const clock = bogotaClock(now);
-  if (isOpenAt(schedules, clock, isOverrideActive(overrideUntil, now))) {
-    return { state: 'available' };
-  }
+/** When an open store stops being open, or null if it is not open. */
+export function openUntil(
+  schedules: ScheduleSlot[],
+  now: Date,
+  store: StoreDates = {}
+): Date | null {
+  if (!isStoreOpen(schedules, now, store)) return null;
 
-  const next = nextOpening(schedules, clock);
-  return next ? { state: 'closed', nextOpening: next } : { state: 'no-schedule' };
+  // Today's and tomorrow's slots as instants: an opening can cross midnight.
+  const today = startOfBogotaDay(now);
+  const instant = (dayStart: number, time: string) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    return dayStart + (hours * 60 + minutes) * 60 * 1000;
+  };
+  const slots = [today, today + DAY_MS]
+    .flatMap(dayStart =>
+      validSlots(schedules)
+        .filter(slot => slot.day === bogotaClock(new Date(dayStart)).day)
+        .map(slot => ({
+          start: instant(dayStart, slot.startTime),
+          end: instant(dayStart, slot.endTime),
+        }))
+    )
+    .sort((a, b) => a.start - b.start);
+
+  let end = now.getTime();
+  if (store.availabilityOverrideUntil) {
+    end = Math.max(end, new Date(store.availabilityOverrideUntil).getTime());
+  }
+  for (const slot of slots) {
+    if (slot.start <= end) end = Math.max(end, slot.end);
+  }
+  return new Date(end);
+}
+
+/**
+ * T-218: what to save when a seller closes for today, reopens, or opens outside
+ * the schedule. A null or past opening is not one, so it does not reopen a store
+ * closed for today.
+ */
+export function openingChange(
+  asked: { closedForToday?: boolean; availabilityOverrideUntil?: string | null },
+  now: Date
+): StoreDates {
+  if (asked.closedForToday) {
+    return { closedUntil: endOfBogotaDay(now), availabilityOverrideUntil: null };
+  }
+  const opens = isOverrideActive(asked.availabilityOverrideUntil, now);
+  return {
+    ...(asked.availabilityOverrideUntil !== undefined && {
+      availabilityOverrideUntil: asked.availabilityOverrideUntil,
+    }),
+    ...((opens || asked.closedForToday === false) && { closedUntil: null }),
+  };
 }
 
 // T-81 (seller profile zone): this used to be `availabilityLabel(status)`,

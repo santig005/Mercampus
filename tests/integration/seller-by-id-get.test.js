@@ -104,6 +104,7 @@ describe('GET /api/sellers/[id] (T-170)', () => {
         instagramUser: 'arepas',
         paused: true,
         availabilityOverrideUntil: new Date(),
+        closedUntil: new Date(Date.now() + 60_000),
       });
 
       const { seller } = await (await get(ids[key])).json();
@@ -112,6 +113,7 @@ describe('GET /api/sellers/[id] (T-170)', () => {
         [
           '_id',
           'availability',
+          'availabilityStatus',
           'businessName',
           'description',
           'instagramUser',
@@ -130,6 +132,22 @@ describe('GET /api/sellers/[id] (T-170)', () => {
       for (const schedule of seller.schedules) {
         expect(Object.keys(schedule).sort()).toEqual(['day', 'endTime', 'startTime']);
       }
+    });
+
+    // T-218: not the value the scheduled job saved last.
+    it('the badge is computed when it is read', async () => {
+      await Seller.findByIdAndUpdate(ids.approvedSeller, {
+        availability: false,
+        availabilityOverrideUntil: new Date(Date.now() + 60_000),
+      });
+      const status = async () =>
+        (await (await get(ids.approvedSeller)).json()).seller.availabilityStatus;
+
+      expect(await status()).toEqual({ state: 'available' });
+      await Seller.findByIdAndUpdate(ids.approvedSeller, {
+        closedUntil: new Date(Date.now() + 60_000),
+      });
+      expect(await status()).toMatchObject({ state: 'closed', closedToday: true });
     });
 
     // Documents older than a field rely on the schema's default. Selecting

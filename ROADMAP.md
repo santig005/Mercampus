@@ -65,22 +65,23 @@ the number is taken, bump it before the merge, not after.
 
 ### Being worked on now
 
-T-204, T-205 and T-206 (the leftovers of T-198 to T-201). Check the open PRs before
-touching the same files.
+Nothing. Check the open PRs before starting, all the same.
 
 ### Safe to take alone
 
-- **T-188** · the React lint warnings, a few files per PR. Wait for T-204 to T-206
-  if a file overlaps.
-
-That is the only one today. If it does not fit, stop without opening a PR.
+- **T-211** · search that finds what is on sale. The one a student notices most.
+- **T-212**, **T-213**, **T-214**, **T-215** · the other findings of the second
+  walkthrough that need no decision. T-212, T-213 and T-215 share files: one at a time.
+- **T-217** · screen-reader text of the selects, and a hydration error. Both have a
+  tried fix written in PR #472.
+- **T-188** · the React lint warnings, a few files per PR.
 
 ### Needs the owner, in this order
 
 1. **A quick look closes or unblocks it:** T-178 (upload one photo, open the admin
    screens), T-149 (open `/admin/reports`), T-124 (upload one photo over 4.5 MB),
    T-12, T-77 and T-137 (confirm what is left), T-53 (close in favour of T-160?).
-2. **A decision:** T-202 first, because it affects what users see. Then T-186
+2. **A decision:** T-202 and T-216 first, because they affect what users see. Then T-207, T-186
    (`CLAUDE.md`), T-138 (split this file), T-150 (domain), T-139 (TypeScript pace),
    T-62b (old PRs), T-41 (chat, draft PR #446), T-185 (a licensed snacks icon),
    T-130, T-131 and T-68.
@@ -6522,6 +6523,9 @@ pace is fine and this gets closed as "working as intended."
 There is still no `.tsx`, and the decision is still open.
 **T-139a (2026-12-23, PR #462):** the 12 product, seller and schedule API routes are
 now TypeScript, with no change in what they do.
+**T-139b (2026-12-23, PR #469):** the images, reports and PQRS routes, `connectDB` and
+`imagekit` too, and two error answers fixed. Left in `src/app/api`: `webhooks/route.js`,
+which needs the types of `createUser.ts` to admit a missing name or id.
 **Model:** `opusplan` — needs a decision on pace and scope, not code
 **Nightly:** no
 
@@ -6758,6 +6762,8 @@ T-147 are all bets about buyer behaviour, and this was the only thing that
 would have told you whether any of them worked. **Those three are demoted as of
 2026-09-23 (see this phase's header), so that argument is gone** - and this
 entry survives it on a different one.
+**Decided by the owner (2026-12-23):** a `ContactIntent` collection with product, store
+and time, and nothing about the buyer. This replaces "the signed-in user's id" above.
 **Why it still stands under the portfolio premise:** finding #2 above is a
 defect regardless of traffic - three surfaces do the same thing and one of them
 silently does not, which is exactly the class of inconsistency this repo's
@@ -8497,33 +8503,118 @@ T-195 document.
 their evidence. The PR body has the proposed text for T-186 and the split plan for T-138.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-204 · Closed dialogs, and what T-200 and T-201 left
+### [x] T-204 · Closed dialogs, and what T-200 and T-201 left
 **Why:** a closed daisyUI dialog is only faded, so its buttons still take Tab stops.
 Also R14: the last schedule row stays under the contact bar on a phone.
-**Done when:** Tab never lands on something invisible, and R14's contract holds.
+**Done (2026-12-23, PR #466):** closed dialogs take no Tab stops, the photo and the admin
+cards work with a keyboard, and the schedule clears the contact bar.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-205 · Seller forms, second pass
+### [x] T-205 · Seller forms, second pass
 **Why:** saving while a photo uploads sends the form without it, and a switch that
 fails says nothing.
-**Done when:** the form waits for the photo, and a failed switch goes back and says so.
+**Done (2026-12-23, PR #468):** the forms wait for a photo, a failed switch goes back and
+says so, and each wrong schedule row says what is wrong. Left for the owner: the editor
+allows 06:00 to 21:00 and the API any hour; count the stored ones before adding a rule.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-206 · Signing in keeps the place and the language
+### [x] T-206 · Signing in keeps the place and the language
 **Why:** the gate always sends to the Spanish login, and four other redirects forget
 the page the person was on.
-**Done when:** a visitor to `/en/...` sees the English login and returns to that page.
-The set of protected routes does not change.
+**Done (2026-12-23, PR #467):** as described, plus the recovery screen and Clerk's errors
+in both languages. The protected routes are the same. A real sign-in was not tried.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-207 · Agent previews use up Vercel's daily deployments
+### [x] T-207 · Agent previews use up Vercel's daily deployments
 **Why:** the Hobby plan allows 100 a day. On 2026-12-23 previews of agent branches
 spent them in under four hours, and Vercel then refused every new deployment.
-**Done when:** the owner accepts or rejects PR #463, which stops automatic previews
-for `agent/**` except `agent/develop`.
+Measured the same day: once spent, a slot comes back about every 15 minutes, and
+whoever asks first takes it, preview or production.
+**Done (2026-12-23, PR #463):** the owner accepted it. Agent branches get no preview;
+`agent/develop`, `develop` and `main` keep theirs.
 **Model:** `sonnet` · **Nightly:** no
 
+### [x] T-208 · What the public pages make a phone download
+**Done (2026-12-23, PR #471):** about a third less JavaScript on every public page
+(`/antojos`: 341 to 236 KB gzip), and 195 KB fewer images on the landing. Sentry now
+downloads after the page and keeps earlier errors. Numbers in `docs/audits/t-208/`;
+measure again with `node scripts/page-weight.mjs`.
+**Left:** `/antojos` blocks the main thread for about 0.8 s in Lighthouse and
+`/marketplace`, with almost the same code, for 0.05. Nobody knows why yet.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-209 · Second product walkthrough
+**Done (2026-12-23, PR #473):** `docs/audits/t-209/README.md`. R1 to R19 of T-195 are
+fixed. Its 15 findings are T-211 to T-216.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-210 · Small leftovers in forms, photos and sign-up
+**Done (2026-12-23, PR #472):** seven of nine. The other two are T-217.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-211 · Search finds what is on sale
+**Why:** finding 1. `jugo mango` does not find "Jugo de mango", `brownies` finds no
+brownie, and a store's name finds nothing.
+**Done when:** the ten searches listed in the finding give the product. Text from the
+visitor must stay escaped, and the query must stay bounded in size.
+**Model:** `opus` · **Nightly:** yes
+
+### [ ] T-212 · Say who sells it, and show the price in shared links
+**Why:** findings 2 and 7. The list never names the store, and a WhatsApp preview has no
+price, or no product at all with `?producto=`.
+**Done when:** the card shows the store, and both kinds of link preview name and price.
+**Model:** `sonnet` · **Nightly:** yes
+
+### [ ] T-213 · Readable text, titles and the 404 page
+**Why:** findings 13, 14 and 15, and the first half of 8 (hours cut to `08:(` on a laptop).
+**Done when:** small text reaches 4.5:1, each page has its title, and the 404 page
+follows the theme and the language.
+**Model:** `sonnet` · **Nightly:** yes, with captures
+
+### [ ] T-214 · One answer to "is this store open?"
+**Why:** finding 4. The store list says "No disponible" while its products say "abre 14:00".
+**Done when:** the store's badge is calculated when it is read, like the products'.
+**In progress with T-218**, which changes the same rule.
+**Model:** `opus` · **Nightly:** yes
+
+### [ ] T-215 · Laptop layout, contact bar and "Reportar" in the pop-ups
+**Why:** findings 8, 9 and 10.
+**Done when:** the pages have a centred width, the list has columns, the bar keeps only
+price and WhatsApp, and a product opened from the list can be reported.
+**Model:** `opus` · **Nightly:** no, it needs an eye on it
+
+### [ ] T-216 · Product decisions from the second walkthrough
+**Why:** each changes what the product does, so the owner decides. Details in T-209.
+- **P1** (finding 3) "Mi disponibilidad" does not stop sales and turns itself back on.
+  **Decided 2026-12-23:** "Cerrar por hoy" replaces it (T-218).
+- **P2** (finding 5) Everybody starts in EAFIT. **Decided 2026-12-23:** ask once (T-219).
+- **P3** (finding 6) A new seller can prepare nothing while waiting. Decide it with O1.
+- **P4** (finding 11) A report cannot be opened or closed.
+- **P5** (finding 12) The sales panel always says zero. T-144 gives it contacts to show.
+- **Ideas:** A, say where on campus the seller is; B, a "Hoy" screen for sellers;
+  C, count the WhatsApp contacts and show them to the seller. **C decided 2026-12-23** (T-144).
+**Model:** `opusplan` · **Nightly:** no
+
+### [ ] T-217 · Two fixes left out of T-210
+**Why:** `react-select` speaks English to screen readers, and if Clerk is ready before
+React the sign-in pages log a hydration error and lose the dark theme.
+**Done when:** both patches written in PR #472 are applied and tested in a browser.
+**Model:** `sonnet` · **Nightly:** yes
+
 ---
+
+### [ ] T-218 · "Cerrar por hoy", and one rule for "is this store open?"
+**Why:** decision P1 of T-216, joined with T-214 because both change the same rule.
+**Done when:** the seller closes the store until tomorrow with one button, its products
+stop saying "Disponible", nothing turns it back on early, and the store and its products
+always say the same.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-219 · Ask the university once
+**Why:** decision P2 of T-216. A student elsewhere sees food they cannot reach.
+**Done when:** a new visitor is asked once, and a university without products says so by
+name and offers what to do next.
+**Model:** `opus` · **Nightly:** no
 
 ## Phase 8 — The two stories this repo can tell
 

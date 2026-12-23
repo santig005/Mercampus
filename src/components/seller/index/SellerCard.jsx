@@ -17,7 +17,7 @@ export default function SellerCard({
   onOpen,
 }) {
   const t = useTranslations('SellerCard');
-  const { businessName, slogan, description, logo, availability } = seller;
+  const { businessName, slogan, description, logo, availability, availabilityStatus } = seller;
 
   return (
     <div className={`relative ${sellerCardClassName({ variant, isClicked })}`}>
@@ -42,7 +42,8 @@ export default function SellerCard({
         <h4 className='my-card-subtitle text-primary/70 m-0 p-0 truncate w-60 max-w-full'>
           {slogan}
         </h4>
-        <AvailabilityBadge availability={availability}></AvailabilityBadge>
+        {/* /admin/sellers sends only `availability`, what the cron last saved. */}
+        <AvailabilityBadge availability={availability} status={availabilityStatus} />
       </div>
     </div>
   );

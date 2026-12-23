@@ -52,7 +52,7 @@ test.describe('i18n on the seller products zone (T-81)', () => {
     await expect(page.getByRole('heading', { name: 'Editar tus Productos' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByRole('button', { name: 'Añadir Producto' })).toBeVisible();
-    await expect(page.getByText('Mi disponibilidad')).toBeVisible();
+    await expect(page.getByText('Mi tienda ahora')).toBeVisible();
     await expect(page.getByText(PRODUCT_NAME)).toBeVisible();
     await page.screenshot({ path: 'test-results/t81-products-list-es.png', fullPage: true });
   });
@@ -68,7 +68,7 @@ test.describe('i18n on the seller products zone (T-81)', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     const addButton = page.getByRole('button', { name: 'Add Product' });
     await expect(addButton).toBeVisible();
-    await expect(page.getByText('My availability')).toBeVisible();
+    await expect(page.getByText('My store now')).toBeVisible();
     await page.screenshot({ path: 'test-results/t81-products-list-en.png', fullPage: true });
 
     // The "Add Product" navigation is a router.push through localizedHref,

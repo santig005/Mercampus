@@ -18,6 +18,7 @@ vi.mock('@/services/productService', () => ({ getSellerProducts: vi.fn() }));
 vi.mock('@/context/UniversityContext', () => ({
   useUniversity: () => ({ university: env.university }),
 }));
+vi.mock('@/context/SellerContext', () => ({ useSeller: () => ({ seller: false }) }));
 vi.mock('@/components/modals/ModalStack', () => ({ useModalStack: () => ({}) }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn() } }));
 
@@ -51,7 +52,7 @@ describe.each([
     answer: { sellers: [seller] },
     none: { sellers: [] },
     shown: 'El Parche',
-    empty: 'No hay vendedores disponibles',
+    empty: 'Todavía no hay vendedores de antojos en la Universidad EAFIT',
     failed: { es: /No pudimos cargar los vendedores/, en: /couldn't load the sellers/ },
   },
   {
@@ -134,4 +135,14 @@ it.each([
   getSellers.mockResolvedValue({ sellers: [seller] });
   render(withIntl(<SellerGrid />, locale));
   expect(await screen.findByRole('img', { name })).toBeTruthy();
+});
+
+it.each([
+  ['closed', { state: 'closed', nextOpening: { day: 3, startTime: '14:00' } }, 'Cerrado ahora · abre mié 14:00'],
+  ['without a timetable', { state: 'no-schedule' }, 'Consultar horario'],
+])('SellerCard says what the products say: %s (T-218)', async (_name, availabilityStatus, text) => {
+  getSellers.mockResolvedValue({ sellers: [{ ...seller, availabilityStatus }] });
+  render(withIntl(<SellerGrid />));
+  expect(await screen.findByText(text)).toBeTruthy();
+  expect(screen.queryByText('Disponible')).toBeNull();
 });

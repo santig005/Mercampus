@@ -6,10 +6,11 @@ import {universities} from '@/utils/resources/universities';
 import UniGraphicSelector from '@/components/university/UniGraphicSelector';
 
 const UniversitySelector = ({ }) => {
-  const { university, setUniversity } = useUniversity();
+  const { university, setUniversity, selectorRef } = useUniversity();
 
   return (
-    <UniGraphicSelector 
+    <UniGraphicSelector
+      ref={selectorRef}
       value={university}
       onUniversityChange={setUniversity}
     />

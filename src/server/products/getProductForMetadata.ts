@@ -1,6 +1,7 @@
 import { getProductForPage } from '@/server/products/getPublicProduct';
 
 export type ProductPreview = {
+  id: string;
   name: string;
   description: string;
   price: number;
@@ -10,6 +11,7 @@ export type ProductPreview = {
   // src/lib/sitemap.ts already builds for the sitemap entry.
   images: string[];
   section: string;
+  storeName: string;
 };
 
 // The part of the product the Open Graph tags and the JSON-LD use. It shares the
@@ -19,11 +21,13 @@ export async function getProductForMetadata(id: string): Promise<ProductPreview 
   if (!product) return null;
 
   return {
+    id: product._id,
     name: product.name,
     description: product.description,
     price: product.price,
     image: product.images?.[0],
     images: product.images ?? [],
     section: product.section,
+    storeName: product.sellerId.businessName,
   };
 }

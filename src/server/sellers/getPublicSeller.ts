@@ -1,8 +1,9 @@
 import { PUBLIC_SELLER_FIELDS } from '@/lib/public-visibility';
 import { sellerIdSchema } from '@/lib/validators/seller';
 import { asJson, PAGE_READ_TIMEOUT_MS, perRequest, withTimeout } from '@/server/pageRead';
+import { toPublicStore } from '@/server/sellers/publicStore';
 import { connectDB } from '@/utils/connectDB';
-import { getSchedulesBySeller, publicSchedules } from '@/utils/lib/schedules';
+import { getSchedulesBySeller } from '@/utils/lib/schedules';
 import { Seller } from '@/utils/models/sellerSchema';
 
 /**
@@ -10,16 +11,21 @@ import { Seller } from '@/utils/models/sellerSchema';
  * The caller connects and validates the id first.
  *
  * T-170: a pending seller is returned too, because the admin reviews it on its
- * public page. T-136: only PUBLIC_SELLER_FIELDS, never the whole document.
+ * public page. T-136: only PUBLIC_SELLER_FIELDS and what is computed from the
+ * two private dates (T-218), never the whole document.
  */
 export async function getPublicSeller(id: string) {
   // Not lean: an old document relies on the schema's defaults (T-136).
-  const seller = await Seller.findById(id).select([...PUBLIC_SELLER_FIELDS]);
+  const seller = await Seller.findById(id).select([
+    ...PUBLIC_SELLER_FIELDS,
+    'availabilityOverrideUntil',
+    'closedUntil',
+  ]);
   if (!seller) return null;
 
   const schedules = (await getSchedulesBySeller([seller._id])).get(seller._id.toString()) ?? [];
 
-  return { ...seller.toObject(), schedules: publicSchedules(schedules) };
+  return toPublicStore(seller.toObject(), schedules, new Date());
 }
 
 type PublicSeller = NonNullable<Awaited<ReturnType<typeof getPublicSeller>>>;

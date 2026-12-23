@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import AntojosListing from '@/components/products/AntojosListing';
+import { getSharedItemMetadata } from '@/server/metadata/getSharedItemMetadata';
 import { getFirstPage } from '@/server/products/getFirstPage';
 
 // T-152: a Server Component so this route can have metadata of its own and,
@@ -11,8 +12,11 @@ import { getFirstPage } from '@/server/products/getFirstPage';
 //
 // The title is the bare name; the root layout's template adds " · Mercampus"
 // (T-76).
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { locale } = await params;
+  const shared = await getSharedItemMetadata(await searchParams, locale);
+  if (shared) return shared;
+
   const t = await getTranslations({ locale, namespace: 'Antojos' });
   return {
     title: t('metaTitle'),
