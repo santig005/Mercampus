@@ -19,6 +19,7 @@ const COPY = {
     products: '¡Conoce todos los productos de este vendedor!',
     recommend: 'Recomendar a un amigo',
     close: 'Cerrar',
+    back: 'Volver',
     whatsappText: `Hola ${SELLER_NAME}, te vi en Mercampus `,
   },
   en: {
@@ -27,6 +28,7 @@ const COPY = {
     products: "Check out all of this seller's products!",
     recommend: 'Recommend to a friend',
     close: 'Close',
+    back: 'Back',
     whatsappText: `Hi ${SELLER_NAME}, I saw you on Mercampus `,
   },
 };
@@ -37,7 +39,8 @@ async function expectSellerCopy(scope, copy) {
   await expect(scope.getByRole('heading', { name: SELLER_NAME })).toBeVisible();
   await expect(scope.getByRole('heading', { name: copy.schedule, exact: true })).toBeVisible();
   await expect(scope.getByRole('heading', { name: copy.products })).toBeVisible();
-  await expect(scope.getByRole('link', { name: 'Instagram', exact: true })).toBeVisible();
+  // T-192: the seeded seller has no Instagram user, so there is no link to it.
+  await expect(scope.getByRole('link', { name: 'Instagram', exact: true })).toHaveCount(0);
   await expect(scope.getByRole('button', { name: copy.recommend })).toBeVisible();
 
   const whatsapp = scope.getByRole('link', { name: 'WhatsApp', exact: true });
@@ -54,7 +57,11 @@ test.describe('the seller page and seller modal follow the page locale', () => {
       await page.goto(`${copy.prefix}/antojos/sellers/${SELLER_ID}`);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
 
-      await expectSellerCopy(page.locator('#seller_page'), copy);
+      const sellerPage = page.locator('#seller_page');
+      await expectSellerCopy(sellerPage, copy);
+      await expect(
+        sellerPage.getByRole('button', { name: copy.back, exact: true })
+      ).toBeVisible();
 
       await page.screenshot({ path: `test-results/seller-page-i18n-${locale}.png` });
     });
