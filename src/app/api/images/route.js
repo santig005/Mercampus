@@ -53,7 +53,10 @@ export async function POST(req) {
     let resizedBuffer;
     try {
       const buffer = Buffer.from(await file.arrayBuffer());
-      resizedBuffer = await sharp(buffer).resize({ width: 800 }).toBuffer();
+      // rotate() with no angle applies the photo's EXIF orientation. Phones
+      // store portrait photos lying down plus that tag, and the output drops
+      // the tag: without this they were saved sideways (T-193).
+      resizedBuffer = await sharp(buffer).rotate().resize({ width: 800 }).toBuffer();
     } catch {
       throw new AppError('El archivo no es una imagen válida.', 400);
     }
