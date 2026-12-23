@@ -310,18 +310,16 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
           </div>
         ) : products?.length > 0 ? (
           products?.map(product => (
-            <div
-              className=''
+            <ProductCard
               key={product._id}
+              product={product}
               // T-167: the layout's modal stack, which puts ?producto=<id>
               // in the URL so the browser's back button closes it. This
               // used to branch on `sellerId` to reuse a 'secondary'
               // dialog; no caller passes one (the prop or ?sellerId=),
               // and a seller's own list is SellerProductsBySection.
-              onClick={() => openProduct(product)}
-            >
-              <ProductCard product={product} />
-            </div>
+              onOpen={() => openProduct(product)}
+            />
           ))
         ) : failed ? null : (
           <div className='w-full flex justify-center my-4'>

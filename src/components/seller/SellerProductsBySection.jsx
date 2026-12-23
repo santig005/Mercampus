@@ -90,13 +90,11 @@ export default function SellerProductsBySection({ sellerId }) {
           </h3>
           <div className='space-y-3 px-2'>
             {sectionProducts.map(product => (
-              <div
+              <ProductCard
                 key={product._id}
-                className='w-full'
-                onClick={() => openProduct(product)}
-              >
-                <ProductCard product={product} />
-              </div>
+                product={product}
+                onOpen={() => openProduct(product)}
+              />
             ))}
           </div>
         </div>

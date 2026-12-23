@@ -168,3 +168,95 @@ test.describe('focus ring (T-86)', () => {
     await shotAround(page, password, 'test-results/11-focus-ring-dark.png');
   });
 });
+
+// T-200 (R10). Cards were <div onClick>: Tab went past every one of them, and
+// closing a dialog left the focus on <body>.
+const PRODUCT_ID = process.env.E2E_PRODUCT_ID;
+const SELLER_ID = process.env.E2E_SELLER_ID;
+const openDialog = page => page.locator('dialog[open]');
+// CardLink's ring is on the ::after that covers the card.
+const cardRing = link =>
+  link.evaluate(element => {
+    const style = getComputedStyle(element, '::after');
+    return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
+  });
+
+test.describe('cards in a list (T-200)', () => {
+  test('a product: Tab reaches it, Enter opens it, Escape and the button return to it', async ({
+    page,
+  }) => {
+    await page.goto('/antojos');
+    const card = page.getByRole('link', { name: 'Arepa de queso', exact: true });
+    await expect(card).toHaveAttribute('href', `/antojos/${PRODUCT_ID}`);
+
+    // The first card in the order, right after the sort control.
+    await page.getByLabel('Ordenar productos').focus();
+    await page.keyboard.press('Tab');
+    const first = page.locator('a:focus');
+    await expect(first).toHaveAttribute('href', /^\/antojos\/[0-9a-f]{24}$/);
+    expectVisibleRing(await cardRing(first));
+    await shotAround(page, first, 'test-results/12-focus-ring-tarjeta.png');
+
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/antojos\\?producto=${PRODUCT_ID}$`));
+    await expect(openDialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(card).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await openDialog(page).locator('button[aria-label="Cerrar"]').first().press('Enter');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(card).toBeFocused();
+  });
+
+  test('a seller: the same', async ({ page }) => {
+    await page.goto('/antojos/sellers/list');
+    const card = page.getByRole('link', { name: 'Arepas El Parche', exact: true });
+    await expect(card).toHaveAttribute('href', `/antojos/sellers/${SELLER_ID}`);
+
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`[?&]vendedor=${SELLER_ID}$`));
+    await expect(openDialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(card).toBeFocused();
+  });
+
+  test('product -> seller -> product: each step back returns to the card', async ({ page }) => {
+    await page.goto('/antojos');
+    const card = page.getByRole('link', { name: 'Arepa de queso', exact: true });
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await openDialog(page).getByRole('button', { name: /Arepas El Parche/ }).press('Enter');
+    const inSeller = page
+      .locator('#seller_modal_stack')
+      .getByRole('link', { name: 'Buñuelo', exact: true });
+    await inSeller.press('Enter');
+    await expect(page.locator('#product_modal_stack')).toHaveAttribute('open', '');
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#seller_modal_stack')).toHaveAttribute('open', '');
+    await expect(inSeller).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#product_modal_stack')).toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(card).toBeFocused();
+  });
+
+  test('a new tab gets the real page', async ({ page, context }) => {
+    await page.goto('/antojos');
+    const newTab = context.waitForEvent('page');
+    await page
+      .getByRole('link', { name: 'Arepa de queso', exact: true })
+      .click({ modifiers: ['ControlOrMeta'] });
+
+    expect(new URL((await newTab).url()).pathname).toBe(`/antojos/${PRODUCT_ID}`);
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/antojos$/);
+  });
+});

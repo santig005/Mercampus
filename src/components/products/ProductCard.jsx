@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import React from 'react';
 import { useTranslations } from 'next-intl';
+import CardLink from '@/components/general/CardLink';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import { priceFormat } from '@/utils/utilFn';
 import { productCardClassName } from '@/lib/card-variant';
@@ -15,7 +16,10 @@ import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
 // seller-profile zones as well as this zone's own product list, so its own
 // `imageAlt` copy moved into messages/{es,en}.json too - it was still
 // hardcoded Spanish, reachable in English on those two shipped zones.
-export default function ProductCard({ product, isClicked, variant = 'standalone' }) {
+// `onOpen` (T-200) turns the card into a link to the product that runs it on a
+// normal click. Without it there is no link inside: the seller's own list
+// already wraps the card in one.
+export default function ProductCard({ product, isClicked, variant = 'standalone', onOpen }) {
   const t = useTranslations('ProductCard');
   const categoryLabel = useCategoryLabel();
   const { name, availability, availabilityStatus, category, price, images } = product;
@@ -36,12 +40,20 @@ export default function ProductCard({ product, isClicked, variant = 'standalone'
   };
 
   return (
-    <div className={productCardClassName({ variant, isClicked })}>
+    <div className={`relative ${productCardClassName({ variant, isClicked })}`}>
       <div className='h-24 w-32 rounded-md overflow-hidden flex-shrink-0'>
         <img className='img-full' src={images[0]} alt={t('imageAlt', { name })} />
       </div>
       <div className='flex flex-col justify-between'>
-        <h2 className='my-card-title truncate w-60 block'>{name}</h2>
+        <h2 className='my-card-title truncate w-60 block'>
+          {onOpen ? (
+            <CardLink path={`/${product.section || 'antojos'}/${product._id}`} onOpen={onOpen}>
+              {name}
+            </CardLink>
+          ) : (
+            name
+          )}
+        </h2>
         <div className='my-card-subtitle truncate w-60 block text-orange-700 dark:text-primary/90'>
           {renderCategories()}
         </div>

@@ -95,13 +95,7 @@ export default function SellerGrid({ section = 'antojos' }) {
       ) : (
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
           {sellers.map(seller => (
-            <div
-              key={seller._id}
-              onClick={() => openSeller(seller)}
-              className='cursor-pointer'
-            >
-              <SellerCard seller={seller} />
-            </div>
+            <SellerCard key={seller._id} seller={seller} onOpen={() => openSeller(seller)} />
           ))}
         </div>
       )}
