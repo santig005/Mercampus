@@ -32,6 +32,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// Throws instead of rejecting: the read chains .lean() onto find().
+const failFind = () =>
+  vi.spyOn(Schedule, 'find').mockImplementationOnce(() => {
+    throw new Error('secret driver detail');
+  });
+
 describe('GET /api/schedules/[id]', () => {
   const get = id =>
     scheduleByIdRoute.GET(new Request(`http://localhost/api/schedules/${id}`), {
@@ -47,7 +53,7 @@ describe('GET /api/schedules/[id]', () => {
   });
 
   it('a forced internal error returns the errorResponse shape, not a crash', async () => {
-    vi.spyOn(Schedule, 'find').mockRejectedValueOnce(new Error('secret driver detail'));
+    failFind();
 
     const response = await get(ids.approvedSeller);
 
@@ -56,7 +62,7 @@ describe('GET /api/schedules/[id]', () => {
   });
 
   it('the 500 never leaks the underlying driver/Mongoose message', async () => {
-    vi.spyOn(Schedule, 'find').mockRejectedValueOnce(new Error('secret driver detail'));
+    failFind();
 
     const response = await get(ids.approvedSeller);
     const serialised = JSON.stringify(await response.json());
@@ -69,7 +75,7 @@ describe('GET /api/schedules', () => {
   const get = () => schedulesRoute.GET(new Request('http://localhost/api/schedules'));
 
   it('a forced internal error returns the errorResponse shape, not a crash', async () => {
-    vi.spyOn(Schedule, 'find').mockRejectedValueOnce(new Error('secret driver detail'));
+    failFind();
 
     const response = await get();
 
@@ -78,7 +84,7 @@ describe('GET /api/schedules', () => {
   });
 
   it('the 500 never leaks the underlying driver/Mongoose message', async () => {
-    vi.spyOn(Schedule, 'find').mockRejectedValueOnce(new Error('secret driver detail'));
+    failFind();
 
     const response = await get();
     const serialised = JSON.stringify(await response.json());
