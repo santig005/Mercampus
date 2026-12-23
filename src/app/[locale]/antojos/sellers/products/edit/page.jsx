@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import ToggleSwitch from '@/components/availability/ToggleSwitch';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import SwitchError from '@/components/availability/SwitchError';
+import LoadError from '@/components/general/LoadError';
 import Loading from '@/components/general/Loading';
 import { updateSeller } from '@/services/sellerService';
 import { useSeller } from '@/context/SellerContext';
@@ -35,6 +36,8 @@ export default function EditProductsPage() {
   const [savingIds, setSavingIds] = useState([]);
   const [failedIds, setFailedIds] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const { seller, setSeller, loading: sellerLoading } = useSeller();
   const { checkedSeller } = useCheckSeller(
@@ -51,11 +54,14 @@ export default function EditProductsPage() {
   useEffect(() => {
     if (!sellerLoading) {
       async function fetchSellerProducts() {
+        setIsLoading(true);
+        setLoadFailed(false);
         try {
           const response = await getOwnProducts();
           setProducts(response.products);
         } catch (error) {
           logger.error('Error fetching products:', error);
+          setLoadFailed(true);
         } finally {
           setIsLoading(false);
         }
@@ -63,7 +69,7 @@ export default function EditProductsPage() {
 
       fetchSellerProducts();
     }
-  }, [sellerId, sellerLoading]);
+  }, [sellerId, sellerLoading, attempt]);
 
   const setProductAvailability = (id, availability) =>
     setProducts(prevProducts =>
@@ -154,6 +160,10 @@ export default function EditProductsPage() {
           <div className='mt-2'>
             <SwitchError>{t('sellerError')}</SwitchError>
           </div>
+        )}
+
+        {loadFailed && (
+          <LoadError message={t('loadError')} onRetry={() => setAttempt(attempt + 1)} />
         )}
 
         {/* Productos agrupados por sección */}

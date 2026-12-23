@@ -7,6 +7,7 @@ import {
   authErrorMessage,
   safeRedirectPath,
   signInHref,
+  signUpHref,
   splitFullName,
   withRedirect,
 } from '@/lib/auth-forms';
@@ -94,7 +95,10 @@ describe('withRedirect', () => {
   });
 });
 
-describe('signInHref (T-206)', () => {
+describe.each([
+  ['signInHref (T-206)', signInHref, '/auth/login'],
+  ['signUpHref (T-210)', signUpHref, '/auth/register'],
+])('%s', (_, hrefFrom, page) => {
   const back = href => new URL(href, ORIGIN).searchParams.get('redirect_url');
 
   it.each([
@@ -102,12 +106,12 @@ describe('signInHref (T-206)', () => {
     ['/en/antojos/abc', 'en', '/en/auth/login?redirect_url=%2Fen%2Fantojos%2Fabc'],
     ['/admin/sellers', 'es', '/auth/login?redirect_url=%2Fadmin%2Fsellers'],
   ])('%s (%s)', (from, locale, expected) => {
-    expect(signInHref(from, locale)).toBe(expected);
+    expect(hrefFrom(from, locale)).toBe(expected.replace('/auth/login', page));
   });
 
   it('keeps the query, as one parameter', () => {
     const from = '/antojos?q=caf%C3%A9&producto=1&redirect_url=https://evil.test';
-    expect(back(signInHref(from, 'es'))).toBe(from);
+    expect(back(hrefFrom(from, 'es'))).toBe(from);
   });
 
   it.each([
@@ -120,8 +124,8 @@ describe('signInHref (T-206)', () => {
     '/auth/callback',
     '/%61uth/login',
   ])('%s has nothing to come back to', from => {
-    expect(signInHref(from, 'es')).toBe('/auth/login');
-    expect(signInHref(from, 'en')).toBe('/en/auth/login');
+    expect(hrefFrom(from, 'es')).toBe(page);
+    expect(hrefFrom(from, 'en')).toBe(`/en${page}`);
   });
 
   it.each([
@@ -146,7 +150,7 @@ describe('signInHref (T-206)', () => {
     undefined,
     null,
   ])('drops %s', from => {
-    expect(signInHref(from, 'en')).toBe('/en/auth/login');
+    expect(hrefFrom(from, 'en')).toBe(`/en${page}`);
   });
 });
 

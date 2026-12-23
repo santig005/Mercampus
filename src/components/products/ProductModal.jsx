@@ -101,7 +101,7 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
                     </button>
                   </div>
                 </div>
-                <Carousel key={product._id} images={images} _id={product._id} />
+                <Carousel key={product._id} images={images} _id={product._id} name={name} />
               </div>
 
               <div className='relative h-auto bg-inherit'>

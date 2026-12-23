@@ -1,6 +1,4 @@
-import * as Sentry from '@sentry/nextjs';
-
-import { SENTRY_COMMON_INIT_OPTIONS } from '@/lib/sentry';
+import { startBrowserErrors } from '@/lib/browser-errors';
 
 // T-60: client-side mirror of src/instrumentation.ts. NEXT_PUBLIC_ because
 // this file ships in the browser bundle - a DSN is not a secret (it only
@@ -8,9 +6,4 @@ import { SENTRY_COMMON_INIT_OPTIONS } from '@/lib/sentry';
 // prefix would just never reach the client at build time.
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
-if (dsn) {
-  Sentry.init({
-    dsn,
-    ...SENTRY_COMMON_INIT_OPTIONS,
-  });
-}
+if (dsn) startBrowserErrors(dsn);

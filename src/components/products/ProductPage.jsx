@@ -72,6 +72,7 @@ const ProductPage = ({ product, section = 'antojos' }) => {
                 key={product._id}
                 images={product.images}
                 _id={product._id}
+                name={product.name}
               />
             )}
           </div>
