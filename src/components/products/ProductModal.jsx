@@ -71,6 +71,9 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
         // Escape: the URL has to change too, so the stack closes it
         // (history.back) instead of the browser closing only the dialog.
         onCancel={event => {
+          // T-215: React brings here the `cancel` of the dialogs inside too
+          // (report, share, photo), which close by themselves.
+          if (event.target !== event.currentTarget) return;
           event.preventDefault();
           onClose();
         }}

@@ -12,7 +12,7 @@ import ReportDialog from '@/components/reports/ReportDialog';
  *
  * `type` is 'product' or 'seller', and `item` that product or store.
  */
-export default function DetailActions({ type, item, canReport = false }) {
+export default function DetailActions({ type, item }) {
   const t = useTranslations('DetailActions');
   // T-167d: this item's own dialogs, not the first ones in the page.
   const shareRef = useRef(null);
@@ -52,13 +52,11 @@ export default function DetailActions({ type, item, canReport = false }) {
       <button type='button' className='btn btn-secondary flex-nowrap px-3' onClick={openShare}>
         <TbShare2 className='size-5' /> {t('recommend')}
       </button>
-      {canReport && (
-        <button type='button' className='btn btn-ghost flex-nowrap px-3' onClick={openReport}>
-          <TbFlag className='size-5' /> {t('report')}
-        </button>
-      )}
+      <button type='button' className='btn btn-ghost flex-nowrap px-3' onClick={openReport}>
+        <TbFlag className='size-5' /> {t('report')}
+      </button>
       <ShareButton ref={shareRef} data={item} type={type} />
-      {canReport && <ReportDialog ref={reportRef} targetType={type} targetId={item._id} />}
+      <ReportDialog ref={reportRef} targetType={type} targetId={item._id} />
     </div>
   );
 }

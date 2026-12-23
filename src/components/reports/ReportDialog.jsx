@@ -22,9 +22,9 @@ const REASONS = [
 ];
 
 /**
- * T-149. The "Reportar" dialog on a product or seller page. Opened through a
- * ref (`reportRef.current.open()`), same convention as ShareButton.jsx - the
- * caller renders its own trigger button.
+ * T-149. The "Reportar" dialog of a product or seller, on its page and in its
+ * pop-up (T-215). Opened through a ref (`reportRef.current.open()`), same
+ * convention as ShareButton.jsx - DetailActions renders the trigger button.
  *
  * A native `<dialog>` (showModal/close), not a hand-rolled `modal modal-open`
  * div: the browser handles the focus trap and Escape on its own, same as

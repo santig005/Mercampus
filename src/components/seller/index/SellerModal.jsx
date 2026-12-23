@@ -64,6 +64,9 @@ export default function SellerModal({ seller, open, onClose }) {
         className={`${CONTACT_DIALOG} invisible open:[transition-property:opacity,transform] backdrop-blur-md`}
         // Escape: the URL has to change too, so the stack closes it.
         onCancel={event => {
+          // T-215: React brings here the `cancel` of the dialogs inside too
+          // (report, share, photo), which close by themselves.
+          if (event.target !== event.currentTarget) return;
           event.preventDefault();
           onClose();
         }}

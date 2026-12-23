@@ -83,7 +83,7 @@ export default function SellerPage({ seller, products }) {
                 <p className='text-[14px] text-secondary px-6 text-balance whitespace-pre-wrap'>
                   {parseIfJSON(seller.description)}
                 </p>
-                <DetailActions type='seller' item={seller} canReport />
+                <DetailActions type='seller' item={seller} />
                 <div className=''>
                   <h2 className='card-title px-6'>{t('scheduleHeading')}</h2>
                   {schedules && <TableSchema schedules={schedules} />}

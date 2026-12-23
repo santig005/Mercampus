@@ -97,7 +97,7 @@ const ProductPage = ({ product, section = 'antojos' }) => {
                     {seller.businessName}
                   </p>
                 </button>
-                <DetailActions type='product' item={product} canReport />
+                <DetailActions type='product' item={product} />
                 <div className=''>
                   <h2 className='card-title px-6'>{t('scheduleHeading')}</h2>
                   {schedules && <TableSchema schedules={schedules} />}
