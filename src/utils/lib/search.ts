@@ -33,8 +33,10 @@ const ACCENT_VARIANTS: Record<string, string> = {
 };
 
 // The accents NFD splits off a letter. A name typed on a Mac may be stored
-// that way, so they are allowed after a letter as well as stripped.
-const COMBINING_MARKS = '\\u0300-\\u036f';
+// that way, so they are allowed after a letter as well as stripped. The
+// characters themselves and not a \u escape in the pattern: MongoDB's regex
+// engine (PCRE) rejects those.
+const COMBINING_MARKS = '\u0300-\u036f';
 const COMBINING_DIACRITICS = new RegExp(`[${COMBINING_MARKS}]`, 'g');
 
 // What a word is made of, for "starts here" and "ends here". Not \b: it takes

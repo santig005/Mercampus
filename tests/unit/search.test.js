@@ -59,6 +59,10 @@ describe('search words (T-211)', () => {
     expect(searchWords('de del la el los las con en para jugo')).toEqual(['jugo']);
   });
 
+  it('writes no \\u escape in the pattern, which MongoDB rejects', () => {
+    expect(wordRegex('limones').source).not.toContain('\\u');
+  });
+
   it('escapes every special character', () => {
     const special = '.*+?^${}()|[]\\';
     expect(new RegExp(`^${escapeRegex(special)}$`).test(special)).toBe(true);
