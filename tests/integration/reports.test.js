@@ -56,8 +56,8 @@ const post = (body, { ip = '203.0.113.7' } = {}) =>
 // this file is done, not after the first describe's own tests finish.
 beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
-  reportsRoute = await import('@/app/api/reports/route.js');
-  adminReportsRoute = await import('@/app/api/reports/admin/route.js');
+  reportsRoute = await import('@/app/api/reports/route');
+  adminReportsRoute = await import('@/app/api/reports/admin/route');
   ({ Report } = await import('@/utils/models/reportSchema'));
   rateLimitModule = await import('@/server/rate-limit/rateLimit');
 }, 120_000);

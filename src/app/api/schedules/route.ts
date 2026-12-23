@@ -13,9 +13,9 @@ export async function POST(req: Request) {
   });
   if (limited) return limited;
 
-  await connectDB();
-
   try {
+    await connectDB();
+
     // Identity first: without a session the body is never even looked at.
     // Then ownership, which needs the already-validated sellerId because it
     // arrives in the body. Without this the route deleted and rewrote any

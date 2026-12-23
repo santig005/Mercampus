@@ -23,25 +23,31 @@ export default function SellerProductsBySection({ sellerId, initialProducts = nu
   const { openProduct } = useModalStack();
 
   useEffect(() => {
+    // T-204: an answer for a seller no longer shown is dropped.
+    let current = true;
     async function fetchProducts() {
       try {
         setLoading(true);
         setFailed(false);
         // Every product of this seller (no section filter)
         const response = await getSellerProducts(sellerId);
-        setProducts(response.products || []);
+        if (current) setProducts(response.products || []);
       } catch (error) {
         logger.error('Error fetching seller products:', error);
+        if (!current) return;
         setProducts([]);
         setFailed(true);
       } finally {
-        setLoading(false);
+        if (current) setLoading(false);
       }
     }
 
     if (sellerId && !initialProducts) {
       fetchProducts();
     }
+    return () => {
+      current = false;
+    };
   }, [sellerId, initialProducts, attempt]);
 
   if (loading) {

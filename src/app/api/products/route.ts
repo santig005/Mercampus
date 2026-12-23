@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     const user = await User.findOne({ clerkId }).select('sellerId').lean();
     if (!user?.sellerId) {
       return NextResponse.json(
-        { mensaje: 'El usuario no es un vendedor' },
+        { message: 'El usuario no es un vendedor' },
         { status: 403 }
       );
     }

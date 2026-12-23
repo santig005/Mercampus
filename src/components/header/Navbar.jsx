@@ -5,6 +5,7 @@ import Hambtn from './Hambtn';
 import { UserButton, useAuth } from '@clerk/nextjs';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { useSignInHref } from '@/components/auth/useSignInHref';
 import UniversitySelector from '@/components/university/UniversitySelector';
 export default function Navbar() {
   // T-163: useAuth, not useSession. The server hands it the session, so it is
@@ -12,6 +13,7 @@ export default function Navbar() {
   // loaded, and a signed-in visitor would see the sign-in button until then.
   const { userId } = useAuth();
   const t = useTranslations('Navbar');
+  const loginHref = useSignInHref();
   return (
     <>
       {/* <button className='btn-icon'>
@@ -40,7 +42,7 @@ export default function Navbar() {
         <>
         <UniversitySelector />
         <Link
-          href='/auth/login'
+          href={loginHref}
           aria-label={t('signInAria')}
           className='btn-icon !bg-slate-700'
         >

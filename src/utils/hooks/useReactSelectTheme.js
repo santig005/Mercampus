@@ -90,12 +90,14 @@ export function useReactSelectStyles() {
 
   return useMemo(() => {
     const colors = readThemeColors();
+    // T-210: the edge of the photo tile beside it, 3:1 or more in both themes.
+    const edge = `color-mix(in srgb, ${colors.baseContent} 55%, transparent)`;
 
     return {
       control: (base, state) => ({
         ...base,
         backgroundColor: colors.base100,
-        borderColor: state.isFocused ? colors.primary : colors.base300,
+        borderColor: state.isFocused ? colors.primary : edge,
         color: colors.baseContent,
         boxShadow: 'none',
         '&:hover': { borderColor: colors.primary },

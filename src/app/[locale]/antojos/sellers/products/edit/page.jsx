@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ToggleSwitch from '@/components/availability/ToggleSwitch';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
+import SwitchError from '@/components/availability/SwitchError';
+import LoadError from '@/components/general/LoadError';
 import Loading from '@/components/general/Loading';
 import { updateSeller } from '@/services/sellerService';
 import { useSeller } from '@/context/SellerContext';
@@ -28,31 +30,46 @@ export default function EditProductsPage() {
   const t = useTranslations('EditProductsPage');
 
   const [sellerAvailability, setSellerAvailability] = useState(false);
+  const [savingSeller, setSavingSeller] = useState(false);
+  const [sellerFailed, setSellerFailed] = useState(false);
+  // Ids of the products whose switch is being saved, and of those that failed.
+  const [savingIds, setSavingIds] = useState([]);
+  const [failedIds, setFailedIds] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const { seller, setSeller, loading: sellerLoading } = useSeller();
   const { checkedSeller } = useCheckSeller(
     'sellerApproved',
     '/antojos/sellers/approving'
   );
-  // Once the seller context is done loading, check if we have a valid seller
+  useEffect(() => {
+    if (!sellerLoading) setSellerAvailability(seller.availability);
+  }, [seller, sellerLoading]);
+
+  // Once per seller, not on every change to it: the store's own switch changes
+  // it too, and a reload then would undo a product switch still being saved.
+  const sellerId = seller?._id;
   useEffect(() => {
     if (!sellerLoading) {
       async function fetchSellerProducts() {
+        setIsLoading(true);
+        setLoadFailed(false);
         try {
           const response = await getOwnProducts();
           setProducts(response.products);
         } catch (error) {
           logger.error('Error fetching products:', error);
+          setLoadFailed(true);
         } finally {
           setIsLoading(false);
         }
       }
-      setSellerAvailability(seller.availability);
 
       fetchSellerProducts();
     }
-  }, [seller, sellerLoading]);
+  }, [sellerId, sellerLoading, attempt]);
 
   const setProductAvailability = (id, availability) =>
     setProducts(prevProducts =>
@@ -61,7 +78,12 @@ export default function EditProductsPage() {
       )
     );
 
+  const without = id => ids => ids.filter(other => other !== id);
+
   const handleAvailabilityToggle = async (id, currentAvailability) => {
+    if (savingIds.includes(id)) return;
+    setSavingIds(ids => [...ids, id]);
+    setFailedIds(without(id));
     setProductAvailability(id, !currentAvailability);
     try {
       // T-112b: no getToken() (or logging it) before the write - updateProduct
@@ -69,28 +91,37 @@ export default function EditProductsPage() {
       await updateProduct(id, { availability: !currentAvailability });
     } catch (error) {
       logger.error('Error updating availability:', error);
-      setProductAvailability(id, currentAvailability);
-      // The write may have landed even though its answer did not: ask.
+      // The write may have landed even though its answer did not: ask. Only
+      // this product is taken from the answer; another may be mid-save.
+      let real = currentAvailability;
       try {
         const response = await getOwnProducts();
-        setProducts(response.products);
+        real = response.products.find(product => product._id === id)?.availability ?? real;
       } catch (reloadError) {
         logger.error('Error reloading products:', reloadError);
       }
+      setProductAvailability(id, real);
+      if (real === currentAvailability) setFailedIds(ids => [...ids, id]);
     }
+    setSavingIds(without(id));
   };
   const handleSellerAvailability = async () => {
+    if (savingSeller) return;
     const showSellerAvailability = availability => {
       setSellerAvailability(availability);
-      setSeller({ ...seller, availability });
+      setSeller(prev => ({ ...prev, availability }));
     };
+    setSavingSeller(true);
+    setSellerFailed(false);
     showSellerAvailability(!sellerAvailability);
     try {
       await updateSeller(seller._id, { availability: !sellerAvailability });
     } catch (error) {
       logger.error('Error updating seller availability:', error);
       showSellerAvailability(sellerAvailability);
+      setSellerFailed(true);
     }
+    setSavingSeller(false);
   };
 
   if (!checkedSeller) return <Loading />;
@@ -122,8 +153,18 @@ export default function EditProductsPage() {
               name: seller?.businessName || t('yourBusinessFallback'),
               status: t(sellerAvailability ? 'available' : 'unavailable'),
             })}
+            disabled={savingSeller}
           />
         </div>
+        {sellerFailed && (
+          <div className='mt-2'>
+            <SwitchError>{t('sellerError')}</SwitchError>
+          </div>
+        )}
+
+        {loadFailed && (
+          <LoadError message={t('loadError')} onRetry={() => setAttempt(attempt + 1)} />
+        )}
 
         {/* Productos agrupados por sección */}
         {(() => {
@@ -186,8 +227,12 @@ export default function EditProductsPage() {
                           name: product.name,
                           status: t(product.availability ? 'available' : 'unavailable'),
                         })}
+                        disabled={savingIds.includes(product._id)}
                       />
                     </div>
+                    {failedIds.includes(product._id) && (
+                      <SwitchError>{t('productError', { name: product.name })}</SwitchError>
+                    )}
                   </div>
                 ))}
               </div>

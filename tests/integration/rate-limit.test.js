@@ -57,14 +57,14 @@ beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
   process.env.WEBHOOK_SECRET = WEBHOOK_SECRET;
 
-  pqrsRoute = await import('@/app/api/pqrs/route.js');
-  imagesRoute = await import('@/app/api/images/route.js');
+  pqrsRoute = await import('@/app/api/pqrs/route');
+  imagesRoute = await import('@/app/api/images/route');
   sellersRoute = await import('@/app/api/sellers/route');
   sellerByIdRoute = await import('@/app/api/sellers/[id]/route');
   productsRoute = await import('@/app/api/products/route');
   productByIdRoute = await import('@/app/api/products/[id]/route');
   schedulesRoute = await import('@/app/api/schedules/route');
-  reportsRoute = await import('@/app/api/reports/route.js');
+  reportsRoute = await import('@/app/api/reports/route');
   webhookRoute = await import('@/app/api/webhooks/route.js');
   rateLimitModule = await import('@/server/rate-limit/rateLimit');
   ({ RateLimit } = await import('@/utils/models/rateLimitSchema'));

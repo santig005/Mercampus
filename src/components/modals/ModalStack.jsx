@@ -186,6 +186,13 @@ function ModalHost({ products, sellers, openers, openSeller, close }) {
   const shownSeller = seller.item ?? sellerBehind;
   if (shownSeller !== lastSeller) setLastSeller(shownSeller);
 
+  // T-204: and a product stays while its seller is on top, so the button that
+  // opened the seller is still there to take the focus back.
+  const [lastProduct, setLastProduct] = useState(null);
+  const productBehind = sellerId ? lastProduct : null;
+  const shownProduct = product.item ?? productBehind;
+  if (shownProduct !== lastProduct) setLastProduct(shownProduct);
+
   useReturnFocus(openers, productId ?? sellerId);
 
   // modal-url.ts keeps at most one of the two parameters in the URL, so at
@@ -194,7 +201,7 @@ function ModalHost({ products, sellers, openers, openSeller, close }) {
     <>
       <ProductModal
         theKey='stack'
-        product={product.item}
+        product={shownProduct}
         open={product.ready}
         onClose={close}
         onOpenSeller={openSeller}

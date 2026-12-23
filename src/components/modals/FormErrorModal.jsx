@@ -65,7 +65,7 @@ const FormErrorModal = ({ attentionLabel, message, fields = [], onClose }) => {
             ref={alertRef}
             role='alert'
             tabIndex={-1}
-            className='alert alert-error flex justify-start items-start gap-3 w-full'
+            className='alert alert-error flex justify-start items-start gap-3 w-full text-left'
           >
             <div className=''>
               <FcHighPriority className='text-4xl' />

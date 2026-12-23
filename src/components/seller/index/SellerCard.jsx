@@ -1,6 +1,7 @@
 import CardLink from '@/components/general/CardLink';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import { parseIfJSON } from '@/utils/utilFn';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 import { sellerCardClassName } from '@/lib/card-variant';
 
@@ -15,13 +16,14 @@ export default function SellerCard({
   variant = 'standalone',
   onOpen,
 }) {
+  const t = useTranslations('SellerCard');
   const { businessName, slogan, description, logo, availability } = seller;
 
   return (
     <div className={`relative ${sellerCardClassName({ variant, isClicked })}`}>
       <div className='size-24 rounded-md overflow-hidden aspect-square flex-shrink-0'>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className='img-full' src={logo} alt={'Logo de ' + businessName} />
+        <img className='img-full' src={logo} alt={t('logoAlt', { name: businessName })} />
       </div>
       {/* min-w-0: this column may be narrower than its text, which is then cut. */}
       <div className='flex flex-col justify-between min-w-0'>
