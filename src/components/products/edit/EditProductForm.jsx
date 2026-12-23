@@ -73,6 +73,11 @@ export default function EditProductForm({ product: initialProduct }) {
     loadCategories();
   }, [product.section]);
 
+  // T-198: from the current state, not this render's - a photo upload keeps an
+  // old handler alive for seconds while the seller types.
+  const setField = (name, value) =>
+    setProduct(prev => ({ ...prev, [name]: value }));
+
   const handleSubmit = async e => {
     e.preventDefault();
     if (pending) return;
@@ -92,11 +97,11 @@ export default function EditProductForm({ product: initialProduct }) {
     const selectedValues = selectedOptions
       ? selectedOptions.map(option => option.value)
       : [];
-    setProduct(prev => ({ ...prev, category: selectedValues }));
+    setField('category', selectedValues);
   };
 
   const handleImagesUpdate = updatedImages => {
-    setProduct({ ...product, images: updatedImages });
+    setField('images', updatedImages);
   };
   const handleDeleteProduct = async () => {
     if (pending) return;
@@ -161,7 +166,7 @@ export default function EditProductForm({ product: initialProduct }) {
                 type='text'
                 placeholder={t('namePlaceholder')}
                 value={product.name}
-                onChange={e => setProduct({ ...product, name: e.target.value })}
+                onChange={e => setField('name', e.target.value)}
                 name='name'
                 required
               />
@@ -183,11 +188,11 @@ export default function EditProductForm({ product: initialProduct }) {
                       : t('sectionMarketplace')
                   }}
                   onChange={(selectedOption) => {
-                    setProduct({
-                      ...product,
+                    setProduct(prev => ({
+                      ...prev,
                       section: selectedOption.value,
                       category: [] // Clear the categories when the section changes
-                    });
+                    }));
                   }}
                   className='basic-multi-select w-full'
                   classNamePrefix='Selecciona'
@@ -201,9 +206,7 @@ export default function EditProductForm({ product: initialProduct }) {
                 type='text'
                 placeholder={t('pricePlaceholder')}
                 value={product.price}
-                onChange={e =>
-                  setProduct({ ...product, price: e.target.value })
-                }
+                onChange={e => setField('price', e.target.value)}
                 name='price'
                 required
               />
@@ -218,10 +221,7 @@ export default function EditProductForm({ product: initialProduct }) {
                     <ToggleSwitch
                       isOn={product.availability}
                       onToggle={() =>
-                        setProduct({
-                          ...product,
-                          availability: !product.availability,
-                        })
+                        setField('availability', !product.availability)
                       }
                     />
                   </div>
@@ -256,9 +256,7 @@ export default function EditProductForm({ product: initialProduct }) {
                 type='textarea'
                 placeholder={t('descriptionPlaceholder')}
                 value={product.description}
-                onChange={e =>
-                  setProduct({ ...product, description: e.target.value })
-                }
+                onChange={e => setField('description', e.target.value)}
                 name='description'
                 required
               />

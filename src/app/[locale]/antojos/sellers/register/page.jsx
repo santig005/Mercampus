@@ -65,15 +65,14 @@ const RegisterSeller = () => {
     }
 
     if (name) {
-      setSellerData({
-        ...sellerData,
-        [name]: newValue,
-      });
+      // T-198: from the current state, not this render's - a photo upload
+      // keeps an old handler alive for seconds while the seller types.
+      setSellerData(prev => ({ ...prev, [name]: newValue }));
     }
   };
 
   const handleImagesUpdate = updatedImages => {
-    setSellerData({ ...sellerData, images: updatedImages });
+    setSellerData(prev => ({ ...prev, images: updatedImages }));
   };
 
   const handleSubmit = async e => {
@@ -180,7 +179,7 @@ const RegisterSeller = () => {
                   <label>{t('universityLabel')}</label>
                   <UniGraphicSelector 
                     value={sellerData.university}
-                    onUniversityChange={(selected) => setSellerData({ ...sellerData, university: selected })}
+                    onUniversityChange={(selected) => setSellerData(prev => ({ ...prev, university: selected }))}
                   />    
                 </div>
 

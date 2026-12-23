@@ -87,10 +87,10 @@ const AddProduct = () => {
 
   const handleChange = e => {
     const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === 'checkbox' ? checked : value,
-    });
+    const newValue = type === 'checkbox' ? checked : value;
+    // T-198: from the current state, not this render's - a photo upload keeps
+    // an old handler alive for seconds while the seller types.
+    setFormData(prev => ({ ...prev, [name]: newValue }));
   };
 
   const handleSubmit = async e => {
@@ -136,7 +136,7 @@ const AddProduct = () => {
   };
 
   const handleImagesUpdate = updatedImages => {
-    setFormData({ ...formData, images: updatedImages });
+    setFormData(prev => ({ ...prev, images: updatedImages }));
   };
 
   return (
@@ -195,11 +195,11 @@ const AddProduct = () => {
                       label: formData.section === 'antojos' ? t('sectionAntojos') : t('sectionMarketplace')
                     }}
                     onChange={(selectedOption) => {
-                      setFormData({
-                        ...formData,
+                      setFormData(prev => ({
+                        ...prev,
                         section: selectedOption.value,
                         category: [] // Clear the categories when the section changes
-                      });
+                      }));
                     }}
                     className='basic-multi-select w-full'
                     classNamePrefix='Selecciona'

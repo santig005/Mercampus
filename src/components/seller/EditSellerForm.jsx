@@ -58,13 +58,30 @@ export default function EditSellerForm({ checklist }) {
   useEffect(() => {
     if (!sellerLoading) {
       if (dataSeller) {
-        setSeller(dataSeller);
+        // T-198: a switch saves on its own and changes the shared seller, which
+        // lands here. Take only what the switches own, or it would throw away
+        // whatever is typed and not saved yet.
+        setSeller(current =>
+          current && current._id === dataSeller._id
+            ? {
+                ...current,
+                availability: dataSeller.availability,
+                paused: dataSeller.paused,
+                availabilityOverrideUntil: dataSeller.availabilityOverrideUntil,
+              }
+            : dataSeller
+        );
         setSellerAvailability(dataSeller.availability);
         setSellerPaused(Boolean(dataSeller.paused));
         setOverrideUntil(dataSeller.availabilityOverrideUntil ?? null);
       }
     }
   }, [dataSeller, sellerLoading]);
+
+  // T-198: from the current state, not this render's - a photo upload keeps an
+  // old handler alive for seconds while the seller types.
+  const setField = (name, value) =>
+    setSeller(prev => ({ ...prev, [name]: value }));
 
   // T-112b: no getToken() before each write any more - updateSeller is a
   // relative browser fetch and Clerk's session cookie identifies the caller.
@@ -83,19 +100,19 @@ export default function EditSellerForm({ checklist }) {
     }
   };
   const handleImagesUpdate = updatedImages => {
-    setSeller({ ...seller, logo: updatedImages[0] });
+    setField('logo', updatedImages[0]);
   };
 
   const handleSellerAvailability = async () => {
     try {
       setSellerAvailability(!sellerAvailability);
-      setDataSeller({ ...seller, availability: !sellerAvailability });
+      setDataSeller(prev => ({ ...prev, availability: !sellerAvailability }));
       const updatedSeller = await updateSeller(seller._id, {
         availability: !sellerAvailability,
       });
       //if the request is not successful, correct the availability
       if (!updatedSeller) {
-        setDataSeller({ ...seller, availability: !sellerAvailability });
+        setDataSeller(prev => ({ ...prev, availability: !sellerAvailability }));
         setSellerAvailability(!sellerAvailability);
       }
     } catch (error) {
@@ -111,8 +128,8 @@ export default function EditSellerForm({ checklist }) {
     const next = !sellerPaused;
     const applyPaused = paused => {
       setSellerPaused(paused);
-      setSeller(current => ({ ...current, paused }));
-      setDataSeller({ ...seller, paused });
+      setField('paused', paused);
+      setDataSeller(prev => ({ ...prev, paused }));
     };
 
     applyPaused(next);
@@ -130,8 +147,8 @@ export default function EditSellerForm({ checklist }) {
   // actually done for the day.
   const applyOverride = until => {
     setOverrideUntil(until);
-    setSeller(current => ({ ...current, availabilityOverrideUntil: until }));
-    setDataSeller({ ...seller, availabilityOverrideUntil: until });
+    setField('availabilityOverrideUntil', until);
+    setDataSeller(prev => ({ ...prev, availabilityOverrideUntil: until }));
   };
 
   const handleSetOverride = async hours => {
@@ -280,9 +297,7 @@ export default function EditSellerForm({ checklist }) {
                 type='text'
                 placeholder={t('namePlaceholder')}
                 value={seller.businessName || ''}
-                onChange={e =>
-                  setSeller({ ...seller, businessName: e.target.value })
-                }
+                onChange={e => setField('businessName', e.target.value)}
                 name='businessName'
                 required
               />
@@ -290,7 +305,7 @@ export default function EditSellerForm({ checklist }) {
                 <label>{t('universityLabel')}</label>
                 <UniGraphicSelector
                   value={seller.university}
-                  onUniversityChange={(selected) => setSeller({ ...seller, university: selected })}
+                  onUniversityChange={selected => setField('university', selected)}
                 />
               </div>
 
@@ -299,7 +314,7 @@ export default function EditSellerForm({ checklist }) {
                 type='text'
                 placeholder={t('sloganPlaceholder')}
                 value={seller.slogan || ''}
-                onChange={e => setSeller({ ...seller, slogan: e.target.value })}
+                onChange={e => setField('slogan', e.target.value)}
                 name='slogan'
               />
 
@@ -309,9 +324,7 @@ export default function EditSellerForm({ checklist }) {
                 name='description'
                 placeholder={t('descriptionPlaceholder')}
                 value={seller.description || ''}
-                onChange={e =>
-                  setSeller({ ...seller, description: e.target.value })
-                }
+                onChange={e => setField('description', e.target.value)}
               />
 
               <InputFields
@@ -319,9 +332,7 @@ export default function EditSellerForm({ checklist }) {
                 type='text'
                 placeholder={t('instagramPlaceholder')}
                 value={seller.instagramUser || ''}
-                onChange={e =>
-                  setSeller({ ...seller, instagramUser: e.target.value })
-                }
+                onChange={e => setField('instagramUser', e.target.value)}
                 name='instagramUser'
               />
 
@@ -330,9 +341,7 @@ export default function EditSellerForm({ checklist }) {
                 type='tel'
                 placeholder={t('phonePlaceholder')}
                 value={seller.phoneNumber || ''}
-                onChange={e =>
-                  setSeller({ ...seller, phoneNumber: e.target.value })
-                }
+                onChange={e => setField('phoneNumber', e.target.value)}
                 name='phoneNumber'
                 required
               />
