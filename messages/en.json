@@ -133,6 +133,7 @@
     "sellerMessage": "Check out this seller on Mercampus! \n{business}\n{url}"
   },
   "SellerList": {
+    "metaDescription": "The students who sell at your university. See what they offer, when they are open, and message them on WhatsApp.",
     "headingAntojosLead": "Meet the",
     "headingAntojosHighlight": "masters",
     "headingAntojosTail": "of flavor! 🎉",
@@ -647,5 +648,29 @@
   "LinkPreview": {
     "productNoDescription": "For sale on Mercampus.",
     "sellerNoDescription": "Find it on Mercampus."
+  },
+  "PageTitles": {
+    "sellers": "Sellers",
+    "login": "Sign in",
+    "register": "Sign up",
+    "callback": "Signing in",
+    "pqrs": "Support request",
+    "game": "Squirrel game",
+    "sellerRegister": "Register your business",
+    "approving": "Application in review",
+    "schedules": "My schedules",
+    "profile": "Edit my profile",
+    "addProduct": "Add a product",
+    "products": "Edit my products",
+    "product": "Edit product",
+    "contacts": "WhatsApp contacts",
+    "adminSellers": "Manage sellers",
+    "adminReports": "Manage reports"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "heading": "This is no longer here",
+    "body": "The product or seller you are looking for does not exist, or is no longer published. The link you were given may be old.",
+    "cta": "See the food"
   }
 }

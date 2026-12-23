@@ -73,7 +73,7 @@ export default function ProductCard({
           {renderCategories()}
         </div>
         <p className='text-base leading-5 font-bold'>{priceFormat(price)}</p>
-        <AvailabilityBadge availability={availability} status={availabilityStatus} size='md' />
+        <AvailabilityBadge availability={availability} status={availabilityStatus} />
       </div>
     </div>
   );

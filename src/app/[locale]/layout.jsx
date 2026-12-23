@@ -24,6 +24,12 @@ import { isSupportedLocale } from '@/lib/route-guards';
 // Returning `children` unchanged keeps this a gate and nothing else - no
 // wrapper element, no markup, so every zone's own layout renders exactly as
 // it did before.
+// T-213: here too, or the 404 keeps the title of the page it stands in for.
+export async function generateMetadata({ params }) {
+  if (!isSupportedLocale((await params).locale)) notFound();
+  return {};
+}
+
 export default async function LocaleLayout({ children, params }) {
   const { locale } = await params;
 

@@ -41,27 +41,26 @@ const SellerApprovalStatus = () => {
           branded-orange surface in the app actually uses (Loading's spinner,
           ProfileChecklist's progress bar, Carousel's active dot) - none of
           them differ by theme either, so this card matches that existing
-          convention instead of inventing a new one. `text-white` pairs with
-          it for the same reason: there is no daisyUI content-token for a
-          class that is not itself a daisyUI token. */}
-      <div className="bg-primary-orange rounded-lg p-6 text-center">
-      <h1 className="text-3xl font-bold mb-4 text-white">
+          convention instead of inventing a new one. T-213: the text
+          is .btn-primary's dark one, because white on this orange is 2.7:1. */}
+      <div className="bg-primary-orange text-[#1a1108] rounded-lg p-6 text-center">
+      <h1 className="text-3xl font-bold mb-4">
           <span>{t("greeting", { name })}</span>.
         </h1>
-        <h1 className="text-3xl font-bold mb-4 text-white">
+        <h1 className="text-3xl font-bold mb-4">
           {t("heading")}
         </h1>
-        <p className="text-lg mb-4 text-white">
+        <p className="text-lg mb-4">
           {t("body")}
         </p>
-        <p className="text-sm text-white mb-4">
+        <p className="text-sm mb-4">
         {t("contactHint")}
         </p>
         <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-4 py-2 bg-green-500 text-white rounded-lg shadow-md hover:bg-green-600 transition-colors"
+            className="inline-flex items-center justify-center px-4 py-2 bg-green-700 text-white rounded-lg shadow-md hover:bg-green-800 transition-colors"
           >
             <BsWhatsapp className="mr-2" />
             {t("whatsappCta")}

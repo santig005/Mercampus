@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { FaHamburger, FaShoppingBag, FaInstagram, FaArrowRight, FaUsers, FaShieldAlt, FaRocket, FaSearch, FaClock, FaMobile, FaUniversity, FaCheckCircle } from 'react-icons/fa';
 import Image from 'next/image';
-import { LazyMotion } from 'framer-motion';
+import { LazyMotion, MotionConfig } from 'framer-motion';
 import * as m from 'framer-motion/m';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
@@ -47,6 +47,9 @@ const InfoPage = () => {
 
   return (
     <LazyMotion features={loadAnimations} strict>
+    {/* T-213: with "reduce motion" things fade in without moving. The cards also need
+        motion-reduce:transition-none, or their CSS transition animates the jump. */}
+    <MotionConfig reducedMotion="user">
     <div className="bg-base-100 text-gray-800 dark:text-base-content min-h-screen !w-full">
       {/* Hero Section */}
       {/* T-75 follow-up: the dark: stops are not decoration. The text on this
@@ -86,7 +89,7 @@ const InfoPage = () => {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href={registerHref} className="group inline-flex items-center px-8 py-4 bg-orange-500 text-white rounded-2xl text-lg font-semibold hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                <Link href={registerHref} className="group inline-flex items-center px-8 py-4 bg-orange-500 text-[#1a1108] rounded-2xl text-lg font-semibold hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
                   {t('hero.ctaPrimary')}
                   <FaArrowRight className="ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
@@ -157,7 +160,7 @@ const InfoPage = () => {
 
           <div className="grid md:grid-cols-3 gap-8">
             <m.div
-              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-150 hover:shadow-xl hover:-translate-y-2"
+              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-150 motion-reduce:transition-none hover:shadow-xl hover:-translate-y-2"
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
@@ -176,7 +179,7 @@ const InfoPage = () => {
             </m.div>
 
             <m.div
-              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2"
+              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 motion-reduce:transition-none hover:shadow-xl hover:-translate-y-2"
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
@@ -195,7 +198,7 @@ const InfoPage = () => {
             </m.div>
 
             <m.div
-              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2"
+              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 motion-reduce:transition-none hover:shadow-xl hover:-translate-y-2"
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
@@ -361,7 +364,7 @@ const InfoPage = () => {
             {SECTIONS.map(({ key, Icon, categories }, index) => (
               <m.div
                 key={key}
-                className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 text-center"
+                className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 motion-reduce:transition-none hover:shadow-xl hover:-translate-y-2 text-center"
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.1 * (index + 1) }}
@@ -604,6 +607,7 @@ const InfoPage = () => {
       </section>
 
     </div>
+    </MotionConfig>
     </LazyMotion>
   );
 };

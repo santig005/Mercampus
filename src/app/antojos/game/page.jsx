@@ -169,7 +169,7 @@ export default function SquirrelGame() {
           <div className="text-center mb-8">
             <button 
               onClick={startGame}
-              className="bg-orange-500 text-white px-8 py-4 rounded-lg text-xl hover:bg-orange-600 transition-colors"
+              className="bg-orange-500 text-[#1a1108] px-8 py-4 rounded-lg text-xl hover:bg-orange-600 transition-colors"
             >
               ¡Comenzar Juego!
             </button>
@@ -251,13 +251,13 @@ export default function SquirrelGame() {
           <div className="flex justify-center gap-8 mt-4 md:hidden">
             <button 
               onClick={() => position > 0 && setPosition(p => p - 1)}
-              className="bg-orange-500 text-white px-6 py-3 rounded-lg"
+              className="bg-orange-500 text-[#1a1108] px-6 py-3 rounded-lg"
             >
               ←
             </button>
             <button 
               onClick={() => position < 2 && setPosition(p => p + 1)}
-              className="bg-orange-500 text-white px-6 py-3 rounded-lg"
+              className="bg-orange-500 text-[#1a1108] px-6 py-3 rounded-lg"
             >
               →
             </button>
@@ -275,7 +275,7 @@ export default function SquirrelGame() {
             href={supportWhatsAppUrl(`¡Hola Mercampus! Tengo ${score} puntos en el juego de la ardilla 🐿️`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:bg-orange-600 transition-colors"
+            className="inline-flex items-center bg-orange-500 text-[#1a1108] px-6 py-3 rounded-lg hover:bg-orange-600 transition-colors"
           >
             Comparte tu puntaje <TbBrandWhatsapp className="ml-2 text-xl" />
           </a>
