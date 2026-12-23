@@ -118,6 +118,37 @@ test.describe('the gate covers locale-prefixed URLs too (T-81)', () => {
   });
 });
 
+// T-199: what can be proven about the forms without a real account.
+test.describe('the auth forms (T-199)', () => {
+  test('the destination survives going to sign-up and back', async ({ page }) => {
+    await page.goto('/antojos/sellers/register');
+    await expect(page).toHaveURL(/auth\/login\?redirect_url=/);
+    const wanted = new URL(page.url()).searchParams.get('redirect_url');
+    expect(new URL(wanted).pathname).toBe('/antojos/sellers/register');
+
+    await page.getByRole('link', { name: /Crea una/ }).click();
+    await expect(page).toHaveURL(/\/auth\/register\?/);
+    expect(new URL(page.url()).searchParams.get('redirect_url')).toBe(wanted);
+
+    await page.getByRole('link', { name: /Inicia sesión/ }).click();
+    await expect(page).toHaveURL(/\/auth\/login\?/);
+    expect(new URL(page.url()).searchParams.get('redirect_url')).toBe(wanted);
+  });
+
+  test('a dropped connection says so and frees the button', async ({ page }) => {
+    await page.goto('/auth/login');
+    await page.getByLabel('Correo electrónico').fill('ana@example.test');
+    await page.getByLabel('Contraseña').fill('unaClaveSegura123');
+    await page.route(/\/v1\/client\/sign_ins/, route => route.abort());
+
+    const submit = page.getByRole('button', { name: 'Iniciar Sesión' });
+    await submit.click();
+
+    await expect(page.getByRole('alert').filter({ hasText: 'Revisa tu conexión' })).toBeVisible();
+    await expect(submit).toBeEnabled();
+  });
+});
+
 // T-81: /admin is deliberately NOT migrated to next-intl (one user, who reads
 // Spanish, and it is the one page where the middleware is the only role
 // check - the page itself asserts only that a session exists). Its locale

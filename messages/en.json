@@ -171,6 +171,13 @@
       "sun": "Sunday"
     }
   },
+  "AuthErrors": {
+    "attention": "Attention!",
+    "connection": "We couldn't complete the request. Check your connection and try again.",
+    "unknown": "Something went wrong and we couldn't complete the request. Wait a moment and try again.",
+    "incompleteSignIn": "We couldn't sign you in: your account asks for one more step that isn't available here yet. Contact support and we'll help you.",
+    "incompleteSignUp": "We couldn't finish signing you up: there is one more step that isn't available here yet. Contact support and we'll help you."
+  },
   "SignInForm": {
     "backAria": "Back to home",
     "heading": "Sign In",
