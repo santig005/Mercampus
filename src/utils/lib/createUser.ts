@@ -1,13 +1,14 @@
 import { connectDB } from '../connectDB';
 import { User } from '../models/userSchema';
 
-// Shape of the payload Clerk's webhook sends.
+// Shape of the payload Clerk's webhook sends. Its types allow an account
+// without a name, and a deleted one without an id.
 type ClerkEmailAddress = { email_address: string };
 
 export const createOrUpdateUser = async (
   id: string,
-  first_name: string,
-  last_name: string,
+  first_name: string | null,
+  last_name: string | null,
   email_addresses: ClerkEmailAddress[],
   image_url: string
 ) => {
@@ -37,7 +38,7 @@ export const createOrUpdateUser = async (
   );
 };
 
-export const deleteUser = async (id: string) => {
+export const deleteUser = async (id: string | undefined) => {
   await connectDB();
   return User.findOneAndDelete({ clerkId: id });
 };

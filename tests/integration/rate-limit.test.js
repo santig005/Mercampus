@@ -65,7 +65,7 @@ beforeAll(async () => {
   productByIdRoute = await import('@/app/api/products/[id]/route');
   schedulesRoute = await import('@/app/api/schedules/route');
   reportsRoute = await import('@/app/api/reports/route');
-  webhookRoute = await import('@/app/api/webhooks/route.js');
+  webhookRoute = await import('@/app/api/webhooks/route');
   rateLimitModule = await import('@/server/rate-limit/rateLimit');
   ({ RateLimit } = await import('@/utils/models/rateLimitSchema'));
   await RateLimit.syncIndexes();
