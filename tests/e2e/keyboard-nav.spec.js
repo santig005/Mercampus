@@ -232,7 +232,10 @@ test.describe('cards in a list (T-200)', () => {
     const card = page.getByRole('link', { name: 'Arepa de queso', exact: true });
     await card.focus();
     await page.keyboard.press('Enter');
-    await openDialog(page).getByRole('button', { name: /Arepas El Parche/ }).press('Enter');
+    const sellerButton = page
+      .locator('#product_modal_stack')
+      .getByRole('button', { name: /Arepas El Parche/ });
+    await sellerButton.press('Enter');
     const inSeller = page
       .locator('#seller_modal_stack')
       .getByRole('link', { name: 'Buñuelo', exact: true });
@@ -245,6 +248,8 @@ test.describe('cards in a list (T-200)', () => {
 
     await page.keyboard.press('Escape');
     await expect(page.locator('#product_modal_stack')).toHaveAttribute('open', '');
+    // T-204: it used to be the first control of the dialog.
+    await expect(sellerButton).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(openDialog(page)).toHaveCount(0);
     await expect(card).toBeFocused();

@@ -78,9 +78,14 @@ it('walks the focus back through the whole stack', async () => {
   expect(screen.getByTestId('seller').dataset.open).toBe('true');
   expect(document.activeElement).toBe(inSeller);
 
+  // T-204: the button that opened the seller, not whatever the dialog focuses.
   await back();
+  expect(screen.getByTestId('product').dataset.open).toBe('true');
+  expect(document.activeElement).toBe(screen.getByText('seller of p1'));
+
   await back();
   expect(document.activeElement).toBe(screen.getByText('card p1'));
   // Nothing is left behind a closed stack.
+  expect(screen.queryByTestId('product')).toBeNull();
   expect(screen.queryByTestId('seller')).toBeNull();
 });
