@@ -30,8 +30,8 @@ test.describe('the server sends the page, not a loading screen (T-163)', () => {
   }
 
   for (const [path, claim] of [
-    ['/antojos', 'No hay productos'],
-    ['/marketplace', 'No hay productos'],
+    ['/antojos', 'No se encontraron productos'],
+    ['/marketplace', 'No se encontraron productos'],
     ['/antojos/sellers/list', 'No hay vendedores'],
   ]) {
     test(`${path} does not claim to be empty before anything loaded`, async ({ request }) => {
