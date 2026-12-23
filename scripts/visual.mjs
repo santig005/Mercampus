@@ -13,7 +13,7 @@
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, globSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -125,6 +125,17 @@ try {
     const args = ['--config=tests/visual/playwright.config.js', ...process.argv.slice(2)];
     process.exitCode = await run(`npx playwright test ${args.join(' ')}`, env);
     collectNewBaselines();
+
+    // TEMPORARY PROOF - reverted in the next commit.
+    const compare = extra => run(`npx playwright test ${args.join(' ')} ${extra}`, env);
+    console.log('\n──── PROOF A: same build, three times, against the images above ────');
+    console.log(`PROOF A exit code: ${await compare('--repeat-each=3')}`);
+    const file = 'src/components/Carousel.jsx';
+    const source = readFileSync(file, 'utf8');
+    writeFileSync(file, source.replace("'bg-primary-orange'", "'bg-primary'"));
+    console.log('\n──── PROOF B: bg-primary where bg-primary-orange belongs ────');
+    if ((await run('npx next build', env)) !== 0) throw new Error('proof build failed');
+    console.log(`PROOF B exit code: ${await compare('')}`);
   }
 } finally {
   await server?.stop();
