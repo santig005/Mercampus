@@ -27,9 +27,11 @@ export default defineConfig({
     timeout: 20_000,
     toHaveScreenshot: {
       animations: 'disabled',
-      // Per-pixel colour distance. Playwright's default (0.2) forgives two greys
-      // about 50 levels apart, which is a near-white card on a white page.
-      threshold: 0.05,
+      // Per-pixel colour distance. Two GitHub runners disagree by up to 3 levels
+      // out of 255 on a few dozen edge pixels; this forgives about 5. It has to
+      // stay below 7, the distance between `bg-primary` (#f8f8f8) and white.
+      // Playwright's default (0.2) forgives about 50.
+      threshold: 0.02,
       maxDiffPixels: 0,
     },
   },
