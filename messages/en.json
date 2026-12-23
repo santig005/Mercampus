@@ -121,9 +121,7 @@
     "contactWhatsappAria": "Contact {seller} via WhatsApp",
     "defaultSeller": "the seller",
     "defaultSellerGreeting": "dear seller",
-    "whatsappMessage": "Hi {seller}, I saw you on Mercampus. I'm interested in the product {product}. Could you tell me where you're located?",
-    "recommend": "Recommend to a friend",
-    "report": "Report"
+    "whatsappMessage": "Hi {seller}, I saw you on Mercampus. I'm interested in the product {product}. Could you tell me where you're located?"
   },
   "ShareButton": {
     "title": "Share product",
@@ -535,6 +533,11 @@
     "menu": "Menu",
     "signInAria": "Sign in"
   },
+  "DetailActions": {
+    "recommend": "Recommend to a friend",
+    "report": "Report",
+    "instagram": "Instagram"
+  },
   "ProductModal": {
     "close": "Close",
     "favoriteAria": "Save to favorites",
@@ -545,27 +548,21 @@
     "contactWhatsappAria": "Contact {seller} via WhatsApp",
     "defaultSeller": "the seller",
     "defaultSellerGreeting": "dear seller",
-    "whatsappMessage": "Hi {seller}, I saw you on Mercampus. I'm interested in the product {product}. Could you tell me where you're located?",
-    "recommend": "Recommend to a friend"
+    "whatsappMessage": "Hi {seller}, I saw you on Mercampus. I'm interested in the product {product}. Could you tell me where you're located?"
   },
   "SellerPage": {
     "back": "Back",
     "scheduleHeading": "Schedule",
     "productsHeading": "Check out all of this seller's products!",
-    "instagram": "Instagram",
     "whatsapp": "WhatsApp",
-    "whatsappMessage": "Hi {seller}, I saw you on Mercampus ",
-    "recommend": "Recommend to a friend",
-    "report": "Report"
+    "whatsappMessage": "Hi {seller}, I saw you on Mercampus "
   },
   "SellerModal": {
     "close": "Close",
     "scheduleHeading": "Schedule",
     "productsHeading": "Check out all of this seller's products!",
-    "instagram": "Instagram",
     "whatsapp": "WhatsApp",
-    "whatsappMessage": "Hi {seller}, I saw you on Mercampus ",
-    "recommend": "Recommend to a friend"
+    "whatsappMessage": "Hi {seller}, I saw you on Mercampus "
   },
   "Categories": {
     "all": "All",

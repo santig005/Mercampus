@@ -3,14 +3,10 @@
 import Carousel from '@/components/Carousel';
 import { parseIfJSON, priceFormat } from '@/utils/utilFn';
 import React, { memo, useEffect, useRef, useState } from 'react';
-import {
-  TbChevronLeft,
-  TbHeart,
-  TbBrandWhatsapp,
-  TbShare2,
-} from 'react-icons/tb';
+import { TbChevronLeft, TbHeart, TbBrandWhatsapp } from 'react-icons/tb';
 import TableSchema from '@/components/seller/index/table/TableSchema';
-import ShareButton from './share/ShareButton';
+import ContactBar, { CONTACT_DIALOG } from '@/components/detail/ContactBar';
+import DetailActions from '@/components/detail/DetailActions';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import WhatsAppContactLink from '@/components/contact/WhatsAppContactLink';
 import { sendGAEvent } from '@next/third-parties/google';
@@ -65,17 +61,13 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
     }
   }, [product]);
 
-  // T-167d: this component's own share sheet, not the first one in the page.
-  const shareRef = useRef(null);
-  const handleShowModal = () => shareRef.current?.open();
-
   return (
     <div>
       <dialog
         ref={dialogRef}
         id={`product_modal_${theKey}`}
         // invisible: see CarouselModal.
-        className='modal modal-top invisible open:[transition-property:opacity,transform] h-dvh backdrop-blur-md'
+        className={`${CONTACT_DIALOG} invisible open:[transition-property:opacity,transform] backdrop-blur-md`}
         // Escape: the URL has to change too, so the stack closes it
         // (history.back) instead of the browser closing only the dialog.
         onCancel={event => {
@@ -83,13 +75,12 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
           onClose();
         }}
       >
-        <ShareButton ref={shareRef} data={product} type='product' />
         {product ? (
           <>
             {/* T-73: dark:bg-base-100 - bg-primary rinde un blanco fijo
                 (override en main.css), no el naranja de marca; ver la nota
                 en Layout.jsx. */}
-            <div className='modal-box rounded-none bg-primary dark:bg-base-100 p-0 relative h-full modal-width shadow-lg'>
+            <div className='modal-box rounded-none bg-primary dark:bg-base-100 p-0 relative h-full max-h-none modal-width shadow-lg'>
               <div className='sticky top-0 left-0'>
                 <div className='absolute w-full z-10'>
                   <div className='modal-action m-0 justify-between p-2'>
@@ -107,7 +98,7 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
 
               <div className='relative h-auto bg-inherit'>
                 <div className='bg-primary dark:bg-base-100 rounded-t-3xl w-full absolute -top-8 flex flex-col gap-2 pt-6'>
-                  <div className='flex flex-col pb-56 gap-2'>
+                  <div className='flex flex-col pb-6 gap-2'>
                     <div className='flex flex-col px-6 gap-1'>
                       <h2 className='text-lg font-semibold break-words dark:text-base-content'>
                         {name}
@@ -137,6 +128,7 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
                         {seller.businessName}
                       </p>
                     </button>
+                    <DetailActions type='product' item={product} />
                     <div>
                       <h2 className='card-title px-6 dark:text-base-content'>{t('scheduleHeading')}</h2>
                       {schedules && <TableSchema schedules={schedules} />}
@@ -146,35 +138,24 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
               </div>
             </div>
 
-            <div className='fixed bottom-0 h-auto w-full'>
-              <div className='bg-base-200 text-base-content rounded-t-3xl p-4 flex flex-col h-auto justify-center modal-width shadow-2xl shadow-black drop-shadow-2xl'>
-                <h3 className='font-bold text-lg'>{priceFormat(price)}</h3>
-                <div className='pt-2'>
-                  <WhatsAppContactLink
-                    place='product_modal'
-                    seller={seller}
-                    product={{ _id: product._id, name }}
-                    message={t('whatsappMessage', {
-                      seller: seller?.businessName || t('defaultSellerGreeting'),
-                      product: name,
-                    })}
-                    className='btn btn-primary w-full'
-                    aria-label={t('contactWhatsappAria', {
-                      seller: seller?.businessName || t('defaultSeller'),
-                    })}
-                  >
-                    {t('contactWhatsapp')} <TbBrandWhatsapp className='icon' />
-                  </WhatsAppContactLink>
-
-                  <button
-                    className='btn btn-secondary w-full mt-2'
-                    onClick={handleShowModal}
-                  >
-                    {t('recommend')} <TbShare2 className='icon' />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <ContactBar>
+              <p className='text-lg font-bold whitespace-nowrap'>{priceFormat(price)}</p>
+              <WhatsAppContactLink
+                place='product_modal'
+                seller={seller}
+                product={{ _id: product._id, name }}
+                message={t('whatsappMessage', {
+                  seller: seller?.businessName || t('defaultSellerGreeting'),
+                  product: name,
+                })}
+                className='btn btn-primary ml-auto flex-1 flex-nowrap px-3 sm:max-w-sm'
+                aria-label={t('contactWhatsappAria', {
+                  seller: seller?.businessName || t('defaultSeller'),
+                })}
+              >
+                <TbBrandWhatsapp className='size-6 shrink-0' /> {t('contactWhatsapp')}
+              </WhatsAppContactLink>
+            </ContactBar>
           </>
         ) : (
           <div className='relative'>
