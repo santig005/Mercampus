@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -14,5 +17,15 @@ describe('GET /api/users/user-with-seller/[email]', () => {
     await expect(
       import('@/app/api/users/user-with-seller/[email]/route')
     ).rejects.toThrow();
+  });
+});
+
+// T-136: the same oracle under another path. GET /api/users/[id] had no auth
+// either, took an email as the id, and answered with the full User document
+// (email, role, clerkId, sellerId). It had no caller left, so it was deleted
+// rather than gated.
+describe('GET /api/users/[id]', () => {
+  it('no longer exists', () => {
+    expect(existsSync(resolve('src/app/api/users'))).toBe(false);
   });
 });

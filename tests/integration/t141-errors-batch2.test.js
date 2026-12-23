@@ -28,24 +28,20 @@ const signOut = () => {
 const OWNER_CLERK_ID = 'user_seed_carlos'; // owns the approved seller
 const BUYER_CLERK_ID = 'user_seed_ana'; // no seller profile
 
-let usersRoute;
 let sellerRoute;
 let sellersRoute;
 let productsRoute;
 let availabilityRoute;
-let User;
 let Seller;
 let Product;
 let ids;
 
 beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
-  usersRoute = await import('@/app/api/users/[id]/route.js');
   sellerRoute = await import('@/app/api/sellers/[id]/route.js');
   sellersRoute = await import('@/app/api/sellers/route.js');
   productsRoute = await import('@/app/api/products/route.js');
   availabilityRoute = await import('@/app/api/sellers/availability/route.js');
-  ({ User } = await import('@/utils/models/userSchema'));
   ({ Seller } = await import('@/utils/models/sellerSchema'));
   ({ Product } = await import('@/utils/models/productSchema'));
 }, 120_000);
@@ -68,42 +64,6 @@ const notLeaked = body => {
   const serialised = JSON.stringify(body);
   expect(serialised).not.toContain('secret driver detail');
 };
-
-describe('GET /api/users/[id]', () => {
-  const get = id =>
-    usersRoute.GET(new Request(`http://localhost/api/users/${id}`), { params: { id } });
-
-  it('200 by id on the happy path', async () => {
-    const response = await get(ids.approvedOwner);
-
-    expect(response.status).toBe(200);
-    expect((await response.json()).user.clerkId).toBe(OWNER_CLERK_ID);
-  });
-
-  it('200 by email on the happy path', async () => {
-    const response = await get('carlos.mesa@example.test');
-
-    expect(response.status).toBe(200);
-    expect((await response.json()).user.clerkId).toBe(OWNER_CLERK_ID);
-  });
-
-  it('a forced internal error returns the errorResponse shape, not a crash', async () => {
-    vi.spyOn(User, 'findById').mockRejectedValueOnce(new Error('secret driver detail'));
-
-    const response = await get(ids.approvedOwner);
-
-    expect(response.status).toBe(500);
-    const body = await response.json();
-    expect(body).toEqual({ error: 'Error interno del servidor' });
-  });
-
-  it('the 500 never leaks the underlying driver/Mongoose message', async () => {
-    vi.spyOn(User, 'findById').mockRejectedValueOnce(new Error('secret driver detail'));
-
-    const response = await get(ids.approvedOwner);
-    notLeaked(await response.json());
-  });
-});
 
 describe('PUT /api/sellers/[id]', () => {
   const put = (id, data) =>
