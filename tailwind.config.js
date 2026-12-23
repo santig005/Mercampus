@@ -12,6 +12,12 @@ module.exports = {
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   daisyui: {
+    // T-179: daisyUI's default is to paint its dark theme by itself on an
+    // OS-dark device whenever data-theme is missing. The `dark:` variants
+    // above never follow it there, so the page came out half-dark. The script
+    // in src/app/layout.jsx reads the OS setting instead and always sets
+    // data-theme, which leaves that attribute as the only source of truth.
+    darkTheme: false,
     themes: [
       {
         light: {

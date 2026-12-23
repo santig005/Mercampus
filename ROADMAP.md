@@ -8157,6 +8157,35 @@ work gets anywhere near ImageKit's side of image handling (CLAUDE.md, T-121).
 **Model:** `opus` · **Nightly:** no - two major framework version bumps need
 a human watching the diff, not a scheduled run applying `--force` unattended.
 
+### [x] T-179 · An OS-dark first visit rendered half-dark
+**Why:** found on 2026-12-22 while reviewing production with an emulated dark
+OS. Anyone whose device is in dark mode and who had never used the switcher got
+a broken page: "Calma tus antojos" measured **1.16:1** against its background,
+the landing hero was split between light and dark, and the login links were
+black on dark brown.
+**Cause:** two sources of truth. daisyUI paints its dark theme by itself under
+`prefers-color-scheme: dark` when `data-theme` is missing, while the `dark:`
+variants (T-73) and the switcher only look at `data-theme`. The inline script in
+`layout.jsx` set that attribute only for a saved choice or `?theme=`.
+**Why nothing caught it:** Playwright emulates a light OS by default, and the
+dark Lighthouse run and the audits force the theme explicitly. The one state
+real visitors arrive in was the one never rendered.
+**Done (2026-12-22):**
+- The script always sets `data-theme`: `?theme=`, then the saved choice, then
+  the OS. Blocked `localStorage` no longer skips the OS check. The OS value is
+  not saved, so it is never mistaken for a choice.
+- `darkTheme: false` in `tailwind.config.js` turns daisyUI's own detection off.
+- `body` and the loading screen get `dark:bg-base-200`. They were near-white,
+  which showed as corners under the navbar and a white flash on every load.
+**Visible change:** an OS-dark visitor now gets the full dark theme on the first
+visit instead of the broken mix. The switcher still overrides it.
+**Verified:** 8 new tests in `tests/e2e/dark-mode.spec.js` with a dark OS
+emulated, measuring real contrast. The 7 written first were run against
+production before the fix: 6 failed. Before/after in `docs/audits/t-179/`.
+**Noticed, not fixed:** the red "No disponible" badge is hard to read in the
+dark theme. A theme change made in the OS mid-visit applies on the next load.
+**Model:** `opus` · **Nightly:** no
+
 ---
 
 ## Phase 8 — The two stories this repo can tell
