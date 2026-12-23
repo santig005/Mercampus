@@ -194,6 +194,7 @@ erDiagram
     boolean paused "set by the seller"
     boolean availability "written by the cron"
     date availabilityOverrideUntil
+    date closedUntil
   }
   Product {
     ObjectId sellerId
@@ -295,6 +296,7 @@ body, so a seller cannot publish under another name.
 ```mermaid
 flowchart TB
   on{{"Product switched on?"}}
+  today{{"Closed for today?"}}
   override{{"Override still running?"}}
   slot{{"Inside a slot now, Bogota time?"}}
   has{{"Any schedule at all?"}}
@@ -302,10 +304,13 @@ flowchart TB
   off["Not available"]
   available["Available"]
   closed["Closed, opens Tue 6:38"]
+  closedToday["Closed for today, opens Wed 8:00"]
   unknown["Ask for hours"]
 
   on -->|"no"| off
-  on -->|"yes"| override
+  on -->|"yes"| today
+  today -->|"yes"| closedToday
+  today -->|"no"| override
   override -->|"yes"| available
   override -->|"no"| slot
   slot -->|"yes"| available
@@ -323,11 +328,12 @@ agreement (T-122, T-123).
 
 The override lets a seller open outside their schedule for up to 6 hours. It is
 a timestamp, not a switch, so it cannot be forgotten in the "open" position
-(T-83).
+(T-83). "Cerrar por hoy" is its mirror, `closedUntil`, and lasts until midnight in
+Bogotá. Each clears the other, so the seller's last action wins (T-218).
 
-The cron applies the "override or slot" half of the rule and stores the answer
-in `Seller.availability`, which only the badges about a seller read. Those can
-lag by one cron interval, and a seller with no schedule shows as not available there.
+A store's badge follows the same rule without the product's switch (T-218). The
+cron still stores an open/closed answer in `Seller.availability`, up to one
+interval old; only the admin's seller list shows it.
 
 ### From registration to approval
 
