@@ -199,6 +199,7 @@
     "subtitle": "Por favor completa la información de tu negocio",
     "modalAttention": "¡Atención!",
     "networkError": "Error de red. Inténtalo de nuevo.",
+    "alreadyRegistered": "Tu cuenta ya tiene un negocio registrado. Recarga la página para verlo.",
     "businessNameLabel": "Nombre del Negocio",
     "businessNamePlaceholder": "Nombre del negocio",
     "descriptionLabel": "Descripción",

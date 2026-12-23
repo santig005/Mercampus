@@ -102,7 +102,9 @@ const RegisterSeller = () => {
       } else {
         const errorData = await response.json();
         logger.error('Error:', errorData.message);
-        setErrorCode(errorData.message);
+        setErrorCode(
+          response.status === 409 ? t('alreadyRegistered') : errorData.message
+        );
         setFieldErrors(Array.isArray(errorData.fields) ? errorData.fields : []);
       }
     } catch (error) {

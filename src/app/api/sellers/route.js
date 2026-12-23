@@ -10,6 +10,8 @@ import { createSellerSchema, sellerQuerySchema } from '@/lib/validators/seller';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
 import { publicSellerFilter, toPublicSeller } from '@/lib/public-visibility';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
+import { registerSeller } from '@/server/sellers/registerSeller';
+import { AppError } from '@/utils/lib/errors';
 
 export async function GET(req) {
   const parsedQuery = sellerQuerySchema.safeParse(
@@ -144,13 +146,10 @@ export async function POST(req) {
       return invalidPayload(parsed.error);
     }
 
-    // userId comes from the session, never from the body.
-    const newSeller = new Seller({ ...parsed.data, userId: usuario._id });
-    await newSeller.save();
-
-    usuario.sellerId = newSeller._id;
-    usuario.role = 'seller';
-    await usuario.save();
+    const newSeller = await registerSeller(usuario, parsed.data);
+    if (!newSeller) {
+      throw new AppError('Esta cuenta ya tiene un negocio registrado.', 409);
+    }
 
     return NextResponse.json(
       { message: 'Seller created successfully', seller: newSeller },

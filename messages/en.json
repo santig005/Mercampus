@@ -199,6 +199,7 @@
     "subtitle": "Please fill in your business details",
     "modalAttention": "Attention!",
     "networkError": "Network error. Please try again.",
+    "alreadyRegistered": "Your account already has a registered business. Reload the page to see it.",
     "businessNameLabel": "Business name",
     "businessNamePlaceholder": "Business name",
     "descriptionLabel": "Description",
