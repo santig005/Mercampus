@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { FaHamburger, FaShoppingBag, FaInstagram, FaArrowRight, FaUsers, FaShieldAlt, FaRocket, FaSearch, FaClock, FaMobile, FaUniversity, FaCheckCircle } from 'react-icons/fa';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { LazyMotion } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
@@ -22,6 +23,12 @@ const SECTIONS = [
   { key: 'marketplace', Icon: FaShoppingBag, categories: chipNames(marketplaceCategoriesList) },
 ];
 
+// T-208: the part of framer-motion that animates comes in its own file, so it
+// does not hold back the page. Asked for here, not at the first render, so it
+// is already on its way while React starts.
+const animations = import('./animations').then(file => file.default);
+const loadAnimations = () => animations;
+
 const InfoPage = () => {
   const t = useTranslations('About');
   const locale = useLocale();
@@ -39,6 +46,7 @@ const InfoPage = () => {
   const categoryLabel = useCategoryLabel();
 
   return (
+    <LazyMotion features={loadAnimations} strict>
     <div className="bg-base-100 text-gray-800 dark:text-base-content min-h-screen !w-full">
       {/* Hero Section */}
       {/* T-75 follow-up: the dark: stops are not decoration. The text on this
@@ -87,7 +95,7 @@ const InfoPage = () => {
                 </Link>
               </div>
 
-              <motion.div
+              <m.div
                 className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -103,22 +111,24 @@ const InfoPage = () => {
                   <FaCheckCircle className="text-orange-500 text-xl" />
                   <span className="text-gray-600 dark:text-base-content/70">{t('hero.statApproved')}</span>
                 </div>
-              </motion.div>
+              </m.div>
             </div>
 
             {/* Right Column - Image */}
-            <motion.div
+            <m.div
               className="hidden lg:flex flex-1 justify-center lg:justify-end"
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 1.0, delay: 0.5 }}
             >
-              <motion.div
+              <m.div
                 className="relative"
                 whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.3 }}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-orange-400/10 to-orange-300/10 rounded-3xl blur-xl"></div>
+                {/* T-208: no `priority`. It is hidden below `lg`, and a phone
+                    downloaded its 150 KB without ever showing it. */}
                 <Image
                   src="/images/hero/hero-image.webp"
                   alt={t('hero.imageAlt')}
@@ -126,10 +136,9 @@ const InfoPage = () => {
                   height={500}
                   quality={100}
                   className="relative max-w-full h-auto rounded-3xl shadow-2xl"
-                  priority
                 />
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
           </div>
         </div>
       </header>
@@ -147,7 +156,7 @@ const InfoPage = () => {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            <motion.div
+            <m.div
               className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-150 hover:shadow-xl hover:-translate-y-2"
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -164,9 +173,9 @@ const InfoPage = () => {
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-base-content mb-4">{t('problem.search.title')}</h3>
               <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.search.text')}</p>
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2"
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -183,9 +192,9 @@ const InfoPage = () => {
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-base-content mb-4">{t('problem.time.title')}</h3>
               <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.time.text')}</p>
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2"
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -202,7 +211,7 @@ const InfoPage = () => {
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-base-content mb-4">{t('problem.trust.title')}</h3>
               <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.trust.text')}</p>
-            </motion.div>
+            </m.div>
           </div>
         </div>
       </section>
@@ -223,14 +232,14 @@ const InfoPage = () => {
           </div>
 
           <div className="grid md:grid-cols-2 gap-12 items-center">
-            <motion.div
+            <m.div
               className="space-y-8"
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
               viewport={{ once: true }}
             >
-              <motion.div
+              <m.div
                 className="flex items-start gap-4"
                 whileHover={{ x: 10 }}
                 transition={{ duration: 0.3 }}
@@ -248,9 +257,9 @@ const InfoPage = () => {
                   </h3>
                   <p className="text-gray-600 dark:text-base-content/70">{t('what.mobile.text')}</p>
                 </div>
-              </motion.div>
+              </m.div>
 
-              <motion.div
+              <m.div
                 className="flex items-start gap-4"
                 whileHover={{ x: 10 }}
                 transition={{ duration: 0.3 }}
@@ -270,9 +279,9 @@ const InfoPage = () => {
                   </h3>
                   <p className="text-gray-600 dark:text-base-content/70">{t('what.community.text')}</p>
                 </div>
-              </motion.div>
+              </m.div>
 
-              <motion.div
+              <m.div
                 className="flex items-start gap-4"
                 whileHover={{ x: 10 }}
                 transition={{ duration: 0.3 }}
@@ -292,10 +301,10 @@ const InfoPage = () => {
                   </h3>
                   <p className="text-gray-600 dark:text-base-content/70">{t('what.quality.text')}</p>
                 </div>
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               className="relative"
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -303,7 +312,7 @@ const InfoPage = () => {
               viewport={{ once: true }}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-orange-400/10 to-orange-300/10 rounded-3xl blur-xl"></div>
-              <motion.div
+              <m.div
                 className="relative bg-base-100 rounded-3xl p-8 shadow-2xl"
                 whileHover={{
                   scale: 1.05,
@@ -330,8 +339,8 @@ const InfoPage = () => {
                   </h4>
                   <p className="text-gray-600 dark:text-base-content/70 text-sm">{t('what.cardText')}</p>
                 </div>
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
           </div>
         </div>
       </section>
@@ -350,7 +359,7 @@ const InfoPage = () => {
 
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {SECTIONS.map(({ key, Icon, categories }, index) => (
-              <motion.div
+              <m.div
                 key={key}
                 className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 text-center"
                 initial={{ opacity: 0, y: 50 }}
@@ -366,17 +375,17 @@ const InfoPage = () => {
                 <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-orange-200 transition-colors duration-300">
                   <Icon className="w-8 h-8 text-orange-600" />
                 </div>
-                <motion.h3
+                <m.h3
                   className="text-lg font-semibold text-gray-900 dark:text-base-content mb-2"
                   whileHover={{ color: "#ea580c" }}
                   transition={{ duration: 0.2 }}
                 >
                   {t(`categories.${key}`)}
-                </motion.h3>
+                </m.h3>
                 <p className="text-sm text-gray-600 dark:text-base-content/70">
                   {categories.map(categoryLabel).join(', ')}
                 </p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -548,7 +557,7 @@ const InfoPage = () => {
         <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
         <div className="mx-auto max-w-6xl px-6 text-center relative">
           <div className="flex items-center justify-center gap-6 mb-8 flex-wrap">
-            <motion.h2
+            <m.h2
               className="text-4xl sm:text-5xl font-bold text-white"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -556,8 +565,8 @@ const InfoPage = () => {
               viewport={{ once: true }}
             >
               {t('finalCta.heading')}
-            </motion.h2>
-            <motion.div
+            </m.h2>
+            <m.div
               initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
               whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
@@ -575,9 +584,8 @@ const InfoPage = () => {
                 height={200}
                 className="w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48"
                 quality={100}
-                priority
               />
-            </motion.div>
+            </m.div>
           </div>
           <p className="text-xl text-orange-100 mb-12 max-w-3xl mx-auto">
             {t('finalCta.description')}
@@ -596,6 +604,7 @@ const InfoPage = () => {
       </section>
 
     </div>
+    </LazyMotion>
   );
 };
 
