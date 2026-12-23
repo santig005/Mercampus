@@ -43,7 +43,7 @@ export default function ProductCard({ product, isClicked, variant = 'standalone'
       </div>
       <div className='flex flex-col justify-between'>
         <h2 className='my-card-title truncate w-60 block'>{name}</h2>
-        <div className='my-card-subtitle truncate w-60 block text-primary/90'>
+        <div className='my-card-subtitle truncate w-60 block text-orange-700 dark:text-primary/90'>
           {renderCategories()}
         </div>
         <p className='card-price'>{priceFormat(price)}</p>
