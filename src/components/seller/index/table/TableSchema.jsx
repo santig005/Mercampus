@@ -9,7 +9,7 @@ import { DAY_KEYS, daysES } from '@/utils/resources/days';
 // Spanish headers and day names into /en/antojos/<id> too.
 //
 // `schedule.day` does not arrive as the raw 1-7 stored on the Schedule
-// document - GET /api/sellers/[id] and getSchedulesBySeller's withDayNames()
+// document - GET /api/sellers/[id] and the product routes' publicSchedules()
 // (src/utils/lib/schedules.ts) both swap it for its Spanish name via `daysES`
 // before this component ever sees it, for the seller's own edit screens
 // (Schedule.jsx) that are not migrated yet. Translating it here means

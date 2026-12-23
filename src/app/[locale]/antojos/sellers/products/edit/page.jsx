@@ -3,7 +3,7 @@ import { logger } from '@/lib/logger';
 import React, { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
-import { getSellerProducts, updateProduct } from '@/services/productService';
+import { getOwnProducts, updateProduct } from '@/services/productService';
 import ProductCard from '@/components/products/ProductCard';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -40,7 +40,7 @@ export default function EditProductsPage() {
     if (!sellerLoading) {
       async function fetchSellerProducts() {
         try {
-          const response = await getSellerProducts(seller._id);
+          const response = await getOwnProducts();
           setProducts(response.products);
         } catch (error) {
           logger.error('Error fetching products:', error);
