@@ -8389,22 +8389,22 @@ writing the new ones.
 the old entries go only after the new ones are in.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-194 · Buttons and form controls as one system
+### [x] T-194 · Buttons and form controls as one system
 **Why:** the same action looked different on each screen, and forms could be sent
 twice.
-**State (2026-12-23):** PR #447 open. White on the brand orange fails the contrast
+**Done (2026-12-23, PR #447).** White on the brand orange fails the contrast
 minimum, so primary buttons carry dark text in both themes.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-195 · Product walkthrough: what to improve next
-**State (2026-12-23):** PR #448 open, with
+### [x] T-195 · Product walkthrough: what to improve next
+**Done (2026-12-23, PR #448):**
 [docs/audits/t-195/README.md](docs/audits/t-195/README.md): 25 findings. T-198 to
 T-201 take the ones that were ready; O1 to O4 are T-202.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-197 · Validation gaps left in the API
+### [x] T-197 · Validation gaps left in the API
 **Why:** the audit table of #439 listed them.
-**State (2026-12-23):** PR #449 open. It recommends a 30 to 60 s CDN cache on
+**Done (2026-12-23, PR #449).** It recommends a 30 to 60 s CDN cache on
 `GET /api/products` and `GET /api/sellers` rather than a rate limit. A read-only
 count of `sellers` by `userId` in production would show whether double submits
 left duplicate stores.
