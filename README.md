@@ -146,32 +146,22 @@ publishable key makes it answer 400 on every route, including public ones.
 You need a real Clerk **development**-instance key pair —
 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` — the latter used
 to create and delete a throwaway account for the signed-in specs. `.env` in
-local dev already carries both; CI only runs the e2e/lighthouse jobs when a
-repo variable (`E2E_ENABLED`) and the corresponding secrets are set (see
+local dev already carries both; CI only runs the e2e/visual/lighthouse jobs
+when a repo variable (`E2E_ENABLED`) and the corresponding secrets are set (see
 `.github/workflows/ci.yml`), since a fork's PR never receives repo secrets.
 
 ## The agentic pipeline
 
-Most of the day-to-day work on this repo — bug fixes, small features, audits,
-this README — is written by an AI agent working from `ROADMAP.md`, which is
-the actual task backlog and contract (each entry states what "done" means).
-A short version of how a change gets to production:
+Most of the work on this repo is written by AI agents. Each one takes a single
+task from `ROADMAP.md`, the backlog and contract, and opens a pull request into
+`agent/develop`, which may be merged only once the `quality` check is green. A
+person decides every promotion from there to `develop` and then to `main`
+(production). Tasks marked `Nightly: yes` may be taken by an unattended run; no
+workflow in this repository starts those runs. The rules agents follow are in
+`CLAUDE.md`.
 
-1. An agent takes one unchecked `ROADMAP.md` task, branches
-   `agent/<task-id>` off `agent/develop`, and opens a PR back into
-   `agent/develop`.
-2. GitHub Actions runs the `quality` check (`npm run verify`) on that PR.
-   The agent merges its own PR, but only once `quality` is green — never on
-   red or pending.
-3. Tasks marked `Nightly: yes` in `ROADMAP.md` are the ones an unattended
-   run may take — one task per run, and it never merges into `develop` or
-   `main` itself. No workflow in this repository starts those runs.
-4. Promoting `agent/develop → develop → main` (production) is a manual step
-   a human reviews and merges.
-
-The rules an agent works under live in `CLAUDE.md` — things like "one
-ROADMAP task per PR," "no change without a way to verify it," and "never
-push to `main` or `develop` directly."
+**[How this was built, and what went wrong](docs/how-it-was-built.md)** has the
+diagram, and five failures with the rule or change that came out of each.
 
 ## Project structure
 

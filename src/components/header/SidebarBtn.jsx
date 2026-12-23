@@ -28,7 +28,7 @@ export default function SidebarBtn({
   const isCurrent = pathname === href;
 
   const handleSidebarClose = () => {
-    // Only the /antojos and /marketplace layouts render the drawer, so the
+    // Only the /antojos, /marketplace and /admin layouts render the drawer, so the
     // toggle is not guaranteed to be there.
     const sidebar = document.querySelector('.drawer-toggle');
     if (sidebar) sidebar.checked = false;
