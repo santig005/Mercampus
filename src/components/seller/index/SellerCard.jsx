@@ -21,7 +21,8 @@ export default function SellerCard({
 
   return (
     <div className={`relative ${sellerCardClassName({ variant, isClicked })}`}>
-      <div className='size-24 rounded-md overflow-hidden aspect-square flex-shrink-0'>
+      {/* Smaller on the narrowest phones, where the longest status needs the room. */}
+      <div className='size-[76px] min-[360px]:size-24 rounded-md overflow-hidden aspect-square flex-shrink-0'>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className='img-full' src={logo} alt={t('logoAlt', { name: businessName })} />
       </div>
@@ -39,7 +40,7 @@ export default function SellerCard({
         <p className='card-description text-sm truncate w-60 max-w-full'>
           {parseIfJSON(description)}
         </p>
-        <h4 className='my-card-subtitle text-primary/70 m-0 p-0 truncate w-60 max-w-full'>
+        <h4 className='my-card-subtitle text-orange-700 dark:text-primary/90 m-0 p-0 truncate w-60 max-w-full'>
           {slogan}
         </h4>
         {/* /admin/sellers sends only `availability`, what the cron last saved. */}

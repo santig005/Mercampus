@@ -74,7 +74,7 @@ export default async function layout({ children, params }) {
               {/* Explore products button */}
               <Link
                 href={antojosHref}
-                className="hidden sm:inline-block whitespace-nowrap bg-orange-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-orange-600 transition-colors duration-200 shadow-md hover:shadow-lg text-base"
+                className="hidden sm:inline-block whitespace-nowrap bg-orange-500 text-[#1a1108] px-6 py-2 rounded-lg font-semibold hover:bg-orange-600 transition-colors duration-200 shadow-md hover:shadow-lg text-base"
               >
                 {t('exploreLong')}
               </Link>

@@ -46,8 +46,7 @@ describe.each(Object.keys(SCREENS))('%s contact buttons (T-192)', name => {
   it.each([undefined, ''])('no Instagram button when the user is %o', async instagramUser => {
     show(name, { ...seller, instagramUser });
 
-    const whatsapp = await screen.findByRole('link', { name: 'WhatsApp', hidden: true });
-    expect(whatsapp.className).toContain('w-full');
+    await screen.findByRole('link', { name: 'WhatsApp', hidden: true });
     expect(screen.queryByRole('link', { name: 'Instagram', hidden: true })).toBeNull();
   });
 
@@ -56,8 +55,9 @@ describe.each(Object.keys(SCREENS))('%s contact buttons (T-192)', name => {
 
     const instagram = await screen.findByRole('link', { name: 'Instagram', hidden: true });
     expect(instagram.getAttribute('href')).toBe('https://www.instagram.com/_u/elparche');
-    expect(screen.getByRole('link', { name: 'WhatsApp', hidden: true }).className).toContain(
-      'w-1/2'
-    );
+    // T-215: only WhatsApp stays in the bar.
+    const bar = document.querySelector('[data-contact-bar]');
+    expect(bar.contains(instagram)).toBe(false);
+    expect(bar.querySelectorAll('a, button')).toHaveLength(1);
   });
 });

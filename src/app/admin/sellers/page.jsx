@@ -15,8 +15,12 @@ export default function AdminSellersPage() {
   const { session, isLoaded } = useSession();
   const router = useRouter();
   const [sellers, setSellers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // Each press of "Actualizar" is a new request, and so is a new session. Until
+  // the current one has settled, the list is loading.
+  const [refreshes, setRefreshes] = useState(0);
+  const [settled, setSettled] = useState({});
+  const loading = settled.session !== session || settled.refreshes !== refreshes;
+  const error = loading ? null : settled.error;
   // A failed approval or rejection: { sellerId, message }, shown on that
   // seller's card. `error` is only for the list itself.
   const [actionError, setActionError] = useState(null);
@@ -40,31 +44,34 @@ export default function AdminSellersPage() {
       return;
     }
 
-    if (session) {
-      fetchSellers();
-    }
-  }, [session, isLoaded, router]);
+    if (!session) return;
 
-  const fetchSellers = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      const response = await fetch('/api/sellers/admin');
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.message || 'Error al cargar vendedores');
+    let current = true;
+    const fetchSellers = async () => {
+      let failure = null;
+      try {
+        const response = await fetch('/api/sellers/admin');
+        const data = await response.json();
+        if (!current) return;
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Error al cargar vendedores');
+        }
+
+        setSellers(data.sellers || []);
+      } catch (error) {
+        if (!current) return;
+        logger.error('Error fetching sellers:', error);
+        failure = error.message;
       }
-      
-      setSellers(data.sellers || []);
-    } catch (error) {
-      logger.error('Error fetching sellers:', error);
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+      setSettled({ session, refreshes, error: failure });
+    };
+
+    fetchSellers();
+    return () => {
+      current = false;
+    };
+  }, [session, isLoaded, router, refreshes]);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -205,7 +212,7 @@ export default function AdminSellersPage() {
             Total de vendedores: <span className="font-semibold">{sellers.length}</span>
           </div>
           <button 
-            onClick={fetchSellers}
+            onClick={() => setRefreshes(count => count + 1)}
             className="btn btn-sm btn-outline"
             disabled={loading}
           >

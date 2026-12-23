@@ -1,3 +1,5 @@
+const plugin = require('tailwindcss/plugin');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   // T-73: 'dark:' variants track our own data-theme attribute (the daisyUI
@@ -10,12 +12,15 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    // T-215: the cards' classes. Before, they only existed if a component
+    // happened to use the same ones.
+    './src/lib/card-variant.js',
   ],
   daisyui: {
     // T-179: daisyUI's default is to paint its dark theme by itself on an
     // OS-dark device whenever data-theme is missing. The `dark:` variants
     // above never follow it there, so the page came out half-dark. The script
-    // in src/app/layout.jsx reads the OS setting instead and always sets
+    // in ThemeScript.jsx reads the OS setting instead and always sets
     // data-theme, which leaves that attribute as the only source of truth.
     darkTheme: false,
     themes: [
@@ -24,7 +29,8 @@ module.exports = {
           ...require('daisyui/src/theming/themes')['light'],
           primary: '#FF7622',
           'primary-content': '#ffffff',
-          secondary: '#797c8a',
+          // T-213: 4.8:1 as text on the page's #f8f8f8 (#797c8a was 3.9:1).
+          secondary: '#6a6d7b',
         },
       },
       {
@@ -58,5 +64,15 @@ module.exports = {
       },
     },
   },
-  plugins: [require('daisyui')],
+  plugins: [
+    require('daisyui'),
+    // T-215: where a photo fits beside the details better than above them: a
+    // laptop, a phone on its side, a laptop at 200% zoom. Not in `screens`: a
+    // raw one there turns off the `min-[...]` variants.
+    plugin(({ addVariant }) => {
+      addVariant('side', '@media (min-width: 1024px), (min-width: 640px) and (max-height: 500px)');
+      // `hover`, but not on touch, where it sticks after a tap.
+      addVariant('mouse', '@media (hover: hover) { &:hover }');
+    }),
+  ],
 };

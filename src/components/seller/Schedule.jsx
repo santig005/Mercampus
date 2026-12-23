@@ -1,3 +1,4 @@
+'use client';
 import { logger } from '@/lib/logger';
 import 'daisyui';
 import { daysOfWeekES } from '@/utils/resources/days';
@@ -274,7 +275,7 @@ const Schedule = () => {
                     aria-label={t('rowLabel', { index: index + 1 })}
                     className='mb-4'
                   >
-                    <div className='flex flex-col md:flex-row items-center gap-2'>
+                    <div className='flex flex-col md:flex-row md:flex-wrap items-center gap-2'>
                       <div className='flex gap-2 w-full md:w-auto'>
                         <select
                           {...describe(index, 'day')}
@@ -310,7 +311,7 @@ const Schedule = () => {
                           <input
                             {...describe(index, 'startTime')}
                             type='time'
-                            className='input input-bordered w-full md:w-24'
+                            className='input input-bordered w-full md:w-40'
                             value={schedule.startTime}
                             onChange={e =>
                               handleScheduleChange(index, 'startTime', e.target.value)
@@ -327,7 +328,7 @@ const Schedule = () => {
                           <input
                             {...describe(index, 'endTime')}
                             type='time'
-                            className='input input-bordered w-full md:w-24'
+                            className='input input-bordered w-full md:w-40'
                             value={schedule.endTime}
                             onChange={e =>
                               handleScheduleChange(index, 'endTime', e.target.value)

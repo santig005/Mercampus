@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import tailwindConfig from '../../tailwind.config.js';
 import { productCardClassName, sellerCardClassName } from '@/lib/card-variant';
 
 // The 'embedded' variant is only used by authenticated screens (product
@@ -64,5 +65,22 @@ describe('sellerCardClassName', () => {
     for (const className of [standalone, embedded]) {
       expect(className).toContain('flex gap-2 p-2 rounded-md cursor-pointer');
     }
+  });
+});
+
+// T-215. Tailwind only reads the files in its `content`, and this one is outside
+// src/components.
+describe('the change under the mouse', () => {
+  it.each([productCardClassName, sellerCardClassName])('%o: only standalone, and not with reduced motion', className => {
+    const hover = variant =>
+      className({ variant, isClicked: false }).split(' ').filter(name => /hover|mouse/.test(name));
+
+    expect(hover('standalone')).not.toEqual([]);
+    for (const name of hover('standalone')) expect(name).toMatch(/^motion-safe:mouse:/);
+    expect(hover('embedded')).toEqual([]);
+  });
+
+  it('is in the stylesheet', () => {
+    expect(tailwindConfig.content).toContain('./src/lib/card-variant.js');
   });
 });

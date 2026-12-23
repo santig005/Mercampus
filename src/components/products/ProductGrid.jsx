@@ -334,9 +334,13 @@ export default function ProductGrid({
           ))}
         </select>
       </div>
-      <div className='flex flex-col gap-2' ref={setListRef}>
+      {/* T-215: a card needs 340px. What is not a card takes the whole row. */}
+      <div
+        className='flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-3 xl:grid-cols-3'
+        ref={setListRef}
+      >
         {loading ? (
-          <div className='flex justify-center'>
+          <div className='col-span-full flex justify-center'>
             <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
           </div>
         ) : products?.length > 0 ? (
@@ -353,7 +357,7 @@ export default function ProductGrid({
             />
           ))
         ) : failed ? null : activeFilters.length > 0 ? (
-          <div className='flex w-full flex-col items-center gap-4 px-2 py-8 text-center'>
+          <div className='col-span-full flex w-full flex-col items-center gap-4 px-2 py-8 text-center'>
             <p className='max-w-full break-words'>
               {t('noResults', { university, filters: activeFilters.join(', ') })}
             </p>
@@ -362,11 +366,13 @@ export default function ProductGrid({
             </button>
           </div>
         ) : (
-          <EmptyUniversity
-            message={t(section === 'marketplace' ? 'emptyMarketplace' : 'emptyAntojos', {
-              university,
-            })}
-          />
+          <div className='col-span-full'>
+            <EmptyUniversity
+              message={t(section === 'marketplace' ? 'emptyMarketplace' : 'emptyAntojos', {
+                university,
+              })}
+            />
+          </div>
         )}
       </div>
       {/* Not inside the list: auto-animate puts what it removes back for its

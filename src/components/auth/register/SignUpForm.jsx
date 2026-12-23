@@ -397,7 +397,7 @@ export default function SignUpForm({ redirectUrl }) {
                   localizedHref('/auth/login', locale),
                   redirectUrl
                 )}
-                className='text-center text-primary'
+                className='text-center text-orange-700 dark:text-primary'
               >
                 <span className='text-black dark:text-base-content'>
                   {t('haveAccountQuestion')}

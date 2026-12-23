@@ -121,6 +121,9 @@ test.describe('the first page of products is in the HTML (T-31)', () => {
 });
 
 test('the browser does not ask for the products the server sent (T-31)', async ({ page }) => {
+  // T-215: at this size the second page needs the scroll. On a laptop the first
+  // one fits in three columns, and the next is asked for at once.
+  await page.setViewportSize({ width: 390, height: 844 });
   const listingRequests = [];
   page.on('request', request => {
     if (new URL(request.url()).pathname === '/api/products') listingRequests.push(request.url());

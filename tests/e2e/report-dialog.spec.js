@@ -100,3 +100,59 @@ test('submitting a report shows the success state', async ({ page }) => {
 
   await page.screenshot({ path: 'test-results/report-dialog-success.png', fullPage: true });
 });
+
+// T-215: the usual way in is the list, which opens a pop-up, not the page.
+for (const [type, param, id] of [
+  ['product', 'producto', PRODUCT_ID],
+  ['seller', 'vendedor', SELLER_ID],
+]) {
+  test.describe(`report from the ${type} pop-up (T-215)`, () => {
+    const openOverPopup = async page => {
+      await page.goto(type === 'product' ? '/antojos' : '/antojos/sellers/list');
+      const card = page.getByRole('link', {
+        name: type === 'product' ? 'Arepa de queso' : 'Arepas El Parche',
+        exact: true,
+      });
+      await card.click();
+      const popup = page.locator(`#${type}_modal_stack`);
+      const button = popup.getByRole('button', { name: 'Reportar' });
+      await button.click();
+      return { card, popup, button, report: popup.locator('dialog[open]') };
+    };
+
+    test('each Escape closes only the top one, and the focus goes back', async ({ page }) => {
+      const { card, popup, button, report } = await openOverPopup(page);
+      await expect(report.getByLabel('Motivo')).toBeFocused();
+      await page.screenshot({ path: `test-results/report-over-${type}-popup.png` });
+
+      await page.keyboard.press('Escape');
+      await expect(report).toHaveCount(0);
+      await expect(popup).toHaveAttribute('open', '');
+      await expect(page).toHaveURL(new RegExp(`[?&]${param}=${id}$`));
+      await expect(button).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      await expect(page).not.toHaveURL(new RegExp(`${param}=`));
+      await expect(card).toBeFocused();
+    });
+
+    test('Cancel gives the focus back too, and the report says what it is about', async ({
+      page,
+    }) => {
+      // Answered here: only one test of this file writes to the database.
+      await page.route('**/api/reports', route => route.fulfill({ status: 201, json: { id: 'r1' } }));
+      const { popup, button, report } = await openOverPopup(page);
+      await report.getByRole('button', { name: 'Cancelar' }).click();
+      await expect(button).toBeFocused();
+      await expect(popup).toHaveAttribute('open', '');
+
+      await button.click();
+      await report.getByLabel('Motivo').selectOption('other');
+      const sent = page.waitForRequest('**/api/reports');
+      await report.getByRole('button', { name: 'Enviar reporte' }).click();
+      expect((await sent).postDataJSON()).toMatchObject({ targetType: type, targetId: id });
+      await expect(report.getByRole('heading', { name: '¡Reporte enviado!' })).toBeVisible();
+    });
+  });
+}

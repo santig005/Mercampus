@@ -5,6 +5,8 @@ import CarouselModal from '@/components/CarouselModal';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
+// It fills its container. `key` it by item: that is what takes it back to the
+// first photo.
 export default function Carousel({ images, _id: id, name }) {
   const t = useTranslations('Carousel');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -30,20 +32,16 @@ export default function Carousel({ images, _id: id, name }) {
     };
   }, []);
 
-  useEffect(() => {
-    setCurrentIndex(0); // Reset the index when the images change
-  }, [images]);
-
   const goTo = index => {
     const carousel = carouselRef.current;
     carousel.scrollTo({ left: index * carousel.offsetWidth, behavior: 'smooth' });
   };
 
   return (
-    <div className='relative w-full h-80'>
+    <div className='relative w-full h-full'>
       {/* Indicators */}
       {images.length > 1 && (
-        <div className='absolute bottom-14 left-1/2 transform -translate-x-1/2 flex gap-2 z-10 bg-base-100 p-1 rounded-badge'>
+        <div className='absolute bottom-14 side:bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-10 bg-base-100 p-1 rounded-badge'>
           {images.map((_, index) => (
             <button
               key={id + '-indicator-' + index}
@@ -74,7 +72,7 @@ export default function Carousel({ images, _id: id, name }) {
               aria-label={t('enlarge', { index: index + 1 })}
               // The others are out of view, and the dots go to them.
               tabIndex={index === currentIndex ? 0 : -1}
-              className="carousel-item relative w-full flex-shrink-0 h-80 snap-center focus-visible:outline-none focus-visible:after:absolute focus-visible:after:inset-x-1.5 focus-visible:after:top-1.5 focus-visible:after:bottom-10 focus-visible:after:rounded-md focus-visible:after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-base-content focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-base-100"
+              className="carousel-item relative w-full flex-shrink-0 h-full snap-center focus-visible:outline-none focus-visible:after:absolute focus-visible:after:inset-x-1.5 focus-visible:after:top-1.5 focus-visible:after:bottom-10 side:focus-visible:after:bottom-1.5 focus-visible:after:rounded-md focus-visible:after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-base-content focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-base-100"
               onClick={() => enlargedRef.current.showModal()}
             >
               <img src={image} className='w-full h-full object-cover' alt='' />

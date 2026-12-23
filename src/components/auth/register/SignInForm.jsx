@@ -179,7 +179,7 @@ export default function SignInForm({ redirectUrl }) {
                   <div className='flex justify-center'>
                     <button
                       type='button'
-                      className='text-center text-primary'
+                      className='text-center text-orange-700 dark:text-primary'
                       onClick={() => setForgotPassword(true)}
                     >
                       <span className='text-black dark:text-base-content'>
@@ -205,7 +205,7 @@ export default function SignInForm({ redirectUrl }) {
                   localizedHref('/auth/register', locale),
                   redirectUrl
                 )}
-                className='text-center text-primary'
+                className='text-center text-orange-700 dark:text-primary'
               >
                 <span className='text-black dark:text-base-content'>
                   {t('noAccountQuestion')}
