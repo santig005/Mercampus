@@ -6,7 +6,7 @@ import { createPqrsSchema } from '@/lib/validators/pqrs';
 import { invalidPayload } from '@/lib/api-response';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 
-export async function POST(req) {
+export async function POST(req: Request) {
   const limited = await enforceRateLimit(req, 'pqrs', { bodyKey: 'message' });
   if (limited) return limited;
 
