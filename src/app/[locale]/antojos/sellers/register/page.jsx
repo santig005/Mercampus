@@ -10,6 +10,7 @@ import FormErrorModal from '@/components/modals/FormErrorModal';
 import RequiredMark from '@/components/general/RequiredMark';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
+import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Loading from '@/components/general/Loading';
 import { useCheckSeller } from '@/context/SellerContext';
 import { useSeller } from '@/context/SellerContext';
@@ -38,6 +39,7 @@ const RegisterSeller = () => {
     images: [],
   });
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [errorCode, setErrorCode] = useState('');
   // T-134: mirrors product/add's `fieldErrors` (T-119) - the API's 400s name
   // exactly what was wrong in `fields` (see invalidPayload in
@@ -90,7 +92,7 @@ const RegisterSeller = () => {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || uploading) return;
 
     const missing = missingSellerFields(sellerData).map(field => ({
       field,
@@ -235,10 +237,18 @@ const RegisterSeller = () => {
                   nameFolder='sellerlogos'
                   title={t('logoTitle')}
                   maxImages={1}
+                  onUploadingChange={setUploading}
                 />
-                <SubmitButton className='btn-primary w-full' busy={loading}>
-                  {t('submit')}
-                </SubmitButton>
+                <div>
+                  <SubmitButton
+                    className='btn-primary w-full'
+                    busy={loading}
+                    disabled={uploading}
+                  >
+                    {t('submit')}
+                  </SubmitButton>
+                  <UploadWaitNote uploading={uploading} />
+                </div>
               </div>
             </form>
           </div>

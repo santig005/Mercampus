@@ -432,12 +432,9 @@ test.describe('i18n on the seller profile zone (/antojos/sellers/[id], /antojos/
 // external contract, not a UI screen, and it is not in LOCALIZED_ROUTES on
 // purpose (see src/i18n/routing.ts and ROADMAP.md T-81).
 //
-// Only the wrapper copy this PR actually translated is asserted here -
-// heading, subtitle, field labels, submit button, the cross-link between
-// the two screens. The Clerk error dictionary and SignUpForm's verification
-// (OTP) modal are untouched (see the notes at the top of SignInForm.jsx /
-// SignUpForm.jsx) and are not walked here either, same scoping the seller
-// profile zone's own PR used for SellerPage.jsx's untranslated chrome.
+// The error messages, the code window and the recovery screen are walked in
+// both languages by tests/unit/auth-forms-screens.test.jsx (T-206): most of
+// them need an answer from Clerk that no test account can produce on demand.
 test.describe('i18n on the auth zone (/auth/login, /auth/register)', () => {
   test('login in Spanish (default, no prefix) - also Clerk\'s compiled-in redirect target', async ({
     page,
@@ -499,6 +496,16 @@ test.describe('i18n on the auth zone (/auth/login, /auth/register)', () => {
     await expect(page.getByRole('button', { name: 'Sign Up' })).toBeVisible();
 
     await shot(page, '23-auth-register-en');
+  });
+
+  // T-206: reached from the English login, where it used to open in Spanish.
+  test('password recovery in English', async ({ page }) => {
+    await page.goto('/en/auth/login');
+    await page.getByRole('button', { name: /Reset it/ }).click();
+
+    await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send verification code' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back to sign in' })).toBeVisible();
   });
 
   // The cross-link between the two screens keeps the locale on a soft

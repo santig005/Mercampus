@@ -65,13 +65,12 @@ the number is taken, bump it before the merge, not after.
 
 ### Being worked on now
 
-T-198 to T-201 (the walkthrough's fixes; #456 is merged, #455 and #459 are open), the
-hero image of T-185 (PR #453) and a first part of T-157 (PR #458).
-Check the open PRs before touching the same files.
+T-204, T-205 and T-206 (the leftovers of T-198 to T-201). Check the open PRs before
+touching the same files.
 
 ### Safe to take alone
 
-- **T-188** · the React lint warnings, a few files per PR. Wait for T-198 to T-201
+- **T-188** · the React lint warnings, a few files per PR. Wait for T-204 to T-206
   if a file overlaps.
 
 That is the only one today. If it does not fit, stop without opening a PR.
@@ -6521,6 +6520,8 @@ to convert it in the same PR when the diff is small) or decides the current
 pace is fine and this gets closed as "working as intended."
 **Checked 2026-12-23:** 130 `.js`/`.jsx` against 67 `.ts`, so 66% JavaScript, not 72%.
 There is still no `.tsx`, and the decision is still open.
+**T-139a (2026-12-23, PR #462):** the 12 product, seller and schedule API routes are
+now TypeScript, with no change in what they do.
 **Model:** `opusplan` — needs a decision on pace and scope, not code
 **Nightly:** no
 
@@ -7535,6 +7536,11 @@ export; and the procedure is written where a panicking human will find it
 **Careful:** the restore target must be impossible to confuse with production.
 The `--yes`-outside-localhost guard on `npm run seed` exists for this class of
 mistake; a restore script needs the same posture.
+**T-157a (2026-12-23, PR #458):** the old backups had lost their ObjectIds, dates and
+indexes, so they would not have worked. `backup:db` now keeps everything, and
+`npm run restore:db` puts a copy in an empty database; CI does the round trip and
+[the runbook](docs/runbooks/restore-database.md) explains it. Left: the owner takes a
+fresh backup of production and rehearses one real restore, and the same for ImageKit.
 **Model:** `sonnet` · **Nightly:** no (runs against real infrastructure)
 
 ### [x] T-158 · Screenshots are taken but never compared — the T-100 class of bug can still ship
@@ -8338,8 +8344,8 @@ returns `userId`, `approved` or the schedule internals.
 - `public/images/hero/hero-image.png` is 4.4 MB in the repo.
 - The landing footer says "© 2025": moved to T-192.
 **Done when:** each is fixed with a before/after screenshot in both themes.
-**Checked 2026-12-23:** two points are left. The watermark on `snacks.webp` is still there,
-faint, after T-180 shrank the file. The hero image is in PR #453, still open.
+**Checked 2026-12-23:** one point is left: the watermark on `snacks.webp` is still there,
+faint, after T-180 shrank the file. The hero image is done (PR #453).
 **Model:** `sonnet` · **Nightly:** no
 
 ### [ ] T-186 · `CLAUDE.md` states things the code no longer does
@@ -8449,21 +8455,29 @@ count of `sellers` by `userId` in production would show whether double submits
 left duplicate stores.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-198 · Seller forms never lose what was typed (T-195: R1, R2, R3, R5, R8, R16)
+### [x] T-198 · Seller forms never lose what was typed (T-195: R1, R2, R3, R5, R8, R16)
 **Done when:** the contracts in the T-195 document hold.
+**Done (2026-12-23, PR #456):** typed text survives a failed save, errors name the field,
+the screens work in English, and deleting a product asks first. Leftovers: T-205.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-199 · Sign-in forms survive failures and keep the destination (T-195: R6, R11, R19)
+### [x] T-199 · Sign-in forms survive failures and keep the destination (T-195: R6, R11, R19)
 **Done when:** the contracts in the T-195 document hold, and only addresses on our
 own site are accepted as a destination.
+**Done (2026-12-23, PR #455):** failures and lost connections say so, and only an address on
+our own site is accepted as the destination. Leftovers: T-206.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-200 · Lists: failures, keyboard, long names (T-195: R7, R10, R12, R15)
+### [x] T-200 · Lists: failures, keyboard, long names (T-195: R7, R10, R12, R15)
 **Done when:** the contracts in the T-195 document hold.
+**Done (2026-12-23, PR #459):** a list that fails says so and can be retried, each card is a
+real link, and long names are cut inside the card. Leftovers: T-204.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-201 · Shared controls with a keyboard and a screen reader (T-195: R9, R13, R17, R18)
+### [x] T-201 · Shared controls with a keyboard and a screen reader (T-195: R9, R13, R17, R18)
 **Done when:** the contracts in the T-195 document hold.
+**Done (2026-12-23, PR #461):** photos, the university list, the menu, the form error and
+the admin's switches work with the keyboard and have names. Leftovers: T-204, T-205.
 **Model:** `opus` · **Nightly:** no
 
 ### [ ] T-202 · Four product decisions from the walkthrough
@@ -8477,6 +8491,37 @@ T-195 document.
   do not remember it.
 - **O4** A product may cost zero and shows `$ 0`. Show "Gratis", or require a price.
 **Model:** `opusplan` · **Nightly:** no
+
+### [x] T-203 · Check the open entries of this file against the code
+**Done (2026-12-23, PR #460):** three entries closed, and the stale ones corrected with
+their evidence. The PR body has the proposed text for T-186 and the split plan for T-138.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-204 · Closed dialogs, and what T-200 and T-201 left
+**Why:** a closed daisyUI dialog is only faded, so its buttons still take Tab stops.
+Also R14: the last schedule row stays under the contact bar on a phone.
+**Done when:** Tab never lands on something invisible, and R14's contract holds.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-205 · Seller forms, second pass
+**Why:** saving while a photo uploads sends the form without it, and a switch that
+fails says nothing.
+**Done when:** the form waits for the photo, and a failed switch goes back and says so.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-206 · Signing in keeps the place and the language
+**Why:** the gate always sends to the Spanish login, and four other redirects forget
+the page the person was on.
+**Done when:** a visitor to `/en/...` sees the English login and returns to that page.
+The set of protected routes does not change.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-207 · Agent previews use up Vercel's daily deployments
+**Why:** the Hobby plan allows 100 a day. On 2026-12-23 previews of agent branches
+spent them in under four hours, and Vercel then refused every new deployment.
+**Done when:** the owner accepts or rejects PR #463, which stops automatic previews
+for `agent/**` except `agent/develop`.
+**Model:** `sonnet` · **Nightly:** no
 
 ---
 
