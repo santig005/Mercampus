@@ -8,11 +8,7 @@ const config = [
     // deleted; everywhere else the rules are errors.
     files: [
       'src/app/antojos/game/page.jsx',
-      'src/components/Carousel.jsx',
-      'src/components/CarouselModal.jsx',
       'src/components/products/ProductGridFavorite.jsx',
-      'src/components/products/ProductModal.jsx',
-      'src/components/seller/index/SellerModal.jsx',
     ],
     rules: {
       'react-hooks/set-state-in-effect': 'warn',

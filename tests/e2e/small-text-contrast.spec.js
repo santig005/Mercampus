@@ -4,15 +4,6 @@ import { lowContrastText } from './low-contrast.js';
 
 // T-213. Finding 14 of T-209: the smallest text was also the palest.
 
-// Still under 4.5:1, each in a file another task was changing. See
-// docs/audits/t-213/README.md.
-const KNOWN = [
-  // The store's slogan on its own page (SellerPage.jsx).
-  '.text-primary.bg-primary\\/10',
-  // The links under the login and sign-up forms.
-  'form ~ * .text-primary, form .text-primary',
-];
-
 const paths = () => [
   '/',
   '/antojos',
@@ -34,7 +25,7 @@ for (const theme of ['light', 'dark']) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('.loading')).toHaveCount(0);
       // Polled: the landing's text fades in.
-      await expect.poll(() => page.evaluate(lowContrastText, KNOWN), { message: path }).toEqual([]);
+      await expect.poll(() => page.evaluate(lowContrastText), { message: path }).toEqual([]);
     }
   });
 }

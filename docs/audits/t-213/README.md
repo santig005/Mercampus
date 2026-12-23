@@ -38,16 +38,13 @@ Each is in a file another task was changing.
 
 | Text | Contrast | File |
 | --- | --- | --- |
-| Slogan on the store's page and pop-up | 2.28 light | `SellerPage.jsx`, `SellerModal.jsx` (T-215) |
-| Links "Recupérala", "Crea una", "Inicia sesión" | 2.67 light | `SignInForm.jsx`, `SignUpForm.jsx` (T-217) |
 | Placeholder of the category select | 4.06 light | `useReactSelectTheme.js` (T-217) |
 | "Visible" / "En pausa" | 2.11 light / 2.90 dark | `EditSellerForm.jsx` (T-188) |
 | "Aprobado" / "Pendiente" | 3.00 / 2.74, both themes | `admin/sellers/page.jsx` (T-188) |
 | "Universidad:" | 4.32 light | `admin/sellers/page.jsx` (T-188) |
 | Letter counter when rejecting a seller | 4.03 light | `RejectSellerDialog.jsx` (T-188) |
 
-`text-orange-700 dark:text-primary/90` fixes the slogans and the links; the `TONES` of
-`AvailabilityBadge.jsx` fix the states.
+The `TONES` of `AvailabilityBadge.jsx` fix the states.
 
 Not measured: text over a picture or a gradient, and the password recovery screens.
 

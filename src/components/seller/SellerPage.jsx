@@ -45,7 +45,7 @@ export default function SellerPage({ seller, products }) {
           {seller.slogan && (
             <p className='text-[14px] px-6 italic text-secondary'>
               &quot;
-              <span className='text-primary bg-primary/10 p-1 rounded-md mx-1 leading-8'>
+              <span className='text-orange-800 dark:text-primary bg-primary/10 p-1 rounded-md mx-1 leading-8'>
                 {seller.slogan}
               </span>
               &quot;
