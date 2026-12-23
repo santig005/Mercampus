@@ -26,7 +26,8 @@ export const SITE_URL = 'https://mercampus.vercel.app';
 // image, so every shared link that was not a product or a seller previewed
 // with a broken image. Only files that exist are declared now: the two
 // 512x512 icons public/manifest.json already uses, and favicon.ico (which is
-// a 512x512 PNG despite the extension; declared as what it is).
+// a PNG despite the extension; declared as what it is). T-208: 96x96, because
+// every first visit downloads it and at 512x512 it was 100 KB.
 //
 // icon512_rounded.png has transparent rounded corners - right for a browser
 // tab. icon512_maskable.png is the full-bleed orange square - right where the
@@ -34,7 +35,7 @@ export const SITE_URL = 'https://mercampus.vercel.app';
 // where transparent corners render as black or white.
 export const SITE_ICONS = {
   icon: [
-    { url: '/favicon.ico', sizes: '512x512', type: 'image/png' },
+    { url: '/favicon.ico', sizes: '96x96', type: 'image/png' },
     { url: '/icon512_rounded.png', sizes: '512x512', type: 'image/png' },
   ],
   shortcut: '/favicon.ico',
