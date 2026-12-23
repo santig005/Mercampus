@@ -410,3 +410,33 @@ test.describe('dialogs with the keyboard only (T-204)', () => {
     await expect(photo).toBeFocused();
   });
 });
+
+// T-204 (R14): the contact bar is fixed over the end of the page, which needs
+// that much room below its last row.
+test.describe('the schedule clears the contact bar (T-204)', () => {
+  for (const width of [360, 390]) {
+    for (const [name, path, dialog] of [
+      ['product page', `/antojos/${PRODUCT_ID}`, '#product_modal'],
+      ['seller page', `/antojos/sellers/${SELLER_ID}`, '#seller_page'],
+      ['product dialog', `/antojos?producto=${PRODUCT_ID}`, '#product_modal_stack'],
+      ['seller dialog', `/antojos?vendedor=${SELLER_ID}`, '#seller_modal_stack'],
+    ]) {
+      test(`${name} at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 740 });
+        await page.goto(path);
+        const row = page.locator(`${dialog} tbody tr`).last();
+        const bar = page.locator(`${dialog} > .fixed`);
+        await expect(row).toBeVisible();
+        await expect
+          .poll(async () => {
+            await page
+              .locator(`${dialog} > .modal-box`)
+              .evaluate(box => box.scrollTo({ top: box.scrollHeight, behavior: 'instant' }));
+            const { y, height } = await row.boundingBox();
+            return (await bar.boundingBox()).y - (y + height);
+          })
+          .toBeGreaterThanOrEqual(0);
+      });
+    }
+  }
+});
