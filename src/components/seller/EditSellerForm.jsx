@@ -302,7 +302,7 @@ export default function EditSellerForm({ checklist }) {
                     </p>
                     <SubmitButton
                       type='button'
-                      className='btn-sm'
+                      className='btn-secondary btn-sm'
                       onClick={handleClearOverride}
                       busy={savingOverride}
                     >
@@ -315,7 +315,7 @@ export default function EditSellerForm({ checklist }) {
                       <SubmitButton
                         key={hours}
                         type='button'
-                        className='btn-sm'
+                        className='btn-secondary btn-sm'
                         onClick={() => handleSetOverride(hours)}
                         busy={savingOverride}
                       >

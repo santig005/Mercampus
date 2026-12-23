@@ -184,7 +184,7 @@ export default function ImageGrid({
 
         {/* Botón para agregar imagen */}
         {images.length < maxImages && (
-          <div className='relative w-full max-w-32 aspect-square border-2 border-dashed border-base-300 flex items-center justify-center rounded-md has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content'>
+          <div className='relative w-full max-w-32 aspect-square border-2 border-dashed border-base-content/55 flex items-center justify-center rounded-md has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content'>
             <label className={loading ? undefined : 'cursor-pointer'}>
               <span
                 className={`text-gray-500 dark:text-base-content/70 text-sm ${loading ? '' : 'font-medium'}`}
