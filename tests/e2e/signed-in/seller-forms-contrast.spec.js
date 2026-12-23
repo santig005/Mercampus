@@ -52,6 +52,22 @@ for (const theme of ['light', 'dark']) {
       }
     });
 
+    test('the selects and the university selector have a visible edge (T-210)', async ({
+      page,
+    }) => {
+      await page.goto('/antojos/product/add');
+      const selects = page.locator('.Selecciona__control');
+      await expect(selects).toHaveCount(2);
+      for (const select of await selects.all()) {
+        expect(await select.evaluate(edgeContrastInPage), 'select').toBeGreaterThanOrEqual(3);
+      }
+
+      await page.goto('/antojos/sellers/profile/edit');
+      const university = page.getByRole('button', { name: /^Universidad:/ });
+      await expect(university).toBeVisible();
+      expect(await university.evaluate(edgeContrastInPage), 'university').toBeGreaterThanOrEqual(3);
+    });
+
     test('the error dialog is aligned with its list on a phone', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('/antojos/product/add');
