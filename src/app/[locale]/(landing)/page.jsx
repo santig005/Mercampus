@@ -86,7 +86,7 @@ const InfoPage = () => {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href={registerHref} className="group inline-flex items-center px-8 py-4 bg-orange-500 text-white rounded-2xl text-lg font-semibold hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                <Link href={registerHref} className="group inline-flex items-center px-8 py-4 bg-orange-500 text-[#1a1108] rounded-2xl text-lg font-semibold hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
                   {t('hero.ctaPrimary')}
                   <FaArrowRight className="ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>

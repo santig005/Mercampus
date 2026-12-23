@@ -148,7 +148,7 @@ const ReportDialog = forwardRef(function ReportDialog({ targetType, targetId }, 
               onChange={e => setDetails(e.target.value)}
               disabled={status === 'submitting'}
             />
-            <div className='text-right text-xs text-base-content/60'>
+            <div className='text-right text-xs text-base-content/70'>
               {details.length}/{DETAILS_MAX}
             </div>
 
