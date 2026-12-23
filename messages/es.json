@@ -81,7 +81,9 @@
     "greetingHi": "Hola",
     "greetingTailWithName": "explora el marketplace",
     "greetingTailNoName": "Explora el marketplace",
-    "allHeading": "Todos"
+    "allHeading": "Todos",
+    "metaTitle": "Marketplace",
+    "metaDescription": "Ropa, tecnología, libros y más, a la venta por estudiantes de tu universidad. Busca por categoría y escríbele al vendedor por WhatsApp."
   },
   "SearchBox": {
     "placeholderAntojos": "Busca tu antojo más deseado",
@@ -359,7 +361,9 @@
     "startTimeLabel": "Hora Inicial",
     "endTimeLabel": "Hora Final",
     "addScheduleButton": "+ Agregar horario",
-    "saveSchedulesButton": "Guardar horarios"
+    "saveSchedulesButton": "Guardar horarios",
+    "loadError": "No pudimos cargar tus horarios. Siguen guardados: intenta de nuevo para editarlos.",
+    "retryButton": "Intentar de nuevo"
   },
   "SideBar": {
     "closeSidebar": "Cerrar menú lateral",

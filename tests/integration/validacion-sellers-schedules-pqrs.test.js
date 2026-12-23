@@ -273,6 +273,33 @@ describe('POST /api/schedules · schedule replacement', () => {
     expect(schedules[0].day).toBe(2); // Martes = indice 2 en daysES
   });
 
+  it('T-196: a failed insert keeps the schedule the seller had', async () => {
+    const stored = () => Schedule.find({ sellerId: ids.approvedSeller }).sort('_id').lean();
+    const before = await stored();
+    expect(before.length).toBeGreaterThan(0);
+
+    // Fails halfway: the first entry is already written.
+    const insertMany = Schedule.insertMany.bind(Schedule);
+    const spy = vi.spyOn(Schedule, 'insertMany').mockImplementationOnce(async docs => {
+      await insertMany(docs.slice(0, 1));
+      throw new Error('connection lost');
+    });
+
+    const response = await schedulesRoute.POST(
+      post({
+        sellerId: ids.approvedSeller,
+        schedules: [
+          { day: 'Martes', startTime: '09:00', endTime: '17:00' },
+          { day: 'Jueves', startTime: '09:00', endTime: '17:00' },
+        ],
+      })
+    );
+    spy.mockRestore();
+
+    expect(response.status).toBe(500);
+    expect(await stored()).toEqual(before);
+  });
+
   it("an empty array clears the seller's schedule", async () => {
     const response = await schedulesRoute.POST(
       post({ sellerId: ids.approvedSeller, schedules: [] })
