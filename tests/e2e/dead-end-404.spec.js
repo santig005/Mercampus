@@ -55,6 +55,11 @@ test.describe('dead ends 404 (T-90)', () => {
     `/antojos/sellers/${MISSING_ID}`,
     `/marketplace/${MISSING_ID}`,
     '/foo',
+    // T-41: the chat prototype is off unless CHAT_ENABLED=true, and this suite
+    // builds without it: neither the page nor the API may exist.
+    '/antojos/messages',
+    '/api/chat',
+    `/api/chat/${MISSING_ID}`,
   ]) {
     test(`${path} answers a real 404`, async ({ request }) => {
       expect((await request.get(path)).status()).toBe(404);
