@@ -30,7 +30,7 @@ export default function DetailActions({ type, item }) {
   };
 
   return (
-    <div className='flex flex-wrap gap-1.5 px-6'>
+    <div className='flex flex-wrap gap-1.5 pl-6 pr-4'>
       {type === 'seller' && item.instagramUser && (
         <a
           href={`https://www.instagram.com/_u/${item.instagramUser}`}
