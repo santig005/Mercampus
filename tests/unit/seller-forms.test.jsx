@@ -10,6 +10,8 @@ import en from '../../messages/en.json';
 import es from '../../messages/es.json';
 import AddProduct from '@/app/[locale]/antojos/product/add/page.jsx';
 import RegisterSeller from '@/app/[locale]/antojos/sellers/register/page.jsx';
+import PqrsForm from '@/app/antojos/pqrs/page.jsx';
+import InputFields from '@/components/auth/register/InputFields';
 import EditProductForm from '@/components/products/edit/EditProductForm';
 import EditSellerForm from '@/components/seller/EditSellerForm';
 import { SellerProvider, useSeller } from '@/context/SellerContext';
@@ -187,5 +189,77 @@ describe('R1 · text typed while a photo uploads', () => {
       paused: true,
       logo: PHOTO,
     });
+  });
+});
+
+describe('R2 · phone and price are told apart by type and name', () => {
+  it.each(['es', 'en'])('%s: a saved phone is shown and the profile can be saved', async locale => {
+    show(<EditSellerForm checklist={null} />, { locale });
+    expect(field('phoneNumber').value).toBe('(300) 123-4567');
+    expect(field('phoneNumber').form.checkValidity()).toBe(true);
+    save(MESSAGES[locale].EditSellerForm.saveButton);
+    await waitFor(() => expect(writes()).toHaveLength(1));
+  });
+
+  it.each(['es', 'en'])('%s: the price reads as pesos', locale => {
+    show(<AddProduct />, { locale });
+    type('price', '7000');
+    expect(field('price').value).toBe('$\u00a07.000');
+    expect(field('price').inputMode).toBe('numeric');
+  });
+
+  it.each(['es', 'en'])('%s: only the Instagram field shows the @', locale => {
+    show(<RegisterSeller />, { locale, seller: 'None' });
+    expect(screen.getAllByText('@')).toHaveLength(1);
+    expect(screen.getByText('@').parentElement.contains(field('instagramUser'))).toBe(true);
+  });
+
+  it('a label that mentions a price or a phone changes nothing', () => {
+    render(<InputFields title='Precio, Teléfono, Instagram' type='text' name='x' value='abc' onChange={() => {}} />);
+    expect(field('x').value).toBe('abc');
+    expect(screen.queryByText('@')).toBeNull();
+  });
+
+  it('a phone deleted to the last digit is empty in the form too', async () => {
+    show(<RegisterSeller />, { seller: 'None' });
+    type('phoneNumber', '3');
+    type('phoneNumber', '');
+    expect(field('phoneNumber').value).toBe('');
+  });
+});
+
+describe('R16 · a field shows the value it is given', () => {
+  const Field = props => <InputFields title='T' name='x' onChange={() => {}} {...props} />;
+
+  it.each([
+    ['text', 'hola', 'hola'],
+    ['textarea', 'hola', 'hola'],
+    ['tel', '3001234567', '(300) 123-4567'],
+  ])('%s', (kind, value, shown) => {
+    const { rerender } = render(<Field type={kind} value='' />);
+    rerender(<Field type={kind} value={value} />);
+    expect(field('x').value).toBe(shown);
+    rerender(<Field type={kind} value='' />);
+    expect(field('x').value).toBe('');
+  });
+
+  it('PQRS is empty after sending, inside and out', async () => {
+    render(<PqrsForm />);
+    type('email', 'a@b.co');
+    type('description', 'No carga');
+    fireEvent.submit(field('email').form);
+    await screen.findByText('Solicitud enviada correctamente.');
+    expect(field('email').value).toBe('');
+    expect(field('description').value).toBe('');
+  });
+
+  it('a stored description is decoded, a typed one is left as typed', () => {
+    show(<EditSellerForm checklist={null} />);
+    expect(field('description').value).toBe('Las de siempre');
+    // Both are valid JSON: decoding them would eat the space and the quotes.
+    for (const text of ['12 ', '"Las mejores"']) {
+      type('description', text);
+      expect(field('description').value).toBe(text);
+    }
   });
 });

@@ -35,11 +35,8 @@ const { router, sellerContext, signIn, signUp, setActive } = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'es',
-  useTranslations: () => (key, values) => {
-    // InputFields decides it is a phone field by its title.
-    if (key === 'phoneLabel') return 'Teléfono';
-    return values?.hours ? `${key}-${values.hours}` : key;
-  },
+  useTranslations: () => (key, values) =>
+    values?.hours ? `${key}-${values.hours}` : key,
 }));
 vi.mock('@formkit/auto-animate/react', () => ({ useAutoAnimate: () => [() => {}] }));
 vi.mock('@clerk/nextjs', () => ({
