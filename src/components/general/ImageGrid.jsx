@@ -11,8 +11,8 @@ export default function ImageGrid({
   nameFolder,
   title,
   maxImages,
-  // T-205: called with true when an upload starts and false when it ends, well
-  // or badly, so the form can wait for the photo.
+  // T-205: called with 'upload' or 'removal' when one starts and null when it
+  // ends, well or badly, so the form can wait for the photo.
   onUploadingChange,
 }) {
   // T-81: shared by the seller's forms, migrated and not; the root layout's
@@ -24,7 +24,11 @@ export default function ImageGrid({
   const [error, setError] = useState(null);
   const setUploading = uploading => {
     setLoading(uploading);
-    onUploadingChange?.(uploading);
+    onUploadingChange?.(uploading ? 'upload' : null);
+  };
+  const setRemoving = index => {
+    setRemovingIndex(index);
+    onUploadingChange?.(index === null ? null : 'removal');
   };
   // T-116b: the fileId each upload in this session returned, keyed by URL, and
   // sent on delete - ImageKit's search lags an upload by several seconds, so a
@@ -114,7 +118,7 @@ export default function ImageGrid({
   const handleRemoveImage = async (index) => {
     if (removingIndex !== null || loading) return;
     setError(null);
-    setRemovingIndex(index);
+    setRemoving(index);
     const imageUrl = images[index];
     logger.debug('imageUrl', imageUrl);
     try {
@@ -152,7 +156,7 @@ export default function ImageGrid({
       focusAfter.current = index;
       setError(t('deleteFailed'));
     } finally {
-      setRemovingIndex(null);
+      setRemoving(null);
     }
   };
 

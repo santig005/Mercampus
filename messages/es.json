@@ -305,6 +305,7 @@
     "imageAlt": "Imagen del producto {index}",
     "uploading": "Subiendo...",
     "waitForUpload": "Espera a que termine de subir la foto.",
+    "waitForRemoval": "Espera a que termine de quitarse la foto.",
     "add": "+ Agregar"
   },
   "UniGraphicSelector": {
