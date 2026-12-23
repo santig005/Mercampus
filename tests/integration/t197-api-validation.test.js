@@ -92,6 +92,11 @@ describe('T-197 · GET /api/sellers query', () => {
     expect(await names('?university=Universidad+EAFIT&section=antojos')).toEqual([
       'Arepas El Parche',
     ]);
+    // The seeded store sells in both sections.
+    expect(await names('?university=Universidad+EAFIT&section=marketplace')).toEqual([
+      'Arepas El Parche',
+    ]);
+    await Product.deleteMany({ section: 'marketplace' });
     expect(await names('?university=Universidad+EAFIT&section=marketplace')).toEqual([]);
     expect(await names('?university=Otra+Universidad&section=antojos')).toEqual([]);
   });
