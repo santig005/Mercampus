@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
+import { STORE_HOURS_CASES } from '../store-hours-cases.js';
 import {
   bogotaClock,
+  endOfBogotaDay,
   formatOpeningTime,
   isOpenAt,
   isOverrideActive,
   nextOpening,
+  openUntil,
+  openingChange,
   productAvailability,
+  storeAvailability,
 } from '@/lib/store-availability';
 
 // The seed's schedule: Mon/Wed 08:00-16:00, Fri 10:00-18:00.
@@ -161,14 +166,14 @@ describe('productAvailability (T-122)', () => {
 
   it('T-83: an active override makes an out-of-schedule product available', () => {
     const overrideUntil = new Date(MONDAY_8PM.getTime() + 60 * 60 * 1000);
-    expect(productAvailability(true, weekday, MONDAY_8PM, overrideUntil)).toEqual({
+    expect(productAvailability(true, weekday, MONDAY_8PM, { availabilityOverrideUntil: overrideUntil })).toEqual({
       state: 'available',
     });
   });
 
   it('T-83: an expired override behaves exactly like no override at all', () => {
     const overrideUntil = new Date(MONDAY_8PM.getTime() - 60 * 60 * 1000);
-    expect(productAvailability(true, weekday, MONDAY_8PM, overrideUntil)).toEqual({
+    expect(productAvailability(true, weekday, MONDAY_8PM, { availabilityOverrideUntil: overrideUntil })).toEqual({
       state: 'closed',
       nextOpening: { day: 3, startTime: '08:00' },
     });
@@ -176,16 +181,89 @@ describe('productAvailability (T-122)', () => {
 
   it('T-83: the product switch still wins over an active override', () => {
     const overrideUntil = new Date(MONDAY_8PM.getTime() + 60 * 60 * 1000);
-    expect(productAvailability(false, weekday, MONDAY_8PM, overrideUntil)).toEqual({
+    expect(productAvailability(false, weekday, MONDAY_8PM, { availabilityOverrideUntil: overrideUntil })).toEqual({
       state: 'off',
     });
   });
 
-  it('T-83: a missing overrideUntil (every seller before this field existed) behaves as before', () => {
+  it('T-83: a missing override (every seller before this field existed) behaves as before', () => {
     expect(productAvailability(true, weekday, MONDAY_8PM)).toEqual({
       state: 'closed',
       nextOpening: { day: 3, startTime: '08:00' },
     });
+  });
+});
+
+describe('storeAvailability (T-218)', () => {
+  it.each(STORE_HOURS_CASES)('$name', ({ now, schedules, store, status }) => {
+    expect(storeAvailability(schedules, now, store)).toEqual(status);
+    // A product switched on says what its store says.
+    expect(productAvailability(true, schedules, now, store)).toEqual(status);
+    expect(productAvailability(false, schedules, now, store)).toEqual({ state: 'off' });
+  });
+});
+
+describe('endOfBogotaDay (T-218)', () => {
+  it.each([
+    ['in the morning', '2024-01-03T15:00:00.000Z', '2024-01-04T05:00:00.000Z'],
+    ['at night, when UTC is already tomorrow', '2024-01-04T04:59:59.999Z', '2024-01-04T05:00:00.000Z'],
+    ['at midnight, a whole new day', '2024-01-04T05:00:00.000Z', '2024-01-05T05:00:00.000Z'],
+    ['on the last day of the year', '2024-12-31T20:00:00.000Z', '2025-01-01T05:00:00.000Z'],
+  ])('%s', (_name, now, end) => {
+    expect(endOfBogotaDay(new Date(now)).toISOString()).toBe(end);
+  });
+});
+
+describe('openingChange (T-218): the last thing the seller did wins', () => {
+  const now = MONDAY_10AM;
+  const soon = new Date(now.getTime() + 60 * 60 * 1000).toISOString();
+  const past = new Date(now.getTime() - 1000).toISOString();
+
+  it.each([
+    ['closing ends an opening', { closedForToday: true }, { closedUntil: new Date('2024-01-02T05:00:00.000Z'), availabilityOverrideUntil: null }],
+    ['reopening only ends the closing', { closedForToday: false }, { closedUntil: null }],
+    ['opening ends a closing', { availabilityOverrideUntil: soon }, { availabilityOverrideUntil: soon, closedUntil: null }],
+    ['cancelling an opening does not', { availabilityOverrideUntil: null }, { availabilityOverrideUntil: null }],
+    ['nor does an opening that already ended', { availabilityOverrideUntil: past }, { availabilityOverrideUntil: past }],
+    ['both at once: closed', { closedForToday: true, availabilityOverrideUntil: soon }, { closedUntil: new Date('2024-01-02T05:00:00.000Z'), availabilityOverrideUntil: null }],
+    ['neither: nothing changes', {}, {}],
+  ])('%s', (_name, asked, change) => {
+    expect(openingChange(asked, now)).toEqual(change);
+  });
+});
+
+describe('openUntil (T-218)', () => {
+  const at = (time, day = 1) => new Date(`2024-01-0${day}T${time}:00-05:00`);
+  const until = (schedules, now, store) => openUntil(schedules, now, store)?.toISOString();
+  const split = [
+    { day: 1, startTime: '08:00', endTime: '12:00' },
+    { day: 1, startTime: '12:00', endTime: '15:00' },
+    { day: 1, startTime: '17:00', endTime: '19:00' },
+  ];
+
+  it('the end of the slot, through slots that touch', () => {
+    expect(until(weekday, at('10:00'))).toBe(at('16:00').toISOString());
+    expect(until(split, at('10:00'))).toBe(at('15:00').toISOString());
+  });
+
+  it('the end of an extraordinary opening, or of the slot it runs into', () => {
+    expect(until([], at('20:00'), { availabilityOverrideUntil: at('21:30') })).toBe(
+      at('21:30').toISOString()
+    );
+    expect(until(split, at('16:00'), { availabilityOverrideUntil: at('18:00') })).toBe(
+      at('19:00').toISOString()
+    );
+    // Past midnight, into a slot of the next day.
+    const early = [{ day: 2, startTime: '00:30', endTime: '02:00' }];
+    expect(until(early, at('23:00'), { availabilityOverrideUntil: at('01:00', 2) })).toBe(
+      at('02:00', 2).toISOString()
+    );
+  });
+
+  it('null when the store is not open', () => {
+    expect(openUntil(weekday, at('20:00'))).toBeNull();
+    expect(openUntil(weekday, at('10:00'), { closedUntil: at('00:00', 2) })).toBeNull();
+    expect(openUntil([], at('10:00'))).toBeNull();
   });
 });
 

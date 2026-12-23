@@ -112,6 +112,19 @@ describe('GET /api/sellers/availability', () => {
     expect(seller.availability).toBe(true);
   });
 
+  it("a store closed for today stays closed inside its schedule (T-218)", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2024-01-01T15:00:00.000Z')); // Monday 10:00 in Bogotá, open
+
+    await Seller.findByIdAndUpdate(ids.approvedSeller, {
+      closedUntil: new Date('2024-01-02T05:00:00.000Z'),
+    });
+
+    const response = await availabilityRoute.GET(request(`Bearer ${CRON_SECRET}`));
+    expect(response.status).toBe(200);
+    expect((await Seller.findById(ids.approvedSeller)).availability).toBe(false);
+  });
+
   it('an expired override does not stop the cron from marking the seller closed', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2024-01-02T01:00:00.000Z')); // lunes 20:00 en Bogota, cerrado

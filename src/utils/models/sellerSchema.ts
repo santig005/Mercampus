@@ -63,6 +63,13 @@ const sellerSchema = new Schema(
       type: Date,
       default: null,
     },
+    // T-218: "Cerrar por hoy", the mirror of the field above: while it is in
+    // the future the store is closed, whatever its schedule says. Sellers from
+    // before it have no such field, which reads as "not closed": no migration.
+    closedUntil: {
+      type: Date,
+      default: null,
+    },
     phoneNumber: {
       type: Number,
       required: true,

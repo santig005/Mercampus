@@ -152,6 +152,8 @@
     "off": "No disponible",
     "noSchedule": "Consultar horario",
     "closed": "Cerrado ahora · abre {day} {hour}:{minute}",
+    "closedToday": "Cerrado por hoy",
+    "closedTodayOpens": "Cerrado por hoy · abre {day} {hour}:{minute}",
     "days": {
       "mon": "lun",
       "tue": "mar",

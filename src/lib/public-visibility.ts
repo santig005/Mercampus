@@ -26,8 +26,9 @@ export function publicSellerFilter() {
 // a few and hand the rest to SellerModal, so a product's seller needs them all. `phoneNumber` is on purpose: the
 // WhatsApp link is built from it in the browser. Left out: `userId` (the owner's
 // User document), the moderation and pause state (`approved`, `paused`),
-// `availabilityOverrideUntil`, `university` and the timestamps - nothing on
-// those screens reads them.
+// `availabilityOverrideUntil` and `closedUntil` (the badge is computed from them
+// and they stay here), `university` and the timestamps - nothing on those
+// screens reads them.
 export const PUBLIC_SELLER_FIELDS = [
   '_id',
   'businessName',
@@ -45,7 +46,7 @@ type PublicSellerField = (typeof PUBLIC_SELLER_FIELDS)[number];
  * T-184: a plain (lean or `.toObject()`) seller, reduced to the fields above.
  *
  * For the routes that need a private field first - `availabilityOverrideUntil`
- * for the availability badge, `university` for a filter - and so cannot leave
+ * and `closedUntil` for the availability badge, `university` for a filter - and so cannot leave
  * the trimming to the query. A field the document does not have stays absent.
  */
 export function toPublicSeller<T extends { [K in PublicSellerField]?: unknown }>(

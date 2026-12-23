@@ -68,8 +68,16 @@ const availabilityOverrideUntil = z
 // sign-up payload as narrow as it was. The ownership check for writing them
 // is the one PUT /api/sellers/[id] already runs (verifySellerId), the same
 // one every other field here goes through.
+//
+// `closedForToday` (T-218) is a request, not a field: openingChange() turns it
+// into `closedUntil`, so the end of the day is the server's to decide.
 export const updateSellerSchema = z
-  .object({ ...sellerFields, paused: z.boolean(), availabilityOverrideUntil })
+  .object({
+    ...sellerFields,
+    paused: z.boolean(),
+    availabilityOverrideUntil,
+    closedForToday: z.boolean(),
+  })
   .partial();
 
 // The `[id]` segment of a seller route, validated before it reaches Mongoose -

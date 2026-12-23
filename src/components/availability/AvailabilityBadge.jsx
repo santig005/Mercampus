@@ -38,9 +38,12 @@ const AvailabilityBadge = ({ availability, status }) => {
       case 'no-schedule':
         return t('noSchedule');
       case 'closed': {
+        // T-218: "por hoy", because the next opening can be a week away on this
+        // same weekday, and "ahora · abre mié" would read as today.
+        if (!resolved.nextOpening) return t('closedToday');
         const { day, startTime } = resolved.nextOpening;
         const { hour, minute } = formatOpeningTime(startTime);
-        return t('closed', { day: t(`days.${DAY_KEYS[day - 1]}`), hour, minute });
+        return t(resolved.closedToday ? 'closedTodayOpens' : 'closed', { day: t(`days.${DAY_KEYS[day - 1]}`), hour, minute });
       }
     }
   };
