@@ -546,6 +546,9 @@
     "home": "Hogar",
     "beauty": "Belleza"
   },
+  "SellerCard": {
+    "logoAlt": "Logo de {name}"
+  },
   "SellerProductsBySection": {
     "loadError": "No pudimos cargar los productos de este vendedor. Revisa tu conexión e intenta de nuevo.",
     "empty": "Este vendedor aún no tiene productos disponibles.",
@@ -554,6 +557,7 @@
   },
   "Carousel": {
     "goTo": "Ver foto {index}",
+    "enlarge": "Ampliar foto {index}",
     "close": "Cerrar foto"
   },
   "FormErrorModal": {

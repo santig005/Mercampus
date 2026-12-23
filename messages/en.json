@@ -546,6 +546,9 @@
     "home": "Home",
     "beauty": "Beauty"
   },
+  "SellerCard": {
+    "logoAlt": "{name} logo"
+  },
   "SellerProductsBySection": {
     "loadError": "We couldn't load this seller's products. Check your connection and try again.",
     "empty": "This seller has no products available yet.",
@@ -554,6 +557,7 @@
   },
   "Carousel": {
     "goTo": "View photo {index}",
+    "enlarge": "Enlarge photo {index}",
     "close": "Close photo"
   },
   "FormErrorModal": {

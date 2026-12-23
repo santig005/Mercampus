@@ -41,11 +41,21 @@ const show = (search = '') => {
 const lit = () => [...document.querySelectorAll('.category-active')].map(chip => chip.textContent);
 const choose = name => fireEvent.click(screen.getByRole('button', { name }));
 const type = value => fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+const box = () => screen.getByRole('textbox').value;
+// Back and Forward: the browser moves the address first, then tells the page.
+const travel = async search => {
+  await act(async () => {
+    window.history.replaceState(null, '', `/antojos${search}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await act(async () => go(search));
+};
 const wait = () => act(async () => vi.advanceTimersByTime(600));
 
 beforeEach(() => {
   vi.useFakeTimers();
   window.localStorage.clear();
+  window.history.replaceState(null, '', '/antojos');
   nav.push = vi.fn(go);
   nav.replace = vi.fn(go);
 });
@@ -91,6 +101,66 @@ describe('the lit category (T-200, R15)', () => {
     show();
     expect(nav.replace).toHaveBeenLastCalledWith('?category=Galletas');
     expect(lit()).toEqual(['Galletas']);
+  });
+});
+
+it('says which category is chosen (T-204)', () => {
+  const pressed = () =>
+    screen.getAllByRole('button', { pressed: true }).map(chip => chip.textContent);
+  show();
+  expect(pressed()).toEqual(['Todos']);
+  choose('Galletas');
+  expect(pressed()).toEqual(['Galletas']);
+});
+
+describe('Back and Forward with a search (T-204)', () => {
+  it('change the text of the box and push nothing', async () => {
+    show();
+    type('avena');
+    await wait();
+    expect(nav.push).toHaveBeenCalledTimes(1);
+
+    await travel('');
+    expect(box()).toBe('');
+    await wait();
+    await travel('?product=avena');
+    expect(box()).toBe('avena');
+    await wait();
+    expect(nav.push).toHaveBeenCalledTimes(1);
+  });
+
+  it('push nothing when the category changes too', async () => {
+    show('category=Galletas');
+    type('avena');
+    await wait();
+    await travel('?category=Frutas');
+    await wait();
+    expect(box()).toBe('');
+    expect(nav.search).toBe('category=Frutas');
+    expect(nav.push).toHaveBeenCalledTimes(1);
+  });
+
+  it('do not stop the same search from being typed again', async () => {
+    show();
+    type('avena');
+    await wait();
+    await travel('');
+    await wait();
+    type('avena');
+    await wait();
+    expect(nav.search).toBe('product=avena');
+    expect(nav.push).toHaveBeenCalledTimes(2);
+    type('');
+    await wait();
+    expect(nav.search).toBe('');
+  });
+
+  it('keep a text too short to be searched, such as after closing a dialog', async () => {
+    show();
+    type('a');
+    await wait();
+    await travel('');
+    expect(box()).toBe('a');
   });
 });
 

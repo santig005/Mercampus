@@ -63,6 +63,8 @@ export default function CategoryGrid({ section = 'antojos' }) {
       {currentCategoriesList.map(category => (
         <button
           key={category.name}
+          type='button'
+          aria-pressed={category.name === activeCategory}
           className={`btn ${
             category.name === activeCategory
               ? 'category-active'
