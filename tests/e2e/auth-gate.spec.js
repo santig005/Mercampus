@@ -16,12 +16,19 @@ const gatedRoutes = [
   '/antojos/sellers/register',
 ];
 
+// T-206: the login in the language of the page, set to come back to that page.
+async function expectLogin(page, login, wanted) {
+  await expect(page).toHaveURL(url => url.pathname === login);
+  const back = new URL(page.url()).searchParams.get('redirect_url');
+  expect(new URL(back, page.url()).pathname).toBe(wanted);
+}
+
 test.describe('the seller screens are gated (T-84)', () => {
   for (const route of gatedRoutes) {
     test(`${route} sends a visitor to the login`, async ({ page }) => {
       await page.goto(route);
 
-      await expect(page).toHaveURL(/auth\/login/);
+      await expectLogin(page, '/auth/login', route);
     });
   }
 });
@@ -49,7 +56,7 @@ test.describe('the gate covers locale-prefixed URLs too (T-81)', () => {
     }) => {
       await page.goto(`/en${route}`);
 
-      await expect(page).toHaveURL(/auth\/login/);
+      await expectLogin(page, '/en/auth/login', `/en${route}`);
     });
   }
 
@@ -113,8 +120,44 @@ test.describe('the gate covers locale-prefixed URLs too (T-81)', () => {
   test('the login preserves the locale it bounced you from', async ({ page }) => {
     await page.goto('/en/antojos/sellers/profile/edit');
 
-    await expect(page).toHaveURL(/auth\/login/);
+    await expect(page).toHaveURL(/\/en\/auth\/login/);
+    await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible();
     await expect(page).toHaveURL(/redirect_url=.*%2Fen%2Fantojos%2Fsellers%2Fprofile%2Fedit/);
+  });
+});
+
+// T-206: the ways to the login that do not go through the gate.
+test.describe('the login knows where the visitor was (T-206)', () => {
+  const product = `/antojos/${process.env.E2E_PRODUCT_ID}`;
+
+  for (const [prefix, name] of [
+    ['', 'Iniciar sesión'],
+    ['/en', 'Sign in'],
+  ]) {
+    test(`the header button on a product page (${prefix || 'es'})`, async ({ page }) => {
+      await page.goto(`${prefix}${product}`);
+
+      const href = await page
+        .getByRole('link', { name, exact: true })
+        .first()
+        .getAttribute('href');
+      await page.goto(href);
+
+      await expectLogin(page, `${prefix}/auth/login`, `${prefix}${product}`);
+    });
+
+    test(`the header button on the list, by pressing it (${prefix || 'es'})`, async ({ page }) => {
+      await page.goto(`${prefix}/antojos`);
+      await page.getByRole('link', { name, exact: true }).first().click();
+
+      await expectLogin(page, `${prefix}/auth/login`, `${prefix}/antojos`);
+    });
+  }
+
+  test('the sales panel, which gates itself', async ({ page }) => {
+    await page.goto('/antojos/sellers/panel');
+
+    await expectLogin(page, '/auth/login', '/antojos/sellers/panel');
   });
 });
 
@@ -157,11 +200,26 @@ test.describe('the auth forms (T-199)', () => {
 // generated the pattern" is a unit-test fact; "the URL does not serve the
 // panel" is this one.
 test.describe('the admin area is gated at every locale (T-81)', () => {
-  test('/admin/sellers sends a signed-out visitor to the login', async ({ page }) => {
-    await page.goto('/admin/sellers');
+  for (const [route, login] of [
+    ['/admin/sellers', '/auth/login'],
+    ['/admin/reports', '/auth/login'],
+    ['/en/admin/sellers', '/en/auth/login'],
+  ]) {
+    test(`${route} sends a signed-out visitor to the login`, async ({ page }) => {
+      await page.goto(route);
 
-    await expect(page).toHaveURL(/auth\/login/);
-  });
+      await expectLogin(page, login, route);
+    });
+  }
+
+  for (const route of ['/api/sellers/admin', '/api/reports/admin']) {
+    test(`${route} answers 401 instead of redirecting`, async ({ request }) => {
+      const response = await request.get(route, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(401);
+      expect(await response.json()).toEqual({ error: 'No autenticado.' });
+    });
+  }
 
   test('/en/admin/sellers does not serve the panel', async ({ page }) => {
     await page.goto('/en/admin/sellers');

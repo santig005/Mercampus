@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from './open-menu.js';
+
 // T-46 v1: /about is the only screen migrated to next-intl so far. This
 // walks it in both locales to prove the scaffolding (routing, middleware,
 // Clerk localization, locale switcher) actually works end to end.
@@ -430,12 +432,9 @@ test.describe('i18n on the seller profile zone (/antojos/sellers/[id], /antojos/
 // external contract, not a UI screen, and it is not in LOCALIZED_ROUTES on
 // purpose (see src/i18n/routing.ts and ROADMAP.md T-81).
 //
-// Only the wrapper copy this PR actually translated is asserted here -
-// heading, subtitle, field labels, submit button, the cross-link between
-// the two screens. The Clerk error dictionary and SignUpForm's verification
-// (OTP) modal are untouched (see the notes at the top of SignInForm.jsx /
-// SignUpForm.jsx) and are not walked here either, same scoping the seller
-// profile zone's own PR used for SellerPage.jsx's untranslated chrome.
+// The error messages, the code window and the recovery screen are walked in
+// both languages by tests/unit/auth-forms-screens.test.jsx (T-206): most of
+// them need an answer from Clerk that no test account can produce on demand.
 test.describe('i18n on the auth zone (/auth/login, /auth/register)', () => {
   test('login in Spanish (default, no prefix) - also Clerk\'s compiled-in redirect target', async ({
     page,
@@ -499,6 +498,16 @@ test.describe('i18n on the auth zone (/auth/login, /auth/register)', () => {
     await shot(page, '23-auth-register-en');
   });
 
+  // T-206: reached from the English login, where it used to open in Spanish.
+  test('password recovery in English', async ({ page }) => {
+    await page.goto('/en/auth/login');
+    await page.getByRole('button', { name: /Reset it/ }).click();
+
+    await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send verification code' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back to sign in' })).toBeVisible();
+  });
+
   // The cross-link between the two screens keeps the locale on a soft
   // navigation - same class of bug LOCALIZED_ROUTES/localizedHref exists to
   // prevent (see src/i18n/routing.ts).
@@ -545,14 +554,10 @@ test.describe('i18n on the auth zone (/auth/login, /auth/register)', () => {
 // page was still English, only fixed by a hard reload. A test that only
 // reads the URL cannot see that mismatch. These assert URL, <html lang>,
 // and rendered copy together, right after an internal (soft) navigation.
-const openSidebar = async page => {
-  await page.locator('label[for="my-dibujador"]').first().click();
-};
-
 test.describe('internal navigation keeps URL, <html lang>, and copy in sync (T-81)', () => {
   test('sidebar Marketplace link from English antojos stays in English', async ({ page }) => {
     await page.goto('/en/antojos');
-    await openSidebar(page);
+    await openMenu(page);
 
     await page.getByRole('link', { name: 'Marketplace', exact: true }).click();
 
@@ -563,7 +568,7 @@ test.describe('internal navigation keeps URL, <html lang>, and copy in sync (T-8
 
   test('sidebar Marketplace link from Spanish antojos stays in Spanish', async ({ page }) => {
     await page.goto('/antojos');
-    await openSidebar(page);
+    await openMenu(page);
 
     await page.getByRole('link', { name: 'Marketplace', exact: true }).click();
 

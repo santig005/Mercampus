@@ -1,0 +1,89 @@
+import { NextResponse } from "next/server";
+import { connectDB } from "@/utils/connectDB";
+import { getClerkUserId, verifySellerId } from "@/utils/lib/auth";
+import { sellerIdSchema, updateSellerSchema } from "@/lib/validators/seller";
+import { errorResponse, invalidPayload } from "@/lib/api-response";
+import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
+import { getPublicSeller } from '@/server/sellers/getPublicSeller';
+import { Seller } from "@/utils/models/sellerSchema";
+
+// T-112b: extractAuthHeader() used to sit here - never called, and it logged
+// the request's Authorization header (a Bearer token) at debug level. Deleted.
+
+// T-170: public, unauthenticated. This used to accept an email in place of
+// the id (`params.id.includes('@')`), look the user up by it and return
+// their shop - so anyone could ask "does this email have a store on
+// Mercampus?" and get the store back, which also made "User not found" vs
+// "Seller not found" an oracle for whether an email is registered at all.
+// Its only client, getSellerByEmail(), was deleted in T-112b with no
+// reference anywhere; SellerPage, the one caller left, passes an id. The id
+// is now validated like every other param (400, not a 500 carrying the
+// CastError), and a 500 no longer echoes error.message.
+//
+// Visibility is unchanged on purpose: this still returns a pending seller,
+// because the admin reviews pending sellers on their public page
+// (/admin/sellers links there) - see ROADMAP.md T-170.
+//
+// T-136: it stays public (SellerPage and the seller modal call it for
+// signed-out buyers), but answers with PUBLIC_SELLER_FIELDS instead of the
+// whole document, which carried the owner's `userId` and the moderation state.
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+    const parsedId = sellerIdSchema.safeParse((await params).id);
+    if (!parsedId.success) {
+      return invalidPayload(parsedId.error);
+    }
+
+    try {
+        await connectDB();
+
+        const seller = await getPublicSeller(parsedId.data);
+
+        if (!seller) {
+          return NextResponse.json({ error: "Seller not found" }, { status: 404 });
+        }
+
+        return NextResponse.json({ seller }, { status: 200 });
+      } catch (error) {
+        return errorResponse(error, '[GET /api/sellers/[id]]');
+      }
+}
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await enforceRateLimit(req, 'sellerUpdate');
+  if (limited) return limited;
+
+  // T-197: only an id. It also took the owner's email, which no caller sent
+  // (T-170 did the same for the GET).
+  const parsedId = sellerIdSchema.safeParse((await params).id);
+  if (!parsedId.success) {
+    return invalidPayload(parsedId.error);
+  }
+
+  try {
+      await connectDB();
+
+      // Identity first, so a request without a session gets a 401 and not
+      // the 400 of a malformed body. Ownership is checked below.
+      await getClerkUserId();
+
+      const parsed = updateSellerSchema.safeParse(await req.json());
+      if (!parsed.success) {
+        return invalidPayload(parsed.error);
+      }
+
+      await verifySellerId(parsedId.data);
+      const seller = await Seller.findByIdAndUpdate(parsedId.data, parsed.data, {
+        new: true,
+      });
+
+      if (!seller) {
+          return NextResponse.json({ error: "Seller not found" }, { status: 404 });
+      }
+
+      return NextResponse.json({ seller }, { status: 200 });
+  }  catch (error) {
+    // T-141 (batch 2): used to answer `{ error: error.message }` for every
+    // status, including a 500 - the same leak `errorResponse()` exists to
+    // close (same as this file's GET, migrated separately in T-170).
+    return errorResponse(error, '[PUT /api/sellers/:id]');
+  }
+}

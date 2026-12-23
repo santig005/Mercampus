@@ -1,7 +1,8 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
+
+import { getErrorReporter } from '@/lib/error-reporter';
 
 import '../../public/css/main.css';
 
@@ -13,7 +14,7 @@ import '../../public/css/main.css';
 // wiring into next-intl given how rarely it should ever render.
 export default function GlobalError({ error }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    getErrorReporter()?.captureException(error);
   }, [error]);
 
   return (

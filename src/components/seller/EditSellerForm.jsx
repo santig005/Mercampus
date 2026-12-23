@@ -9,9 +9,11 @@ import { useRouter } from 'next/navigation';
 import Loading from '@/components/general/Loading';
 import ToggleSwitch from '@/components/availability/ToggleSwitch';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
+import SwitchError from '@/components/availability/SwitchError';
 import FormAlert from '@/components/general/FormAlert';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
+import UploadWaitNote from '@/components/general/UploadWaitNote';
 import { useSeller } from '@/context/SellerContext';
 import { useCheckSeller } from '@/context/SellerContext';
 import UniGraphicSelector from '@/components/university/UniGraphicSelector';
@@ -47,9 +49,13 @@ export default function EditSellerForm({ checklist }) {
   const [error, setError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [savingAvailability, setSavingAvailability] = useState(false);
   const [availabilityFailed, setAvailabilityFailed] = useState(false);
+  const [savingPaused, setSavingPaused] = useState(false);
+  const [pausedFailed, setPausedFailed] = useState(false);
   const [savingOverride, setSavingOverride] = useState(false);
+  const [overrideFailed, setOverrideFailed] = useState(false);
   const router = useRouter();
   const {
     seller: dataSeller,
@@ -92,7 +98,7 @@ export default function EditSellerForm({ checklist }) {
   // relative browser fetch and Clerk's session cookie identifies the caller.
   const handleSubmit = async e => {
     e.preventDefault();
-    if (saving) return;
+    if (saving || uploading) return;
     setSaving(true);
     setError(null);
     try {
@@ -147,6 +153,7 @@ export default function EditSellerForm({ checklist }) {
   // `seller` in sync too, or the next full-form submit would send back the
   // pre-toggle value.
   const handleSellerPaused = async () => {
+    if (savingPaused) return;
     const next = !sellerPaused;
     const applyPaused = paused => {
       setSellerPaused(paused);
@@ -154,13 +161,17 @@ export default function EditSellerForm({ checklist }) {
       setDataSeller(prev => ({ ...prev, paused }));
     };
 
+    setSavingPaused(true);
+    setPausedFailed(false);
     applyPaused(next);
     try {
       await updateSeller(seller._id, { paused: next });
     } catch (error) {
       applyPaused(!next);
+      setPausedFailed(true);
       logger.error('Error updating seller pause mode:', error);
     }
+    setSavingPaused(false);
   };
 
   // T-83. Same optimistic-with-rollback shape as handleSellerPaused: a plain
@@ -173,36 +184,27 @@ export default function EditSellerForm({ checklist }) {
     setDataSeller(prev => ({ ...prev, availabilityOverrideUntil: until }));
   };
 
-  const handleSetOverride = async hours => {
+  const saveOverride = async until => {
     if (savingOverride) return;
     setSavingOverride(true);
+    setOverrideFailed(false);
     const previous = overrideUntil;
-    const until = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
 
     applyOverride(until);
     try {
       await updateSeller(seller._id, { availabilityOverrideUntil: until });
     } catch (error) {
       applyOverride(previous);
-      logger.error('Error setting extraordinary availability:', error);
+      setOverrideFailed(true);
+      logger.error('Error updating extraordinary availability:', error);
     }
     setSavingOverride(false);
   };
 
-  const handleClearOverride = async () => {
-    if (savingOverride) return;
-    setSavingOverride(true);
-    const previous = overrideUntil;
+  const handleSetOverride = hours =>
+    saveOverride(new Date(Date.now() + hours * 60 * 60 * 1000).toISOString());
 
-    applyOverride(null);
-    try {
-      await updateSeller(seller._id, { availabilityOverrideUntil: null });
-    } catch (error) {
-      applyOverride(previous);
-      logger.error('Error clearing extraordinary availability:', error);
-    }
-    setSavingOverride(false);
-  };
+  const handleClearOverride = () => saveOverride(null);
 
   const overrideActive = Boolean(overrideUntil) && new Date(overrideUntil) > new Date();
 
@@ -238,13 +240,11 @@ export default function EditSellerForm({ checklist }) {
                   <ToggleSwitch
                     isOn={sellerAvailability}
                     onToggle={() => handleSellerAvailability()}
+                    label={t('availabilityHeading')}
+                    disabled={savingAvailability}
                   />
                 </div>
-                {availabilityFailed && (
-                  <p role='alert' className='alert alert-error p-3 text-sm text-left'>
-                    {t('availabilityError')}
-                  </p>
-                )}
+                {availabilityFailed && <SwitchError>{t('availabilityError')}</SwitchError>}
               </div>
 
               {/* T-71. Separate from the availability row above on purpose:
@@ -253,24 +253,29 @@ export default function EditSellerForm({ checklist }) {
                   switch tracks visibility (green = listed) rather than the
                   pause itself, to keep the same colour meaning as the toggle
                   right above it. */}
-              <div className='flex justify-between items-center gap-4 p-2 bg-base-100 rounded shadow-md'>
-                <div className='pr-2'>
-                  <h3>{t('visibilityHeading')}</h3>
-                  <p
-                    className={`text-sm font-semibold ${
-                      sellerPaused ? 'text-[#CF0303]' : 'text-[#03CF30]'
-                    }`}
-                  >
-                    {sellerPaused ? t('visibilityPaused') : t('visibilityVisible')}
-                  </p>
-                  <p className='text-xs text-gray-500 dark:text-base-content/70'>
-                    {t('visibilityHint')}
-                  </p>
+              <div className='flex flex-col gap-2 p-2 bg-base-100 rounded shadow-md'>
+                <div className='flex justify-between items-center gap-4'>
+                  <div className='pr-2'>
+                    <h3>{t('visibilityHeading')}</h3>
+                    <p
+                      className={`text-sm font-semibold ${
+                        sellerPaused ? 'text-[#CF0303]' : 'text-[#03CF30]'
+                      }`}
+                    >
+                      {sellerPaused ? t('visibilityPaused') : t('visibilityVisible')}
+                    </p>
+                    <p className='text-xs text-gray-500 dark:text-base-content/70'>
+                      {t('visibilityHint')}
+                    </p>
+                  </div>
+                  <ToggleSwitch
+                    isOn={!sellerPaused}
+                    onToggle={() => handleSellerPaused()}
+                    label={t('visibilityHeading')}
+                    disabled={savingPaused}
+                  />
                 </div>
-                <ToggleSwitch
-                  isOn={!sellerPaused}
-                  onToggle={() => handleSellerPaused()}
-                />
+                {pausedFailed && <SwitchError>{t('visibilityError')}</SwitchError>}
               </div>
 
               {/* T-83. Separate row from "Mi disponibilidad" above: that one
@@ -297,7 +302,7 @@ export default function EditSellerForm({ checklist }) {
                     </p>
                     <SubmitButton
                       type='button'
-                      className='btn-sm'
+                      className='btn-secondary btn-sm'
                       onClick={handleClearOverride}
                       busy={savingOverride}
                     >
@@ -310,7 +315,7 @@ export default function EditSellerForm({ checklist }) {
                       <SubmitButton
                         key={hours}
                         type='button'
-                        className='btn-sm'
+                        className='btn-secondary btn-sm'
                         onClick={() => handleSetOverride(hours)}
                         busy={savingOverride}
                       >
@@ -319,6 +324,7 @@ export default function EditSellerForm({ checklist }) {
                     ))}
                   </div>
                 )}
+                {overrideFailed && <SwitchError>{t('overrideError')}</SwitchError>}
               </div>
 
               <InputFields
@@ -381,12 +387,14 @@ export default function EditSellerForm({ checklist }) {
                 nameFolder='sellerlogos'
                 title={t('logoTitle')}
                 maxImages={1}
+                onUploadingChange={setUploading}
               />
 
-              <div className='flex justify-end'>
-                <SubmitButton className='btn-primary' busy={saving}>
+              <div className='flex flex-col items-end'>
+                <SubmitButton className='btn-primary' busy={saving} disabled={uploading}>
                   {t('saveButton')}
                 </SubmitButton>
+                <UploadWaitNote uploading={uploading} />
               </div>
             </div>
           </form>

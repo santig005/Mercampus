@@ -15,8 +15,11 @@ function useDebounce(value, delay) {
     return () => clearTimeout(handler);
   }, [value, delay]);
 
-  return debouncedValue;
+  return [debouncedValue, setDebouncedValue];
 }
+
+// What a text asks for: a single letter searches nothing.
+const searchFor = text => (text.length >= 2 ? text : '');
 
 // T-88 (audit finding F21): the placeholder used to be hardcoded to the
 // antojos copy, so /marketplace asked for "tu antojo mas deseado" too. The
@@ -47,7 +50,7 @@ export default function SearchBox({ section = 'antojos' }) {
   // search would silently switch the filter back to "both".
   const availability = searchParams.get('availability') || '';
 
-  const debouncedSearchValue = useDebounce(search, 500);
+  const [debouncedSearchValue, setDebouncedSearchValue] = useDebounce(search, 500);
   const placeholder = t(PLACEHOLDER_KEYS[section] ?? PLACEHOLDER_KEYS.antojos);
 
   // The other half of F3. This effect rebuilds the query string from the
@@ -57,16 +60,39 @@ export default function SearchBox({ section = 'antojos' }) {
   // not read back: shared links and reloads both came back unfiltered.
   const hasMounted = useRef(false);
 
+  // T-204: Back and Forward bring their own search. The box takes its text, and
+  // keeps the value so the effect below does not push it again before
+  // `searchParams` has caught up. `null` once someone types.
+  const fromHistory = useRef(null);
+
+  useEffect(() => {
+    const followAddress = () => {
+      const product = new URLSearchParams(window.location.search).get('product') ?? '';
+      const follow = text => (searchFor(text) === product ? text : product);
+      fromHistory.current = product;
+      setSearch(follow);
+      setDebouncedSearchValue(follow);
+    };
+    window.addEventListener('popstate', followAddress);
+    return () => window.removeEventListener('popstate', followAddress);
+  }, [setDebouncedSearchValue]);
+
   useEffect(() => {
     if (!hasMounted.current) {
       hasMounted.current = true;
       return;
     }
 
+    // T-200: the address already says this. Pushing it again after every
+    // category click repeated the navigation, and the listing query with it.
+    const product = searchFor(debouncedSearchValue);
+    if (product === fromHistory.current) return;
+    if (product === (searchParams.get('product') ?? '')) return;
+
     const params = new URLSearchParams();
 
-    if (debouncedSearchValue.length >= 2) {
-      params.set('product', debouncedSearchValue);
+    if (product) {
+      params.set('product', product);
     }
 
     if (category) {
@@ -82,6 +108,9 @@ export default function SearchBox({ section = 'antojos' }) {
     }
 
     router.push(`?${params.toString()}`);
+    // Not `searchParams`: going back from a search changes only `product`, and
+    // reacting to that would push the search again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearchValue, category, sellerId, availability, router]);
 
   return (
@@ -94,7 +123,10 @@ export default function SearchBox({ section = 'antojos' }) {
         aria-label={placeholder}
         className='grow'
         value={search}
-        onChange={e => setSearch(e.target.value)}
+        onChange={e => {
+          fromHistory.current = null;
+          setSearch(e.target.value);
+        }}
         placeholder={placeholder}
       />
       <svg

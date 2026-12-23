@@ -40,8 +40,8 @@ let ids;
 
 beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
-  route = await import('@/app/api/schedules/[id]/route.js');
-  listRoute = await import('@/app/api/schedules/route.js');
+  route = await import('@/app/api/schedules/[id]/route');
+  listRoute = await import('@/app/api/schedules/route');
   ({ Seller } = await import('@/utils/models/sellerSchema'));
 }, 120_000);
 

@@ -44,10 +44,10 @@ let ids;
 // describe opened and closed its own, the second would be left with no db.
 beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
-  sellersRoute = await import('@/app/api/sellers/route.js');
-  sellerByIdRoute = await import('@/app/api/sellers/[id]/route.js');
-  schedulesRoute = await import('@/app/api/schedules/route.js');
-  pqrsRoute = await import('@/app/api/pqrs/route.js');
+  sellersRoute = await import('@/app/api/sellers/route');
+  sellerByIdRoute = await import('@/app/api/sellers/[id]/route');
+  schedulesRoute = await import('@/app/api/schedules/route');
+  pqrsRoute = await import('@/app/api/pqrs/route');
   ({ Seller } = await import('@/utils/models/sellerSchema'));
   ({ Schedule } = await import('@/utils/models/scheduleSchema'));
   ({ User } = await import('@/utils/models/userSchema'));

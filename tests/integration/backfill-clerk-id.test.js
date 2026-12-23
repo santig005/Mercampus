@@ -34,7 +34,7 @@ const crearUsuario = (email, extra = {}) =>
 beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
   ({ User } = await import('@/utils/models/userSchema'));
-  sellersRoute = await import('@/app/api/sellers/route.js');
+  sellersRoute = await import('@/app/api/sellers/route');
 }, 120_000);
 
 afterAll(async () => {

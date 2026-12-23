@@ -55,15 +55,23 @@ export function ModalStackProvider({ children }) {
   // GET /api/sellers/[id] on a cold load.
   const sellers = useRef(new Map());
 
+  // T-200: what had the focus when each open modal was opened, oldest first.
+  const openers = useRef([]);
+
+  const push = useCallback(target => {
+    openers.current.push({ id: target.id, element: document.activeElement, isNew: true });
+    pushModal(target);
+  }, []);
+
   const openProduct = useCallback(product => {
     products.current.set(product._id, product);
-    pushModal({ type: 'product', id: product._id });
-  }, []);
+    push({ type: 'product', id: product._id });
+  }, [push]);
 
   const openSeller = useCallback(seller => {
     sellers.current.set(seller._id, seller);
-    pushModal({ type: 'seller', id: seller._id });
-  }, []);
+    push({ type: 'seller', id: seller._id });
+  }, [push]);
 
   const close = useCallback(() => {
     if (window.history.state?.[OWN_ENTRY]) {
@@ -92,6 +100,7 @@ export function ModalStackProvider({ children }) {
         <ModalHost
           products={products}
           sellers={sellers}
+          openers={openers}
           openSeller={openSeller}
           close={close}
         />
@@ -137,10 +146,54 @@ const fetchProduct = id => fetchJson(`/api/products/${encodeURIComponent(id)}`);
 const fetchSeller = id =>
   fetchJson(`/api/sellers/${encodeURIComponent(id)}`).then(body => body?.seller ?? null);
 
-function ModalHost({ products, sellers, openSeller, close }) {
+// T-200: closing a modal returns the focus to what opened it. A <dialog> does
+// that by itself for a single one; product -> seller -> product swaps dialogs,
+// and by the time it is walked back the browser has lost track.
+//
+// Runs after the modals' own effects, so the right dialog is already open.
+function useReturnFocus(openers, currentId) {
+  const previousId = useRef(currentId);
+
+  useEffect(() => {
+    const closedId = previousId.current;
+    previousId.current = currentId;
+    if (closedId === currentId) return;
+
+    const newest = openers.current.at(-1);
+    if (newest?.isNew) {
+      newest.isNew = false;
+      return;
+    }
+
+    const index = openers.current.findLastIndex(({ id }) => id === closedId);
+    if (index === -1) return;
+    const [{ element }] = openers.current.splice(index);
+    element?.focus({ preventScroll: true });
+  }, [openers, currentId]);
+}
+
+function ModalHost({ products, sellers, openers, openSeller, close }) {
   const searchParams = useSearchParams();
-  const product = useCachedOrFetched(searchParams.get(PRODUCT_PARAM), products, fetchProduct);
-  const seller = useCachedOrFetched(searchParams.get(SELLER_PARAM), sellers, fetchSeller);
+  const productId = searchParams.get(PRODUCT_PARAM);
+  const sellerId = searchParams.get(SELLER_PARAM);
+  const product = useCachedOrFetched(productId, products, fetchProduct);
+  const seller = useCachedOrFetched(sellerId, sellers, fetchSeller);
+
+  // T-200: a seller stays in its closed dialog while a product opened from it
+  // is on top, so going back finds the same card, with nothing to load again.
+  const [lastSeller, setLastSeller] = useState(null);
+  const sellerBehind = productId ? lastSeller : null;
+  const shownSeller = seller.item ?? sellerBehind;
+  if (shownSeller !== lastSeller) setLastSeller(shownSeller);
+
+  // T-204: and a product stays while its seller is on top, so the button that
+  // opened the seller is still there to take the focus back.
+  const [lastProduct, setLastProduct] = useState(null);
+  const productBehind = sellerId ? lastProduct : null;
+  const shownProduct = product.item ?? productBehind;
+  if (shownProduct !== lastProduct) setLastProduct(shownProduct);
+
+  useReturnFocus(openers, productId ?? sellerId);
 
   // modal-url.ts keeps at most one of the two parameters in the URL, so at
   // most one of these is open.
@@ -148,12 +201,12 @@ function ModalHost({ products, sellers, openSeller, close }) {
     <>
       <ProductModal
         theKey='stack'
-        product={product.item}
+        product={shownProduct}
         open={product.ready}
         onClose={close}
         onOpenSeller={openSeller}
       />
-      <SellerModal seller={seller.item} open={seller.ready} onClose={close} />
+      <SellerModal seller={shownSeller} open={seller.ready} onClose={close} />
     </>
   );
 }

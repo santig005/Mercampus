@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { SignOutButton, useUser } from '@clerk/nextjs';
+import { useSignInHref, useSignUpHref } from '@/components/auth/useSignInHref';
 import SidebarBtn from '@/components/header/SidebarBtn';
 import ThemeToggle from '@/components/header/ThemeToggle';
 import { useSeller } from '@/context/SellerContext';
@@ -59,6 +60,8 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
   // src/app/antojos|marketplace layouts; the root NextIntlClientProvider
   // covers all four, so the unmigrated ones resolve to the default (Spanish).
   const t = useTranslations('SideBar');
+  const loginHref = useSignInHref();
+  const registerHref = useSignUpHref();
 
   // T-104: read from Clerk's publicMetadata, not from Mongo's `role` - T-12
   // retired that field as the source of truth for admin. Clerk exposes
@@ -71,7 +74,12 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
   const isAdmin = user?.publicMetadata?.role === 'admin';
 
   return (
-    <div className='drawer-side'>
+    // Closed, it is off-screen but its links would still take Tab stops. Hidden
+    // after the slide out (300ms), shown at once so it can receive focus.
+    <div
+      id='sidebar-menu'
+      className='drawer-side invisible transition-[visibility] duration-300 [.drawer-toggle:checked~&]:duration-0'
+    >
       <label
         htmlFor='my-dibujador'
         aria-label={t('closeSidebar')}
@@ -80,7 +88,7 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
       {/* T-73: dark:bg-base-200 - ver la nota sobre bg-primary en Layout.jsx,
           es el mismo caso (bg-primary rinde un blanco fijo por el override
           de main.css, no el naranja de marca). */}
-      <ul className={`menu text-base-content min-h-full w-72 p-4 ${topClassName} bg-primary dark:bg-base-200 flex flex-col justify-between`}>
+      <ul tabIndex={-1} className={`menu text-base-content min-h-full w-72 p-4 ${topClassName} bg-primary dark:bg-base-200 flex flex-col justify-between`}>
         <div className='mt-4 flex flex-col gap-2'>
           <li>
             <SidebarBtn
@@ -245,14 +253,14 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
             <li className='flex flex-col gap-2'>
               <SidebarBtn
                 text={t('signIn')}
-                goto='/auth/login'
+                goto={loginHref}
                 iconInactive={
                   <FaPersonWalkingDashedLineArrowRight className='size-5' />
                 }
               />
               <SidebarBtn
                 text={t('signUp')}
-                goto='/auth/register'
+                goto={registerHref}
                 iconInactive={<FaPersonWalkingLuggage className='size-5' />}
               />
             </li>

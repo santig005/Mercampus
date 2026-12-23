@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/nextjs';
+import { getErrorReporter } from '@/lib/error-reporter';
 
 type Level = 'debug' | 'info' | 'warn' | 'error' | 'silent';
 
@@ -50,26 +50,24 @@ function normalize(context: unknown): Context | undefined {
 }
 
 /**
- * T-60: error/warn also go to Sentry, but only when something upstream
- * actually called `Sentry.init()` (src/instrumentation.ts,
- * src/instrumentation-client.ts) - `Sentry.getClient()` is a plain read of
- * that module-level state, not a network call, so this is a no-op with no
- * DSN configured, which is every environment until T-60b. Takes the raw,
- * un-normalized context so an `Error` instance survives to reach
- * `captureException` instead of being flattened to a string first.
+ * T-60: error/warn also go to Sentry, when there is a DSN (see
+ * src/lib/error-reporter.ts). Takes the raw, un-normalized context so an
+ * `Error` instance survives to reach `captureException` instead of being
+ * flattened to a string first.
  */
 function reportToSentry(level: 'warn' | 'error', message: string, context: unknown) {
-  if (!Sentry.getClient()) return;
+  const reporter = getErrorReporter();
+  if (!reporter) return;
 
   if (level === 'warn') {
-    Sentry.addBreadcrumb({ category: 'log', level: 'warning', message, data: normalize(context) });
+    reporter.addBreadcrumb({ category: 'log', level: 'warning', message, data: normalize(context) });
     return;
   }
 
   if (context instanceof Error) {
-    Sentry.captureException(context, { extra: { message } });
+    reporter.captureException(context, { extra: { message } });
   } else {
-    Sentry.captureMessage(message, { level: 'error', extra: normalize(context) });
+    reporter.captureMessage(message, { level: 'error', extra: normalize(context) });
   }
 }
 

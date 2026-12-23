@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -18,6 +18,11 @@ const declaredPaths = [
 describe('site icons and share image (T-162)', () => {
   it.each(declaredPaths)('%s exists in public/', path => {
     expect(existsSync(join('public', path))).toBe(true);
+  });
+
+  // T-208: every first visit downloads it; it was 100 KB.
+  it('favicon.ico stays small', () => {
+    expect(statSync(join('public', SITE_ICONS.shortcut)).size).toBeLessThan(16 * 1024);
   });
 
   // manifest.json lists its own icons; they must exist too.

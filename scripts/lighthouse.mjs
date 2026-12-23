@@ -92,6 +92,7 @@ function printScores(directory) {
       SI: 'speed-index',
       TBT: 'total-blocking-time',
       CLS: 'cumulative-layout-shift',
+      weight: 'total-byte-weight',
     }).map(([name, id]) => `${name} ${audits[id]?.displayValue ?? '-'}`);
     console.log(`${new URL(url).pathname}: ${[...scores, ...metrics].join(', ')}`);
   }

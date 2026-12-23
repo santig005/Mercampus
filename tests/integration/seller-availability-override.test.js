@@ -40,7 +40,7 @@ const putSeller = (id, body) =>
 describe('T-83 · extraordinary availability override', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    sellerRoute = await import('@/app/api/sellers/[id]/route.js');
+    sellerRoute = await import('@/app/api/sellers/[id]/route');
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
 

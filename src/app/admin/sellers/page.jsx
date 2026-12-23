@@ -1,4 +1,5 @@
 'use client';
+import { signInHref } from '@/lib/auth-forms';
 import { logger } from '@/lib/logger';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSession } from '@clerk/nextjs';
@@ -16,6 +17,10 @@ export default function AdminSellersPage() {
   const [sellers, setSellers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // A failed approval or rejection: { sellerId, message }, shown on that
+  // seller's card. `error` is only for the list itself.
+  const [actionError, setActionError] = useState(null);
+  const [pendingId, setPendingId] = useState(null);
   const [parent] = useAutoAnimate();
   // T-155: the seller being rejected (reason dialog open) and the one whose
   // audit history is being shown. null = closed.
@@ -31,7 +36,7 @@ export default function AdminSellersPage() {
 
   useEffect(() => {
     if (isLoaded && !session) {
-      router.push('/auth/login');
+      router.push(signInHref(window.location.pathname + window.location.search));
       return;
     }
 
@@ -80,7 +85,10 @@ export default function AdminSellersPage() {
     }
   };
 
+  const nameOf = sellerId => sellers.find(seller => seller._id === sellerId)?.businessName;
+
   const handleSellerApproval = async (isOn, sellerId) => {
+    setActionError(null);
     // T-155: rejecting needs a reason (the API refuses one without it), so
     // turning an approved seller off opens the reason dialog instead of
     // writing straight away. Approving keeps the optimistic one-click path.
@@ -89,6 +97,7 @@ export default function AdminSellersPage() {
       return;
     }
 
+    setPendingId(sellerId);
     try {
       // Update local state first, for immediate feedback
       setSellers(prevSellers =>
@@ -111,7 +120,12 @@ export default function AdminSellersPage() {
           seller._id === sellerId ? { ...seller, approved: isOn } : seller
         )
       );
-      setError('Error al actualizar el estado del vendedor');
+      setActionError({
+        sellerId,
+        message: `No se pudo aprobar a ${nameOf(sellerId)}. Sigue pendiente. Inténtalo de nuevo.`,
+      });
+    } finally {
+      setPendingId(null);
     }
   };
 
@@ -127,7 +141,10 @@ export default function AdminSellersPage() {
       );
     } catch (error) {
       logger.error('Error rejecting seller:', error);
-      setError('Error al rechazar el vendedor');
+      setActionError({
+        sellerId,
+        message: `No se pudo rechazar a ${nameOf(sellerId)}. Sigue aprobado. Inténtalo de nuevo.`,
+      });
     } finally {
       setRejectSubmitting(false);
       setRejecting(null);
@@ -155,10 +172,16 @@ export default function AdminSellersPage() {
     router.push(`/antojos/sellers/${sellerId}`);
   };
 
+  // The card's real control is the link with the seller's name. A click on the
+  // rest of the card is only a shortcut, and the link has its own handler.
+  const handleSurfaceClick = (event, sellerId) => {
+    if (!event.target.closest('a')) handleSellerClick(sellerId);
+  };
+
   if (!isLoaded) {
     return (
       <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-infinity loading-lg bg-primary"></span>
+        <span className="loading loading-infinity loading-lg bg-primary-orange"></span>
       </div>
     );
   }
@@ -193,7 +216,7 @@ export default function AdminSellersPage() {
 
       {/* Error Message */}
       {error && (
-        <div className="alert alert-error mb-6">
+        <div role="alert" className="alert alert-error mb-6">
           <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -204,12 +227,12 @@ export default function AdminSellersPage() {
       {/* Loading State */}
       {loading && (
         <div className="flex justify-center py-12">
-          <span className="loading loading-infinity loading-lg bg-primary"></span>
+          <span className="loading loading-infinity loading-lg bg-primary-orange"></span>
         </div>
       )}
 
       {/* Sellers Grid */}
-      {!loading && !error && (
+      {!loading && (!error || sellers.length > 0) && (
         <>
           {sellers.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -234,7 +257,7 @@ export default function AdminSellersPage() {
                 {/* Header con fecha y estado - clickeable */}
                 <div 
                   className="flex justify-between items-center p-3 border-b border-base-300 hover:bg-base-200 transition-colors"
-                  onClick={() => handleSellerClick(seller._id)}
+                  onClick={(event) => handleSurfaceClick(event, seller._id)}
                 >
                   <div className="flex flex-col gap-1">
                     <span className="text-xs text-gray-500 dark:text-base-content/70">Registrado:</span>
@@ -253,9 +276,9 @@ export default function AdminSellersPage() {
                 {/* Seller Card - clickeable */}
                 <div 
                   className="p-3 hover:bg-base-200 transition-colors"
-                  onClick={() => handleSellerClick(seller._id)}
+                  onClick={(event) => handleSurfaceClick(event, seller._id)}
                 >
-                  <SellerCard seller={seller} />
+                  <SellerCard seller={seller} onOpen={() => handleSellerClick(seller._id)} />
                 </div>
 
                 {/* Footer con universidad y toggle - NO clickeable */}
@@ -276,11 +299,18 @@ export default function AdminSellersPage() {
                       Historial
                     </button>
                     <ToggleSwitch
+                      label={`Aprobación de ${seller.businessName}`}
+                      disabled={pendingId !== null}
                       isOn={seller.approved || false}
                       onToggle={() => handleSellerApproval(seller.approved, seller._id)}
                     />
                   </div>
                 </div>
+                {actionError?.sellerId === seller._id && (
+                  <p role="alert" className="alert alert-error rounded-t-none text-sm">
+                    {actionError.message}
+                  </p>
+                )}
               </div>
             );
           })}

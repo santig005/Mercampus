@@ -29,8 +29,8 @@ let ids;
 describe('validation at the edge', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productRoute = await import('@/app/api/products/[id]/route.js');
-    sellerRoute = await import('@/app/api/sellers/[id]/route.js');
+    productRoute = await import('@/app/api/products/[id]/route');
+    sellerRoute = await import('@/app/api/sellers/[id]/route');
     ({ Product } = await import('@/utils/models/productSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
@@ -141,7 +141,7 @@ describe('validation at the edge', () => {
 
   describe('query params', () => {
     it('400 if sellerId is not an ObjectId, instead of a 500 CastError', async () => {
-      const productsRoute = await import('@/app/api/products/route.js');
+      const productsRoute = await import('@/app/api/products/route');
 
       const response = await productsRoute.GET(
         new Request('http://localhost/api/products?sellerId=no-es-un-id')
@@ -153,7 +153,7 @@ describe('validation at the edge', () => {
     });
 
     it('a query with no params still returns the listing', async () => {
-      const productsRoute = await import('@/app/api/products/route.js');
+      const productsRoute = await import('@/app/api/products/route');
 
       const response = await productsRoute.GET(
         new Request('http://localhost/api/products')

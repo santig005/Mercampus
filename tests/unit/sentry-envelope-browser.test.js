@@ -24,6 +24,8 @@ beforeAll(async () => {
   window.SENTRY_RELEASE = { id: 'test-release' };
   Sentry = await import('@sentry/nextjs');
   await import('@/instrumentation-client');
+  // T-208: the SDK arrives after the page, not with it.
+  await vi.waitFor(() => expect(Sentry.getClient()).toBeDefined());
 });
 
 beforeEach(() => {

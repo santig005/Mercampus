@@ -35,8 +35,10 @@ const { router, sellerContext, signIn, signUp, setActive } = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'es',
-  useTranslations: () => (key, values) =>
-    values?.hours ? `${key}-${values.hours}` : key,
+  useTranslations: () =>
+    Object.assign((key, values) => (values?.hours ? `${key}-${values.hours}` : key), {
+      rich: key => key,
+    }),
 }));
 vi.mock('@formkit/auto-animate/react', () => ({ useAutoAnimate: () => [() => {}] }));
 vi.mock('@clerk/nextjs', () => ({
@@ -196,7 +198,7 @@ describe('T-194 · a write happens once per press', () => {
 
   it('photo delete', () => {
     render(<ImageGrid title='Fotos' initialImages={['/a.png', '/b.png']} onUpdateImages={() => {}} />);
-    const [first, second] = screen.getAllByRole('button', { name: '✕' });
+    const [first, second] = screen.getAllByRole('button', { name: 'remove' });
     fireEvent.click(first);
     expect(first.getAttribute('aria-busy')).toBe('true');
     fireEvent.click(first);
@@ -250,7 +252,7 @@ describe('T-194 · a write happens once per press', () => {
     signIn.create.mockImplementation(pending);
     const { container } = render(<ForgotPassword setForgotPassword={() => {}} />);
     fill(container, { 'input[type=email]': 'a@b.co' });
-    pressTwice('Enviar código de verificación');
+    pressTwice('sendCode');
     expect(signIn.create).toHaveBeenCalledTimes(1);
   });
 });
