@@ -29,10 +29,9 @@ const sellerSchema = new Schema(
     instagramUser: {
       type: String,
     },
-    // Open right now, per the seller's Schedule. Recomputed for every seller
-    // by the T-14 cron (GET /api/sellers/availability), so anything a human
-    // writes here is overwritten on the next run: it can't hold a multi-day
-    // absence. That's what `paused` below is for - see T-71.
+    // Open at the last run of the T-14 cron (GET /api/sellers/availability),
+    // its only writer since T-218. Up to an interval old, so no public badge
+    // reads it: they compute the answer (src/lib/store-availability.ts).
     availability: {
       type: Boolean,
       default: true,

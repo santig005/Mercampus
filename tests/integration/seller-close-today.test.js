@@ -110,6 +110,15 @@ describe('T-218 · "Cerrar por hoy"', () => {
     expect((await dates()).closedUntil).toBe(END_OF_DAY);
   });
 
+  it('a page from before it can still send `availability`, which changes nothing', async () => {
+    const response = await put({ availability: false });
+
+    expect(response.status).toBe(200);
+    const seller = await Seller.findById(ids.approvedSeller).lean();
+    expect(seller.availability).toBe(true);
+    expect((await dates()).closedUntil).toBeNull();
+  });
+
   it('only for the owner', async () => {
     session.userId = OTHER_SELLER;
     expect((await put({ closedForToday: true })).status).toBe(403);

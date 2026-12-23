@@ -14,7 +14,8 @@ const phoneNumber = z
   .refine(isNationalPhone, 'El teléfono debe tener 10 dígitos')
   .transform(Number);
 
-// userId, clerkId and approved are NOT declared: the server sets them.
+// userId, clerkId, approved and availability (T-218: the scheduled job writes
+// it) are NOT declared: the server sets them, and Zod drops what is sent.
 // `new Seller(body)` used to let the client send approved: true and
 // self-approve.
 const sellerFields = {
@@ -27,7 +28,6 @@ const sellerFields = {
   description: z.string().trim().max(2000, 'La descripción no puede superar 2000 caracteres').optional(),
   logo: z.string().url('El logo debe ser una URL').optional(),
   instagramUser: z.string().trim().max(60, 'El usuario de Instagram no puede superar 60 caracteres').optional(),
-  availability: z.boolean().optional(),
   phoneNumber,
   university: z
     .enum(universities as [string, ...string[]], {
