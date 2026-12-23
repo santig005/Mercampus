@@ -10,6 +10,9 @@ export default function ImageGrid({
   nameFolder,
   title,
   maxImages,
+  // T-205: called with true when an upload starts and false when it ends, well
+  // or badly, so the form can wait for the photo.
+  onUploadingChange,
 }) {
   // T-81: shared by the seller's forms, migrated and not; the root layout's
   // NextIntlClientProvider covers both, so the unmigrated ones get Spanish.
@@ -17,6 +20,10 @@ export default function ImageGrid({
   const [images, setImages] = useState(initialImages || []);
   const [loading, setLoading] = useState(false);
   const [removingIndex, setRemovingIndex] = useState(null);
+  const setUploading = uploading => {
+    setLoading(uploading);
+    onUploadingChange?.(uploading);
+  };
   // T-116b: the fileId each upload in this session returned, keyed by URL, and
   // sent on delete - ImageKit's search lags an upload by several seconds, so a
   // photo removed right after picking it would otherwise answer 404 and stay
@@ -51,7 +58,7 @@ export default function ImageGrid({
     // still fires onChange.
     event.target.value = '';
 
-    setLoading(true);
+    setUploading(true);
 
     // T-124a: Vercel rejects any request body over 4.5 MB before our route
     // handler runs, and a modern phone photo can easily be bigger than that.
@@ -66,7 +73,7 @@ export default function ImageGrid({
     }
 
     if (!uploadFile) {
-      setLoading(false);
+      setUploading(false);
       alert(t('tooLarge'));
       return;
     }
@@ -97,7 +104,7 @@ export default function ImageGrid({
       logger.error('Error uploading image:', error);
       alert(t('uploadFailed'));
     } finally {
-      setLoading(false);
+      setUploading(false);
     }
   };
 
@@ -177,7 +184,7 @@ export default function ImageGrid({
 
         {/* Botón para agregar imagen */}
         {images.length < maxImages && (
-          <div className='relative w-full max-w-32 aspect-square border-2 border-dashed border-base-300 flex items-center justify-center rounded-md has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content'>
+          <div className='relative w-full max-w-32 aspect-square border-2 border-dashed border-base-content/55 flex items-center justify-center rounded-md has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content'>
             <label className={loading ? undefined : 'cursor-pointer'}>
               <span
                 className={`text-gray-500 dark:text-base-content/70 text-sm ${loading ? '' : 'font-medium'}`}

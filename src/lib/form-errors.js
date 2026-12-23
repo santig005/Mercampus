@@ -37,3 +37,7 @@ export const labelFields = (fields, labels) => {
     return [{ field: label, message }];
   });
 };
+
+// What was said about one field, to show it on the field itself.
+export const messageFor = (name, fields) =>
+  fields?.find?.(({ field }) => field.split('.')[0] === name)?.message ?? null;

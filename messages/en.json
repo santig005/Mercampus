@@ -304,6 +304,7 @@
     "deleteFailed": "There was a problem deleting the image.",
     "imageAlt": "Product image {index}",
     "uploading": "Uploading...",
+    "waitForUpload": "Wait for the photo to finish uploading.",
     "add": "+ Add"
   },
   "UniGraphicSelector": {
@@ -324,6 +325,8 @@
     "sectionAntojos": "Antojos (Food products)",
     "sectionMarketplace": "Marketplace (Non-food products)",
     "categoryLabel": "Category",
+    "categoryPlaceholder": "Select one or more",
+    "categoryNoOptions": "No categories to show",
     "priceLabel": "Price",
     "pricePlaceholder": "Product price",
     "descriptionLabel": "Description",
@@ -344,6 +347,8 @@
     "yourBusinessFallback": "your business",
     "antojosSectionHeading": "Antojos ({count} products)",
     "marketplaceSectionHeading": "Marketplace ({count} products)",
+    "productError": "The availability of {name} could not be changed, so it stays as it was. Check your connection and try again.",
+    "sellerError": "Your availability could not be changed, so it stays as it was. Check your connection and try again.",
     "loadingProducts": "Loading products..."
   },
   "EditProductForm": {
@@ -358,6 +363,8 @@
     "pricePlaceholder": "Price",
     "availabilityLabel": "Availability",
     "categoryLabel": "Category",
+    "categoryPlaceholder": "Select one or more",
+    "categoryNoOptions": "No categories to show",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Description",
     "imagesTitle": "Product Images",
@@ -422,6 +429,8 @@
     "logoTitle": "Your Business Logo or a Photo of You",
     "saveButton": "Save Changes",
     "updateError": "There was a problem updating the seller profile.",
+    "visibilityError": "Your store's visibility could not be changed, so it stays as it was. Check your connection and try again.",
+    "overrideError": "The extraordinary opening could not be changed, so it stays as it was. Check your connection and try again.",
     "availabilityError": "Your availability could not be changed, so it stays as it was. Check your connection and try again."
   },
   "Schedule": {
@@ -434,6 +443,10 @@
     "tip1Between": "and",
     "tip1After": "🧐",
     "tip2": "The start time must be before the end time 🧐",
+    "rowLabel": "Schedule {index}",
+    "dayLabel": "Day",
+    "errorCheckRows": "Some schedules have errors. Check the ones marked below.",
+    "errorRow": "Error in schedule {index} ({field}): {message}",
     "errorSelectDay": "Error in schedule {index}: select a day.",
     "errorBothTimes": "Error in schedule {index}: both time fields must be filled in.",
     "errorStartTime": "Error in schedule {index}: the start time must be at or after 6:00 AM.",
