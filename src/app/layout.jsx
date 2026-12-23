@@ -1,4 +1,4 @@
-import { Montserrat } from 'next/font/google';
+import localFont from 'next/font/local';
 import { SellerProvider } from '@/context/SellerContext';
 import { UniversityProvider } from '@/context/UniversityContext';
 import { ClerkLoaded, ClerkLoading, ClerkProvider } from '@clerk/nextjs';
@@ -15,11 +15,19 @@ import { SITE_ICONS, SITE_OG_IMAGE, SITE_URL, titleMetadata } from '@/lib/metada
 import { APP_HOME } from '@/lib/app-home';
 import { buildOrganizationJsonLd, serializeJsonLd } from '@/lib/structured-data';
 
-const montserrat = Montserrat({
-  subsets: ['latin'],
+// T-171: self-hosted so no build depends on Google Fonts answering. One
+// variable file (latin, the same coverage Google served) for weights 400-700;
+// licence in src/fonts/OFL.txt. The fallback face is hand-written in
+// public/css/main.css: next/font/local would measure this file at its default
+// instance (weight 100) and size Arial too narrow.
+const montserrat = localFont({
+  src: '../fonts/montserrat-latin-wght-normal.woff2',
+  weight: '400 700',
+  style: 'normal',
   display: 'swap',
   preload: true,
-  weight: ['400', '500', '600', '700'],
+  adjustFontFallback: false,
+  fallback: ['Montserrat Fallback'],
 });
 
 export const metadata = {
