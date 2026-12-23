@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   authErrorMessage,
   safeRedirectPath,
+  splitFullName,
   withRedirect,
 } from '@/lib/auth-forms';
 
@@ -86,6 +87,23 @@ describe('withRedirect', () => {
 
   it.each([undefined, '', ['/a', '/b']])('leaves the link alone for %s', raw => {
     expect(withRedirect('/auth/login', raw)).toBe('/auth/login');
+  });
+});
+
+describe('splitFullName keeps every word', () => {
+  it.each([
+    ['Ana', 'Ana', ''],
+    ['Ana Gómez', 'Ana', 'Gómez'],
+    ['Ana Gómez Pérez', 'Ana', 'Gómez Pérez'],
+    ['Ana María Gómez Pérez', 'Ana María', 'Gómez Pérez'],
+    ['Ana María Gómez Pérez Ruiz', 'Ana María', 'Gómez Pérez Ruiz'],
+    ['Ana de la Hoz', 'Ana', 'de la Hoz'],
+    ['María del Mar Gómez Pérez', 'María del Mar', 'Gómez Pérez'],
+    ['  Ana   Gómez  ', 'Ana', 'Gómez'],
+    ['Ana de', 'Ana', 'de'],
+    ['', '', ''],
+  ])('%s', (full, firstName, lastName) => {
+    expect(splitFullName(full)).toEqual({ firstName, lastName });
   });
 });
 

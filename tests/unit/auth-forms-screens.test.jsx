@@ -244,3 +244,16 @@ describe('R11 · where people land', () => {
     expect(link.getAttribute('href')).toBe(`${path}?redirect_url=${encodeURIComponent(WANTED)}`);
   });
 });
+
+describe('R19 · full name', () => {
+  it('sends every word to Clerk', async () => {
+    signUp.create.mockReturnValue(new Promise(() => {}));
+    await STEPS['sign-up'].press({ name: 'Ana María Gómez Pérez' });
+    expect(signUp.create).toHaveBeenCalledWith({
+      firstName: 'Ana María',
+      lastName: 'Gómez Pérez',
+      emailAddress: 'a@b.co',
+      password: 'Abcdef123',
+    });
+  });
+});

@@ -21,6 +21,7 @@ import {
   authErrorCode,
   authErrorMessage,
   safeRedirectPath,
+  splitFullName,
   withRedirect,
 } from '@/lib/auth-forms';
 
@@ -115,8 +116,7 @@ export default function SignUpForm({ redirectUrl }) {
         return;
       }
       await signUp.create({
-        firstName: userName.split(' ')[0],
-        lastName: userName.split(' ')[1] || '',
+        ...splitFullName(userName),
         emailAddress,
         password,
       });

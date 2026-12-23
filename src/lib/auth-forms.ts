@@ -69,3 +69,34 @@ export const withRedirect = (href: string, raw: unknown): string =>
   typeof raw === 'string' && raw
     ? `${href}?redirect_url=${encodeURIComponent(raw)}`
     : href;
+
+const NAME_PARTICLE = /^(de|del|la|las|los|y)$/i;
+
+/**
+ * Splits a full name into Clerk's two fields without losing a word.
+ *
+ * Colombians usually write one or two given names and then two surnames, so
+ * four names or more start with two given names. Three are ambiguous ("Ana
+ * Gómez Pérez", "Ana María Gómez") and are read as one given name, which is
+ * what the greeting shows. Particles stay with the word they introduce:
+ * "Ana de la Hoz" is two names, not four.
+ */
+export function splitFullName(fullName: string): { firstName: string; lastName: string } {
+  const names: string[] = [];
+  let particles = '';
+  for (const word of fullName.split(/\s+/).filter(Boolean)) {
+    if (NAME_PARTICLE.test(word)) {
+      particles += `${word} `;
+    } else {
+      names.push(particles + word);
+      particles = '';
+    }
+  }
+  if (particles) names.push(particles.trim());
+
+  const given = names.length > 3 ? 2 : 1;
+  return {
+    firstName: names.slice(0, given).join(' '),
+    lastName: names.slice(given).join(' '),
+  };
+}
