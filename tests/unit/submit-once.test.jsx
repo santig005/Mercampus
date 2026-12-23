@@ -106,6 +106,9 @@ async function fillRequired(container) {
 const PRODUCT = { _id: 'p1', name: 'Arepa', price: 8000, description: 'Rica', category: ['Dulces'], images: ['/a.png'] };
 
 beforeEach(() => {
+  // jsdom has no showModal().
+  HTMLDialogElement.prototype.showModal = () => {};
+  HTMLDialogElement.prototype.close = () => {};
   vi.stubGlobal('fetch', vi.fn(pending));
   vi.stubGlobal('alert', vi.fn());
 });
@@ -174,7 +177,11 @@ describe('T-194 · a write happens once per press', () => {
     let fail;
     deleteProduct.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
     render(<EditProductForm product={PRODUCT} />);
-    pressTwice('deleteButton');
+    fireEvent.click(button('deleteButton'));
+    fireEvent.click(button('deleteConfirm'));
+    expect(button('deleteButton').getAttribute('aria-busy')).toBe('true');
+    expect(button('deleteButton').disabled).toBe(true);
+    fireEvent.click(button('deleteButton'));
     expect(deleteProduct).toHaveBeenCalledTimes(1);
     fail(new Error('500'));
     await waitFor(() => expect(button('deleteButton').disabled).toBe(false));

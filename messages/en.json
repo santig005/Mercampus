@@ -303,6 +303,10 @@
     "descriptionPlaceholder": "Description",
     "imagesTitle": "Product Images",
     "deleteButton": "Delete Product",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "It is removed from your store and you cannot get it back.",
+    "deleteConfirm": "Yes, delete",
+    "deleteCancel": "Cancel",
     "saveButton": "Save Changes",
     "updateError": "There was a problem updating the product.",
     "deleteError": "There was a problem deleting the product."

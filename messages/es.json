@@ -303,6 +303,10 @@
     "descriptionPlaceholder": "Descripción",
     "imagesTitle": "Imágenes del Producto",
     "deleteButton": "Eliminar Producto",
+    "deleteTitle": "¿Eliminar «{name}»?",
+    "deleteBody": "Se borra de tu tienda y no lo puedes recuperar.",
+    "deleteConfirm": "Sí, eliminar",
+    "deleteCancel": "Cancelar",
     "saveButton": "Guardar Cambios",
     "updateError": "Error al actualizar el producto.",
     "deleteError": "Error al eliminar el producto."

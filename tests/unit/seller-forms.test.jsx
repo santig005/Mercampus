@@ -416,3 +416,58 @@ describe('R3 · an error from the API uses the labels on screen', () => {
     expect(screen.getByLabelText('Nombre', { exact: true })).toBe(field('name'));
   });
 });
+
+describe('R8 · deleting a product asks first', () => {
+  // jsdom has no showModal(). The focus trap, Escape and the backdrop are the
+  // browser's and were checked in one; here Escape is its `close` event.
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+  afterEach(() => {
+    delete HTMLDialogElement.prototype.showModal;
+    delete HTMLDialogElement.prototype.close;
+  });
+
+  const deleteButton = t => screen.getByRole('button', { name: t.deleteButton });
+
+  it.each(['es', 'en'])('%s: names the saved product and starts on cancel', locale => {
+    const t = MESSAGES[locale].EditProductForm;
+    show(<EditProductForm product={PRODUCT} />, { locale });
+    type('name', 'Otra cosa');
+    fireEvent.click(deleteButton(t));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain('Arepa');
+    expect(dialog.textContent).not.toContain('Otra cosa');
+    expect(document.activeElement.textContent).toBe(t.deleteCancel);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['cancel', () => fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))],
+    ['Escape', () => act(() => screen.getByRole('dialog').close())],
+  ])('%s sends nothing and returns to the button', (_, leave) => {
+    show(<EditProductForm product={PRODUCT} />);
+    fireEvent.click(deleteButton(es.EditProductForm));
+    leave();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(deleteButton(es.EditProductForm));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('confirming sends exactly one DELETE', async () => {
+    show(<EditProductForm product={PRODUCT} />);
+    fireEvent.click(deleteButton(es.EditProductForm));
+    const confirm = screen.getByRole('button', { name: es.EditProductForm.deleteConfirm });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+    expect(writes()).toEqual([{ url: '/api/products/p1', method: 'DELETE', body: undefined }]);
+  });
+});

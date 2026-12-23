@@ -1,6 +1,6 @@
 'use client';
 import { logger } from '@/lib/logger';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { deleteProduct, updateProduct } from '@/services/productService';
@@ -15,6 +15,7 @@ import { getCategoriesBySection } from '@/utils/resources/categories';
 import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
 import FormAlert from '@/components/general/FormAlert';
 import RequiredMark from '@/components/general/RequiredMark';
+import ConfirmDialog from '@/components/modals/ConfirmDialog';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import Select from 'react-select';
@@ -44,6 +45,8 @@ export default function EditProductForm({ product: initialProduct }) {
   // null | 'save' | 'delete': one at a time, or a save could land on a product
   // that is being deleted.
   const [pending, setPending] = useState(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const deleteButtonRef = useRef(null);
   // T-119: fetchFromApi (browserApi.js) now attaches the failed response's
   // body to the thrown Error, so the per-field `fields` the API already
   // returns (see invalidPayload in src/lib/api-response.ts) can be shown
@@ -131,6 +134,7 @@ export default function EditProductForm({ product: initialProduct }) {
   const handleDeleteProduct = async () => {
     if (pending) return;
     setPending('delete');
+    setError(null);
     try {
       await deleteProduct(id);
       router.push(localizedHref('/antojos/sellers/products/edit', locale));
@@ -285,7 +289,8 @@ export default function EditProductForm({ product: initialProduct }) {
                 <SubmitButton
                   type='button'
                   className='btn-danger mr-4'
-                  onClick={handleDeleteProduct}
+                  ref={deleteButtonRef}
+                  onClick={() => setConfirmingDelete(true)}
                   busy={pending === 'delete'}
                   disabled={pending === 'save'}
                 >
@@ -301,6 +306,21 @@ export default function EditProductForm({ product: initialProduct }) {
               </div>
             </div>
           </form>
+          {confirmingDelete && (
+            <ConfirmDialog
+              title={t('deleteTitle', { name: initialProduct.name })}
+              body={t('deleteBody')}
+              confirmLabel={t('deleteConfirm')}
+              cancelLabel={t('deleteCancel')}
+              onConfirm={handleDeleteProduct}
+              onClose={() => {
+                setConfirmingDelete(false);
+                // By hand: Safari does not focus a button that is tapped, so
+                // the browser has nothing to go back to.
+                deleteButtonRef.current?.focus();
+              }}
+            />
+          )}
         </div>
       </div>
     </div>
