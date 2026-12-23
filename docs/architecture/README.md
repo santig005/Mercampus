@@ -32,19 +32,19 @@ flowchart LR
 
   app["<b>Mercampus</b><br/>Next.js web app"]
 
-  clerk["Clerk<br/>accounts, sessions, admin role"]
-  imagekit["ImageKit<br/>product photos, logos"]
   whatsapp["WhatsApp<br/>chat and payment agreement"]
   ga["Google Analytics<br/>and Tag Manager"]
+  clerk["Clerk<br/>accounts, sessions, admin role"]
+  imagekit["ImageKit<br/>product photos, logos"]
 
   buyer -->|"browses, reports"| app
   seller -->|"publishes products, sets hours"| app
   admin -->|"approves sellers, reads reports"| app
 
-  app --> clerk
-  app --> imagekit
   app -->|"deep link"| whatsapp
   app -->|"events"| ga
+  app --> clerk
+  app --> imagekit
 ```
 
 **What to notice:** the product ends at a WhatsApp link. There is no cart, no
