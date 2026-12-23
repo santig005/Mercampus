@@ -7,6 +7,7 @@ import messages from '../../messages/es.json';
 import EditProductsPage from '@/app/[locale]/antojos/sellers/products/edit/page.jsx';
 import { SellerProvider } from '@/context/SellerContext';
 import { getOwnProducts, updateProduct } from '@/services/productService';
+import { getSchedules } from '@/services/scheduleService';
 import { updateSeller } from '@/services/sellerService';
 
 const router = { push: vi.fn() };
@@ -16,6 +17,7 @@ vi.mock('@/services/productService', () => ({
   updateProduct: vi.fn(),
 }));
 vi.mock('@/services/sellerService', () => ({ updateSeller: vi.fn() }));
+vi.mock('@/services/scheduleService', () => ({ getSchedules: vi.fn() }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn() } }));
 
 const CLOSED = { state: 'closed', nextOpening: { day: 2, startTime: '06:38' } };
@@ -50,12 +52,13 @@ const show = async () => {
 
 const card = () => within(screen.getByText('Arepa').closest('a'));
 const productSwitch = () => screen.getByRole('checkbox', { name: /Arepa/ });
-const sellerSwitch = () => screen.getByRole('checkbox', { name: /El Parche/ });
-const sellerBadge = () =>
-  within(screen.getByRole('heading', { name: 'Mi disponibilidad' }).parentElement);
+const closeStore = () => screen.getByRole('button', { name: messages.StoreToday.close });
+const reopenStore = () => screen.getByRole('button', { name: messages.StoreToday.reopen });
 
 beforeEach(() => {
   vi.resetAllMocks();
+  // Not answered: the products' own status is what the badge has until then.
+  getSchedules.mockReturnValue(new Promise(() => {}));
   getOwnProducts.mockResolvedValue({ products: [arepa()] });
 });
 afterEach(cleanup);
@@ -99,17 +102,6 @@ describe('availability on the seller product list (T-192)', () => {
     await waitFor(() => expect(productSwitch().checked).toBe(false));
     expect(card().getByText('No disponible')).toBeTruthy();
   });
-
-  it("the store's own switch goes back when its write fails", async () => {
-    await show();
-    updateSeller.mockRejectedValue(new Error('500'));
-
-    fireEvent.click(sellerSwitch());
-    expect(sellerBadge().getByText('No disponible')).toBeTruthy();
-
-    await waitFor(() => expect(sellerBadge().getByText('Disponible')).toBeTruthy());
-    expect(sellerSwitch().checked).toBe(true);
-  });
 });
 
 // A write the test answers by hand, so what happens meanwhile can be seen.
@@ -125,7 +117,6 @@ const alerts = () => screen.queryAllByRole('alert').map(alert => alert.textConte
 
 describe('a switch that fails says so in place (T-205)', () => {
   const productError = messages.EditProductsPage.productError.replace('{name}', 'Arepa');
-  const { sellerError } = messages.EditProductsPage;
 
   it("a product's: once the real state is known, beside that product", async () => {
     await show();
@@ -188,31 +179,35 @@ describe('a switch that fails says so in place (T-205)', () => {
     expect(alerts()).toEqual([productError]);
   });
 
-  it("the store's: goes back, says so, and waits for its own request only", async () => {
+  it("the store's: says so, and waits for its own request only (T-218)", async () => {
     await show();
     const writes = deferred(updateSeller);
-    fireEvent.click(sellerSwitch());
-    fireEvent.click(sellerSwitch());
+    fireEvent.click(closeStore());
+    fireEvent.click(closeStore());
     expect(updateSeller).toHaveBeenCalledTimes(1);
-    expect(sellerSwitch().getAttribute('aria-disabled')).toBe('true');
+    expect(updateSeller).toHaveBeenCalledWith('s1', { closedForToday: true });
+    expect(closeStore().disabled).toBe(true);
     expect(productSwitch().hasAttribute('aria-disabled')).toBe(false);
 
     await settle(() => writes[0].reject(new Error('500')));
-    expect(alerts()).toEqual([sellerError]);
-    expect(sellerSwitch().checked).toBe(true);
+    expect(alerts()).toEqual([messages.StoreToday.closeError]);
 
-    fireEvent.click(sellerSwitch());
+    fireEvent.click(closeStore());
     expect(alerts()).toEqual([]);
-    await settle(() => writes[1].resolve({}));
-    expect(sellerSwitch().checked).toBe(false);
+    const closedUntil = new Date(Date.now() + 3_600_000).toISOString();
+    await settle(() => writes[1].resolve({ seller: { ...seller, closedUntil } }));
+    expect(reopenStore()).toBeTruthy();
+    // The products of a closed store say it too, without a reload.
+    expect(card().getByText('Cerrado por hoy')).toBeTruthy();
+    expect(getOwnProducts).toHaveBeenCalledTimes(1);
   });
 
-  it("the store's switch does not reload the products over one being saved", async () => {
+  it('closing the store does not reload the products over one being saved', async () => {
     await show();
     deferred(updateProduct);
-    updateSeller.mockResolvedValue({});
+    updateSeller.mockResolvedValue({ seller });
     fireEvent.click(productSwitch());
-    fireEvent.click(sellerSwitch());
+    fireEvent.click(closeStore());
     await settle(() => {});
     expect(productSwitch().checked).toBe(false);
   });
@@ -227,8 +222,8 @@ describe('the list that could not be loaded (T-210)', () => {
     renderPage();
     await settle(() => reads[0].reject(new Error('offline')));
     expect(alerts()[0]).toContain(loadError);
-    // The store's own switch does not depend on the products.
-    expect(sellerSwitch()).toBeTruthy();
+    // The store's own button does not depend on the products.
+    expect(closeStore()).toBeTruthy();
 
     fireEvent.click(retry());
     expect(alerts()).toEqual([]);

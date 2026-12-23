@@ -18,6 +18,7 @@ vi.mock('@clerk/nextjs/server', () => ({
 const PUBLIC_FIELDS = [
   '_id',
   'availability',
+  'availabilityStatus',
   'businessName',
   'description',
   'instagramUser',
@@ -44,11 +45,18 @@ const PUBLIC_PRODUCT_FIELDS = [
 // The seed's approved seller opens Mon/Wed 08:00-16:00 and Fri 10:00-18:00.
 const MONDAY_8PM = new Date('2024-01-02T01:00:00.000Z');
 
+const CLOSED_TODAY = {
+  state: 'closed',
+  closedToday: true,
+  nextOpening: { day: 3, startTime: '08:00' },
+};
+
 let productsRoute;
 let productRoute;
 let sellerProductsRoute;
 let sellersRoute;
 let Product;
+let Schedule;
 let Seller;
 let ids;
 
@@ -100,6 +108,7 @@ describe('public seller fields (T-184)', () => {
     sellerProductsRoute = await import('@/app/api/products/seller/[id]/route');
     sellersRoute = await import('@/app/api/sellers/route');
     ({ Product } = await import('@/utils/models/productSchema'));
+    ({ Schedule } = await import('@/utils/models/scheduleSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
 
@@ -158,7 +167,21 @@ describe('public seller fields (T-184)', () => {
       const product = (await read()).find(({ name }) => name === 'Arepa de queso');
 
       expect(product.availabilityStatus).toEqual({ state: 'available' });
+      expect(product.sellerId.availabilityStatus).toEqual({ state: 'available' });
       expect(JSON.stringify(product)).not.toContain('availabilityOverrideUntil');
+    });
+
+    // T-218: the same for the closing, and the store says what its products say.
+    it('a store closed for today says so, without the date', async () => {
+      await Seller.findByIdAndUpdate(ids.approvedSeller, {
+        availabilityOverrideUntil: null,
+        closedUntil: new Date('2024-01-02T05:00:00.000Z'),
+      });
+      const product = (await read()).find(({ name }) => name === 'Arepa de queso');
+
+      expect(product.availabilityStatus).toEqual(CLOSED_TODAY);
+      expect(product.sellerId.availabilityStatus).toEqual(CLOSED_TODAY);
+      expect(JSON.stringify(product)).not.toContain('closedUntil');
     });
 
     // T-191: no createdAt, updatedAt, __v or stock.
@@ -195,6 +218,28 @@ describe('public seller fields (T-184)', () => {
       expect(Object.keys(sellers[0]).sort()).toEqual([...PUBLIC_FIELDS, 'schedules'].sort());
       expect(sellers[0].businessName).toBe('Arepas El Parche');
       expectPublicSchedules(sellers[0].schedules);
+    });
+
+    it('the badge is computed, dates left out (T-218)', async () => {
+      // What the scheduled job last saved does not matter.
+      await Seller.findByIdAndUpdate(ids.approvedSeller, { availability: false });
+      expect((await readSellers())[0].availabilityStatus).toEqual({ state: 'available' });
+
+      await Seller.findByIdAndUpdate(ids.approvedSeller, {
+        availabilityOverrideUntil: null,
+        closedUntil: new Date('2024-01-02T05:00:00.000Z'),
+      });
+      const sellers = await readSellers();
+      expect(sellers[0].availabilityStatus).toEqual(CLOSED_TODAY);
+      expect(JSON.stringify(sellers)).not.toMatch(/closedUntil|availabilityOverrideUntil/);
+    });
+
+    it('one query for the timetables of every store (T-218)', async () => {
+      await Seller.findByIdAndUpdate(ids.pendingSeller, { approved: true });
+      const find = vi.spyOn(Schedule, 'find');
+      expect(await readSellers()).toHaveLength(2);
+      expect(find).toHaveBeenCalledTimes(1);
+      find.mockRestore();
     });
 
     // `university` is filtered on and then dropped.

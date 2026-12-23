@@ -1,6 +1,7 @@
 import ProductPage from '@/components/products/ProductPage'
 import React from 'react'
 import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import { getProductForMetadata } from '@/server/products/getProductForMetadata'
 import { getProductForPage } from '@/server/products/getPublicProduct'
 import { buildProductMetadata } from '@/lib/metadata'
@@ -23,10 +24,13 @@ import { buildProductJsonLd, serializeJsonLd } from '@/lib/structured-data'
 // be set. Same reasoning as the deleted file; see its git history for the
 // full note.
 export async function generateMetadata({ params }) {
-  const { id } = await params;
+  const { id, locale } = await params;
   const product = await getProductForMetadata(id);
   if (!product) notFound();
-  return buildProductMetadata(product);
+  return buildProductMetadata(product, {
+    locale,
+    t: await getTranslations({ locale, namespace: 'LinkPreview' }),
+  });
 }
 
 // The page body checks again on purpose - see the deleted file's note this

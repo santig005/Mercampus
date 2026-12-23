@@ -149,6 +149,15 @@ describe('SellerPage (T-31b)', () => {
     expect(html).not.toContain('loading');
   });
 
+  it('says what its products say about the store (T-218)', () => {
+    const availabilityStatus = { state: 'closed', nextOpening: { day: 3, startTime: '14:00' } };
+    const html = htmlOf(
+      app(<SellerPage seller={{ ...seller, schedules, availabilityStatus }} products={[]} />)
+    );
+    expect(html).toContain('Cerrado ahora · abre mié 14:00');
+    expect(html).not.toContain('Disponible<');
+  });
+
   it('hydrates cleanly without asking for anything', async () => {
     await hydrate(sellerPage([product]));
 

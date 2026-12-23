@@ -30,6 +30,7 @@ describe('T-69 · data for product/seller Open Graph', () => {
     const product = await getProductForMetadata(ids.approvedProduct);
 
     expect(product).toEqual({
+      id: ids.approvedProduct,
       name: expect.any(String),
       description: expect.any(String),
       price: expect.any(Number),
@@ -38,6 +39,7 @@ describe('T-69 · data for product/seller Open Graph', () => {
       // the Open Graph fields this test already covered.
       images: expect.arrayContaining([expect.any(String)]),
       section: expect.any(String),
+      storeName: 'Arepas El Parche',
     });
   });
 
@@ -57,6 +59,7 @@ describe('T-69 · data for product/seller Open Graph', () => {
     const seller = await getSellerForMetadata(ids.approvedSeller);
 
     expect(seller).toMatchObject({
+      id: ids.approvedSeller,
       businessName: expect.any(String),
       logo: expect.any(String),
     });

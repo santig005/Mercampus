@@ -19,11 +19,9 @@ test.describe('product list keyboard access (T-98)', () => {
   }) => {
     await page.goto('/antojos/sellers/products/edit');
 
-    // The seller's own switch, and one product's - naming both the row and
-    // its current state, not just "checkbox" twenty times over.
-    await expect(
-      page.getByRole('checkbox', { name: /Disponibilidad de Arepas El Parche/ })
-    ).toBeVisible();
+    // One product's switch - naming both the row and its current state, not
+    // just "checkbox" twenty times over. The store's own is a button (T-218).
+    await expect(page.getByRole('button', { name: 'Cerrar por hoy' })).toBeVisible();
     await expect(
       page.getByRole('checkbox', { name: /Disponibilidad de Arepa de queso/ })
     ).toBeVisible();

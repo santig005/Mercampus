@@ -107,8 +107,11 @@
       "available": "Disponibles ahora",
       "unavailable": "No disponibles"
     },
-    "emptyAvailable": "No hay productos disponibles en este momento",
-    "emptyDefault": "No se encontraron productos"
+    "emptyAntojos": "Todavía no hay productos en la {university}",
+    "emptyMarketplace": "Todavía no hay productos de marketplace en la {university}",
+    "noResults": "No hay resultados en la {university} para: {filters}",
+    "filterSeller": "un solo vendedor",
+    "clearFilters": "Borrar búsqueda y filtros"
   },
   "ProductPage": {
     "back": "Volver",
@@ -143,15 +146,16 @@
   },
   "SellerGrid": {
     "loadError": "No pudimos cargar los vendedores. Revisa tu conexión e intenta de nuevo.",
-    "emptyHeading": "No hay vendedores disponibles",
-    "emptyAntojos": "No hay vendedores registrados en antojos para tu universidad en este momento.",
-    "emptyMarketplace": "No hay vendedores registrados en el marketplace para tu universidad en este momento."
+    "emptyAntojos": "Todavía no hay vendedores de antojos en la {university}",
+    "emptyMarketplace": "Todavía no hay vendedores de marketplace en la {university}"
   },
   "AvailabilityBadge": {
     "available": "Disponible",
     "off": "No disponible",
     "noSchedule": "Consultar horario",
     "closed": "Cerrado ahora · abre {day} {hour}:{minute}",
+    "closedToday": "Cerrado por hoy",
+    "closedTodayOpens": "Cerrado hoy · abre {day} {hour}:{minute}",
     "days": {
       "mon": "lun",
       "tue": "mar",
@@ -310,6 +314,15 @@
     "waitForRemoval": "Espera a que termine de quitarse la foto.",
     "add": "+ Agregar"
   },
+  "UniversityQuestion": {
+    "question": "¿En qué universidad estudias?",
+    "notNow": "Ahora no",
+    "answered": "Estás viendo la lista de la {university}."
+  },
+  "EmptyUniversity": {
+    "otherUniversity": "Ver otra universidad",
+    "becomeSeller": "Quiero ser vendedor"
+  },
   "UniGraphicSelector": {
     "label": "Universidad:",
     "infoAria": "Información",
@@ -343,16 +356,13 @@
     "heading": "Editar tus Productos",
     "addButton": "Añadir Producto",
     "instructions": "Edita la disponibilidad de tus productos, o da click en uno en específico para editar más detalles",
-    "myAvailability": "Mi disponibilidad",
     "availabilityColumnLabel": "Disponibilidad",
     "availabilityToggleLabel": "Disponibilidad de {name}: {status}",
     "available": "disponible",
     "unavailable": "no disponible",
-    "yourBusinessFallback": "tu negocio",
     "antojosSectionHeading": "Antojos ({count} productos)",
     "marketplaceSectionHeading": "Marketplace ({count} productos)",
     "productError": "No se pudo cambiar la disponibilidad de {name}, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
-    "sellerError": "No se pudo cambiar tu disponibilidad, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
     "loadingProducts": "Cargando productos..."
   },
   "EditProductForm": {
@@ -409,14 +419,13 @@
   "EditSellerForm": {
     "heading": "Edita tu perfil",
     "subtitle": "Por favor completa la información del perfil",
-    "availabilityHeading": "Mi disponibilidad",
     "visibilityHeading": "Visibilidad de mi tienda",
     "visibilityPaused": "En pausa",
     "visibilityVisible": "Visible",
     "visibilityHint": "Si la pausas dejas de aparecer en los listados mientras no puedas vender. Conservas tu aprobación y tus productos: cuando la reactives vuelves a aparecer como estabas.",
     "extraordinaryHeading": "Apertura extraordinaria",
     "extraordinaryHint": "Si abres fuera de tu horario habitual, actívala para que tu tienda se muestre abierta por un tiempo limitado.",
-    "openUntil": "Abierta hasta las {time}",
+    "openUntil": "Abierta hasta las {hour}:{minute}",
     "cancel": "Cancelar",
     "openForHours": "Abrir {hours}h",
     "nameLabel": "Nombre del Negocio",
@@ -434,8 +443,25 @@
     "saveButton": "Guardar Cambios",
     "updateError": "Error al actualizar el perfil del vendedor.",
     "visibilityError": "No se pudo cambiar la visibilidad de tu tienda, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
-    "overrideError": "No se pudo cambiar la apertura extraordinaria, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
-    "availabilityError": "No se pudo cambiar tu disponibilidad, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo."
+    "overrideError": "No se pudo cambiar la apertura extraordinaria, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "StoreToday": {
+    "heading": "Mi tienda ahora",
+    "loading": "Consultando tu horario...",
+    "open": "Abierta ahora",
+    "openUntil": "Abierta ahora, hasta las {hour}:{minute}",
+    "closed": "Cerrada, abre {day} {hour}:{minute}",
+    "closedToday": "Cerrada por hoy",
+    "noSchedule": "Sin horario",
+    "close": "Cerrar por hoy",
+    "reopen": "Volver a abrir",
+    "closeHint": "Si cierras por hoy, tus productos salen como cerrados hasta mañana, diga lo que diga tu horario.",
+    "closedTodayHint": "Tus productos salen como cerrados. El cierre se quita solo a medianoche.",
+    "openOutsideHours": "Ahora estás fuera de tu horario. Para abrir ya, usa <opening>Abrir 1h, 2h o 4h</opening>.",
+    "reopenOutsideHours": "Ahora estás fuera de tu horario, así que “Volver a abrir” no basta para abrir. Para abrir ya, usa <opening>Abrir 1h, 2h o 4h</opening>.",
+    "closeError": "No se pudo cerrar tu tienda. Revisa tu conexión e inténtalo de nuevo.",
+    "reopenError": "No se pudo volver a abrir tu tienda. Revisa tu conexión e inténtalo de nuevo.",
+    "loadError": "No pudimos leer tu horario, así que no sabemos si tu tienda está abierta ahora."
   },
   "Schedule": {
     "heading": "Agrega horarios",
@@ -474,7 +500,7 @@
     "becomeSeller": "Quiero ser vendedor",
     "applicationPending": "Solicitud en proceso",
     "manage": "Gestionar",
-    "salesPanel": "Panel de ventas",
+    "contactsPanel": "Contactos por WhatsApp",
     "addProducts": "Agregar productos",
     "editProducts": "Editar mis productos",
     "editProfile": "Editar mi perfil",
@@ -487,6 +513,19 @@
     "signIn": "Iniciar Sesión",
     "signUp": "Regístrate",
     "signOut": "Cerrar Sesión"
+  },
+  "SellerPanel": {
+    "title": "Contactos por WhatsApp",
+    "thisWeek": "{count, plural, one {# toque} other {# toques}} en WhatsApp esta semana",
+    "lastWeek": "La semana pasada: {count, plural, one {# toque} other {# toques}}",
+    "whatCounts": "Contamos cada vez que alguien toca el botón de WhatsApp en tu tienda o en uno de tus productos. Son toques, no personas ni ventas: no sabemos si después te escribieron o te compraron. Los tuyos no cuentan si tienes la sesión iniciada. La semana empieza el lunes.",
+    "topProducts": "Productos con más toques (últimos 30 días)",
+    "noProductTaps": "Nadie ha tocado WhatsApp desde uno de tus productos actuales en los últimos 30 días.",
+    "taps": "{count, plural, one {# toque} other {# toques}}",
+    "emptyTitle": "Sin toques en WhatsApp en los últimos 30 días",
+    "emptyBody": "Cuando alguien toque el botón de WhatsApp en tu tienda o en uno de tus productos, aquí vas a ver cuántos toques recibes cada semana y cuáles productos reciben más.",
+    "emptyTip": "Para empezar, comparte un producto: ábrelo desde tu tienda y toca «Recomendar a un amigo».",
+    "goToStore": "Ir a mi tienda"
   },
   "ThemeToggle": {
     "label": "Modo oscuro",
@@ -591,5 +630,9 @@
     "genericError": "No se pudo enviar el reporte. Intenta de nuevo.",
     "tooManyRequests": "Demasiados reportes. Espera un momento antes de volver a intentarlo.",
     "close": "Cerrar"
+  },
+  "LinkPreview": {
+    "productNoDescription": "A la venta en Mercampus.",
+    "sellerNoDescription": "Conócelo en Mercampus."
   }
 }

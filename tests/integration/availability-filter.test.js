@@ -3,6 +3,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { seedDatabase } from '../../scripts/seed.mjs';
 import { startTestDb, stopTestDb } from '../setup.js';
 
+import { STORE_HOURS_CASES } from '../store-hours-cases.js';
+
+import { storeAvailability } from '@/lib/store-availability';
+import { getAvailableSellerIds } from '@/server/products/availableSellers';
 import { Product } from '@/utils/models/productSchema';
 import { Schedule } from '@/utils/models/scheduleSchema';
 import { Seller } from '@/utils/models/sellerSchema';
@@ -28,6 +32,7 @@ const AVAILABLE_ORDER = ['Chocolate legado', 'Tinto sin horario', 'Empanada abie
 const UNAVAILABLE_ORDER = ['Pan apagado', 'Jugo de mango', 'Buñuelo', 'Arepa de queso'];
 
 let productsRoute;
+let sellersRoute;
 
 const get = query =>
   productsRoute.GET(new Request(`http://localhost/api/products?${query}`));
@@ -67,6 +72,7 @@ describe('GET /api/products · availability filter (T-123)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
     productsRoute = await import('@/app/api/products/route');
+    sellersRoute = await import('@/app/api/sellers/route');
   }, 120_000);
 
   afterAll(async () => {
@@ -213,6 +219,37 @@ describe('GET /api/products · availability filter (T-123)', () => {
     // The switched-off product of the same, now-overridden seller stays put.
     expect(available).not.toContain('Jugo de mango');
   });
+
+  // T-218. Straight into the collection: Mongoose would fill the two dates with
+  // null, and a seller from before them has neither.
+  it.each(STORE_HOURS_CASES)(
+    'the filter agrees with the badge: $name',
+    async ({ now, schedules, store, status, listed }) => {
+      const { insertedId } = await Seller.collection.insertOne({
+        businessName: 'Tienda T-218',
+        approved: true,
+        university: 'Universidad EAFIT',
+        ...store,
+      });
+      await Schedule.create(schedules.map(slot => ({ ...slot, sellerId: insertedId })));
+
+      const stored = await Seller.findById(insertedId).lean();
+      const slots = await Schedule.find({ sellerId: insertedId }).lean();
+      const badge = storeAvailability(slots, now, stored);
+      const available = await getAvailableSellerIds([insertedId], now);
+
+      expect(badge).toEqual(status);
+      expect(available.map(String)).toEqual(listed ? [String(insertedId)] : []);
+      expect(['available', 'no-schedule'].includes(badge.state)).toBe(listed);
+
+      // And the store list shows that same badge.
+      at(now);
+      const { sellers } = await (
+        await sellersRoute.GET(new Request('http://localhost/api/sellers'))
+      ).json();
+      expect(sellers.find(({ _id }) => _id === String(insertedId)).availabilityStatus).toEqual(status);
+    }
+  );
 
   it('a cursor made under one filter is rejected under another', async () => {
     at(MONDAY_8PM);

@@ -1,4 +1,6 @@
-import { priceFormat } from '@/utils/utilFn';
+import { localizedHref } from '@/i18n/routing';
+import { productPath } from '@/lib/sitemap';
+import { formatValue } from '@/utils/utilFn';
 import type { ProductPreview } from '@/server/products/getProductForMetadata';
 import type { SellerPreview } from '@/server/sellers/getSellerForMetadata';
 
@@ -85,42 +87,104 @@ export function plainTextDescription(raw: string | undefined): string | undefine
   }
 }
 
-// T-69: a shared link (WhatsApp, Instagram) used to fall back to layout.jsx's
-// generic metadata - the same title and image for every product and seller.
-//
-// T-76: `title` is the bare name and the ` · Mercampus` suffix comes from the
-// root layout's template, now that the template actually interpolates. It
-// used to be a `title.absolute` with the suffix written by hand, precisely to
-// step around the broken template. The rendered title is the same; openGraph
-// and twitter do carry the full string, because Next.js does not apply the
-// title template to those.
-export function buildProductMetadata(product: ProductPreview) {
-  const title = `${product.name} · ${SITE_NAME}`;
-  const description =
-    plainTextDescription(product.description) ??
-    `${priceFormat(product.price)} en ${SITE_NAME}.`;
-  const images = product.image ? [{ url: product.image }] : undefined;
+const NAME_LENGTH = 60;
+const DESCRIPTION_LENGTH = 160;
+
+const graphemes = new Intl.Segmenter('es', { granularity: 'grapheme' });
+
+// On one line, cut after a whole word and never inside an emoji.
+function shorten(text: string, max: number): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  if (line.length <= max) return line;
+
+  let cut = '';
+  for (const { segment } of graphemes.segment(line)) {
+    if (cut.length + segment.length > max - 1) break;
+    cut += segment;
+  }
+  const lastSpace = cut.lastIndexOf(' ');
+  // A single endless word has to be cut somewhere.
+  if (line[cut.length] !== ' ' && lastSpace > max / 2) cut = cut.slice(0, lastSpace);
+  return `${cut.replace(/[\s,;:·-]+$/, '')}…`;
+}
+
+type PreviewLanguage = {
+  locale: string;
+  /** The `LinkPreview` messages in that locale. */
+  t: (key: 'productNoDescription' | 'sellerNoDescription') => string;
+};
+
+type Preview = {
+  tabTitle: string;
+  title: string;
+  description: string;
+  image: string | undefined;
+  path: string;
+};
+
+// The canonical is the item's own page in the visitor's language, because the
+// same preview is served at the list with ?producto= or ?vendedor= (T-212).
+// og:site_name is repeated here: a page's openGraph replaces the layout's whole.
+// Without a photo, the site's own image, in the small card its square shape fits.
+function linkPreview({ tabTitle, title, description, image, path }: Preview) {
+  const images = [image ? { url: image } : SITE_OG_IMAGE];
 
   return {
-    title: product.name,
+    title: tabTitle,
     description,
-    openGraph: { title, description, images, type: 'website' as const },
-    twitter: { card: 'summary_large_image' as const, title, description, images },
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      images,
+      url: path,
+      siteName: SITE_NAME,
+      type: 'website' as const,
+    },
+    twitter: {
+      card: image ? ('summary_large_image' as const) : ('summary' as const),
+      title,
+      description,
+      images,
+    },
   };
 }
 
-export function buildSellerMetadata(seller: SellerPreview) {
-  const title = `${seller.businessName} · ${SITE_NAME}`;
+// T-69: a shared link (WhatsApp, Instagram) used to fall back to layout.jsx's
+// generic metadata - the same title and image for every product and seller.
+//
+// T-212: the shared title ends in the price, the first question of whoever gets
+// the link, so a long name is shortened to keep it in sight. The tab and the
+// search result keep `<name> · Mercampus`, from the root layout's template:
+// there the site is what tells one tab from another, and a price in a search
+// result would go stale.
+export function buildProductMetadata(product: ProductPreview, { locale, t }: PreviewLanguage) {
+  const price = formatValue(product.price);
+  const name = shorten(product.name, NAME_LENGTH);
+  const store = shorten(product.storeName, NAME_LENGTH);
   const description =
-    plainTextDescription(seller.description) ??
-    seller.slogan ??
-    `Conócelo en ${SITE_NAME}.`;
-  const images = seller.logo ? [{ url: seller.logo }] : undefined;
+    plainTextDescription(product.description)?.trim() || t('productNoDescription');
 
-  return {
-    title: seller.businessName,
-    description,
-    openGraph: { title, description, images, type: 'website' as const },
-    twitter: { card: 'summary_large_image' as const, title, description, images },
-  };
+  return linkPreview({
+    tabTitle: product.name,
+    title: price ? `${name} · ${price}` : name,
+    description: `${store} · ${shorten(description, DESCRIPTION_LENGTH - store.length - 3)}`,
+    image: product.image,
+    path: localizedHref(productPath(product), locale),
+  });
+}
+
+export function buildSellerMetadata(seller: SellerPreview, { locale, t }: PreviewLanguage) {
+  const description =
+    plainTextDescription(seller.description)?.trim() ||
+    seller.slogan?.trim() ||
+    t('sellerNoDescription');
+
+  return linkPreview({
+    tabTitle: seller.businessName,
+    title: `${shorten(seller.businessName, NAME_LENGTH)} · ${SITE_NAME}`,
+    description: shorten(description, DESCRIPTION_LENGTH),
+    image: seller.logo,
+    path: localizedHref(`/antojos/sellers/${seller.id}`, locale),
+  });
 }

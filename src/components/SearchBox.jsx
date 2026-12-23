@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 function useDebounce(value, delay) {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -32,7 +32,7 @@ const PLACEHOLDER_KEYS = {
   marketplace: 'placeholderMarketplace',
 };
 
-export default function SearchBox({ section = 'antojos' }) {
+export default function SearchBox({ section = 'antojos', ref }) {
   const t = useTranslations('SearchBox');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -65,17 +65,35 @@ export default function SearchBox({ section = 'antojos' }) {
   // `searchParams` has caught up. `null` once someone types.
   const fromHistory = useRef(null);
 
-  useEffect(() => {
-    const followAddress = () => {
-      const product = new URLSearchParams(window.location.search).get('product') ?? '';
+  const followSearch = useCallback(
+    product => {
       const follow = text => (searchFor(text) === product ? text : product);
       fromHistory.current = product;
       setSearch(follow);
       setDebouncedSearchValue(follow);
-    };
+    },
+    [setDebouncedSearchValue]
+  );
+
+  useEffect(() => {
+    const followAddress = () =>
+      followSearch(new URLSearchParams(window.location.search).get('product') ?? '');
     window.addEventListener('popstate', followAddress);
     return () => window.removeEventListener('popstate', followAddress);
-  }, [setDebouncedSearchValue]);
+  }, [followSearch]);
+
+  // T-219: for ProductGrid's "clear", which changes the address by itself.
+  useImperativeHandle(
+    ref,
+    () => ({
+      clear: () => {
+        followSearch('');
+        // A single letter searches nothing, so it would stay.
+        setSearch('');
+      },
+    }),
+    [followSearch]
+  );
 
   useEffect(() => {
     if (!hasMounted.current) {

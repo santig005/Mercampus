@@ -104,6 +104,7 @@ export default function SellerProductsBySection({ sellerId, initialProducts = nu
                 key={product._id}
                 product={product}
                 onOpen={() => openProduct(product)}
+                showStore={false}
               />
             ))}
           </div>

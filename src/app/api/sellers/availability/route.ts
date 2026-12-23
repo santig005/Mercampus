@@ -3,7 +3,7 @@ import { Schedule } from '@/utils/models/scheduleSchema';
 import { Seller } from '@/utils/models/sellerSchema';
 import { NextResponse } from 'next/server';
 import { errorResponse } from '@/lib/api-response';
-import { bogotaClock, isOpenAt, isOverrideActive } from '@/lib/store-availability';
+import { isStoreOpen } from '@/lib/store-availability';
 
 // T-14: this used to be protected by IP (allowedIPs.js, deleted in T-34).
 // Vercel Cron doesn't send Clerk cookies, so the guard is a shared secret in
@@ -32,21 +32,15 @@ export async function GET(req: Request) {
 
     // T-122: the same definition of "open" the product badges use.
     const now = new Date();
-    const clock = bogotaClock(now);
 
     for (const seller of sellers) {
       const schedules = await Schedule.find({ sellerId: seller._id }).lean();
 
-      // T-83: `seller` comes from `Seller.find()` without `.lean()`, so
-      // Mongoose applies the schema default (`null`) for every seller that
-      // predates this field - reading it directly is safe, no `$ne`-style
-      // filter needed. This composes the override into the recomputed value
-      // instead of the cron skipping affected sellers outright, so the write
-      // below never has to know an override exists.
-      const overrideActive = isOverrideActive(seller.availabilityOverrideUntil, now);
-      const isAvailable = isOpenAt(schedules, clock, overrideActive);
-
-      await Seller.findByIdAndUpdate(seller._id, { availability: isAvailable });
+      // The seller's own dates (T-83, T-218) are part of the recomputed value,
+      // so the cron never undoes what the seller asked for.
+      await Seller.findByIdAndUpdate(seller._id, {
+        availability: isStoreOpen(schedules, now, seller),
+      });
     }
 
     return NextResponse.json(

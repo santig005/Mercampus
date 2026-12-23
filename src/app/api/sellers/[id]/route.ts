@@ -3,6 +3,7 @@ import { connectDB } from "@/utils/connectDB";
 import { getClerkUserId, verifySellerId } from "@/utils/lib/auth";
 import { sellerIdSchema, updateSellerSchema } from "@/lib/validators/seller";
 import { errorResponse, invalidPayload } from "@/lib/api-response";
+import { openingChange } from '@/lib/store-availability';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 import { getPublicSeller } from '@/server/sellers/getPublicSeller';
 import { Seller } from "@/utils/models/sellerSchema";
@@ -71,9 +72,18 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       }
 
       await verifySellerId(parsedId.data);
-      const seller = await Seller.findByIdAndUpdate(parsedId.data, parsed.data, {
-        new: true,
-      });
+      const { closedForToday, ...fields } = parsed.data;
+      const seller = await Seller.findByIdAndUpdate(
+        parsedId.data,
+        {
+          ...fields,
+          ...openingChange(
+            { closedForToday, availabilityOverrideUntil: fields.availabilityOverrideUntil },
+            new Date()
+          ),
+        },
+        { new: true }
+      );
 
       if (!seller) {
           return NextResponse.json({ error: "Seller not found" }, { status: 404 });
