@@ -558,6 +558,9 @@
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# producto} other {# productos}})"
   },
   "Carousel": {
+    "photo": "Foto {index}",
+    "photoOf": "Foto {index} de {name}",
+    "closeBackdrop": "Cerrar",
     "goTo": "Ver foto {index}",
     "enlarge": "Ampliar foto {index}",
     "close": "Cerrar foto"

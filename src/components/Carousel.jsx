@@ -5,11 +5,12 @@ import CarouselModal from '@/components/CarouselModal';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
-export default function Carousel({ images, _id: id }) {
+export default function Carousel({ images, _id: id, name }) {
   const t = useTranslations('Carousel');
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const carouselRef = useRef(null);
+  const enlargedRef = useRef(null);
 
   const updateCurrentIndex = () => {
     const scrollLeft = carouselRef.current.scrollLeft;
@@ -74,9 +75,7 @@ export default function Carousel({ images, _id: id }) {
               // The others are out of view, and the dots go to them.
               tabIndex={index === currentIndex ? 0 : -1}
               className="carousel-item relative w-full flex-shrink-0 h-80 snap-center focus-visible:outline-none focus-visible:after:absolute focus-visible:after:inset-x-1.5 focus-visible:after:top-1.5 focus-visible:after:bottom-10 focus-visible:after:rounded-md focus-visible:after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-base-content focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-base-100"
-              onClick={() => {
-                document.getElementById(`carousel_modal_${id}`).showModal();
-              }}
+              onClick={() => enlargedRef.current.showModal()}
             >
               <img src={image} className='w-full h-full object-cover' alt='' />
             </button>
@@ -87,9 +86,11 @@ export default function Carousel({ images, _id: id }) {
       {/* Modal Secundario */}
       <CarouselModal
         key={id}
+        ref={enlargedRef}
         images={images}
         initialIndex={currentIndex}
         id={id}
+        name={name}
       />
     </div>
   );
