@@ -464,6 +464,9 @@
     "antojosHeading": "🍕 Antojos ({count, plural, one {# producto} other {# productos}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# producto} other {# productos}})"
   },
+  "FormErrorModal": {
+    "close": "Cerrar"
+  },
   "ReportDialog": {
     "title": "Reportar",
     "description": "Cuéntanos qué está mal. Tu reporte queda registrado para que el equipo lo revise.",

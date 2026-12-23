@@ -27,7 +27,7 @@ export default defineConfig({
     // se descarga el binario.
     testTimeout: 30_000,
     // T-154: empties the rate-limit counters between tests (see the file).
-    setupFiles: ['./tests/reset-rate-limits.js'],
+    setupFiles: ['./tests/reset-rate-limits.js', './tests/jsdom-dialog.js'],
     hookTimeout: 120_000,
   },
   resolve: {

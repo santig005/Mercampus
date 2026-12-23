@@ -464,6 +464,9 @@
     "antojosHeading": "🍕 Cravings ({count, plural, one {# product} other {# products}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# product} other {# products}})"
   },
+  "FormErrorModal": {
+    "close": "Close"
+  },
   "ReportDialog": {
     "title": "Report",
     "description": "Tell us what's wrong. Your report is recorded for the team to review.",
