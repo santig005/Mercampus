@@ -1,6 +1,8 @@
 import { clerk } from '@clerk/testing/playwright';
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from './open-menu.js';
+
 // T-125. Signing in or out without a full page load left the seller context
 // describing the previous visitor. The human hit it on a preview on
 // 2026-09-14: signed in through the form, the sidebar still offered "Quiero
@@ -23,7 +25,6 @@ import { expect, test } from '@playwright/test';
 // followed the session. The session resolves to the seeded owner of "Arepas
 // El Parche", an approved seller (see scripts/e2e.mjs).
 
-const openSidebar = page => page.locator('label[for="my-dibujador"]').first().click();
 
 test.describe('seller context follows the session without a reload (T-125)', () => {
   test('after signing in, the sidebar shows the seller section', async ({ page }) => {
@@ -32,7 +33,7 @@ test.describe('seller context follows the session without a reload (T-125)', () 
 
     await page.goto('/antojos');
     await clerk.loaded({ page });
-    await openSidebar(page);
+    await openMenu(page);
     await expect(page.getByText('Quiero ser vendedor')).toBeVisible();
 
     await clerk.signIn({ page, emailAddress });
@@ -56,7 +57,7 @@ test.describe('seller context follows the session without a reload (T-125)', () 
     await clerk.loaded({ page });
     await clerk.signIn({ page, emailAddress });
     await page.reload();
-    await openSidebar(page);
+    await openMenu(page);
     await expect(page.getByRole('link', { name: 'Editar mis productos' })).toBeVisible();
 
     await clerk.signOut({ page });

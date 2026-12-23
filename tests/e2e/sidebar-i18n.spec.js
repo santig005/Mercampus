@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from './open-menu.js';
+
 // SideBar, ThemeToggle and Navbar are global chrome: no T-81 zone owned them,
 // so they stayed Spanish on every English page. These walk the signed-out
 // sidebar in both locales and read the rendered text - and screenshot it -
@@ -7,7 +9,6 @@ import { expect, test } from '@playwright/test';
 //
 // The Spanish copy is kept literal on purpose: sidebar-nav, session-context,
 // accessible-names and dark-mode all pin it by name on the default locale.
-const openSidebar = page => page.locator('label.btn-circle[for="my-dibujador"]').click();
 const drawer = page => page.locator('.drawer-side');
 
 const COPY = {
@@ -45,7 +46,7 @@ test.describe('the sidebar and navbar follow the page locale', () => {
         page.getByRole('link', { name: copy.navbarSignIn, exact: true })
       ).toBeVisible();
 
-      await openSidebar(page);
+      await openMenu(page);
       for (const name of copy.links) {
         await expect(
           drawer(page).getByRole('link', { name, exact: true })
@@ -66,7 +67,7 @@ test.describe('the sidebar and navbar follow the page locale', () => {
     // /antojos/game is served by src/app/antojos/layout.jsx, outside
     // [locale]: the root NextIntlClientProvider resolves it to the default.
     await page.goto('/antojos/game');
-    await openSidebar(page);
+    await openMenu(page);
     for (const name of COPY.es.links) {
       await expect(drawer(page).getByRole('link', { name, exact: true })).toBeVisible();
     }
