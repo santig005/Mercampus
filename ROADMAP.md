@@ -6762,6 +6762,8 @@ T-147 are all bets about buyer behaviour, and this was the only thing that
 would have told you whether any of them worked. **Those three are demoted as of
 2026-09-23 (see this phase's header), so that argument is gone** - and this
 entry survives it on a different one.
+**Decided by the owner (2026-12-23):** a `ContactIntent` collection with product, store
+and time, and nothing about the buyer. This replaces "the signed-in user's id" above.
 **Why it still stands under the portfolio premise:** finding #2 above is a
 defect regardless of traffic - three surfaces do the same thing and one of them
 silently does not, which is exactly the class of inconsistency this repo's
@@ -8523,13 +8525,13 @@ the page the person was on.
 in both languages. The protected routes are the same. A real sign-in was not tried.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-207 · Agent previews use up Vercel's daily deployments
+### [x] T-207 · Agent previews use up Vercel's daily deployments
 **Why:** the Hobby plan allows 100 a day. On 2026-12-23 previews of agent branches
 spent them in under four hours, and Vercel then refused every new deployment.
 Measured the same day: once spent, a slot comes back about every 15 minutes, and
 whoever asks first takes it, preview or production.
-**Done when:** the owner accepts or rejects PR #463, which stops automatic previews
-for `agent/**` except `agent/develop`.
+**Done (2026-12-23, PR #463):** the owner accepted it. Agent branches get no preview;
+`agent/develop`, `develop` and `main` keep theirs.
 **Model:** `sonnet` · **Nightly:** no
 
 ### [x] T-208 · What the public pages make a phone download
@@ -8572,6 +8574,7 @@ follows the theme and the language.
 ### [ ] T-214 · One answer to "is this store open?"
 **Why:** finding 4. The store list says "No disponible" while its products say "abre 14:00".
 **Done when:** the store's badge is calculated when it is read, like the products'.
+**In progress with T-218**, which changes the same rule.
 **Model:** `opus` · **Nightly:** yes
 
 ### [ ] T-215 · Laptop layout, contact bar and "Reportar" in the pop-ups
@@ -8583,13 +8586,13 @@ price and WhatsApp, and a product opened from the list can be reported.
 ### [ ] T-216 · Product decisions from the second walkthrough
 **Why:** each changes what the product does, so the owner decides. Details in T-209.
 - **P1** (finding 3) "Mi disponibilidad" does not stop sales and turns itself back on.
-  Recommended: "Cerrar por hoy".
-- **P2** (finding 5) Everybody starts in EAFIT. Recommended: ask once.
+  **Decided 2026-12-23:** "Cerrar por hoy" replaces it (T-218).
+- **P2** (finding 5) Everybody starts in EAFIT. **Decided 2026-12-23:** ask once (T-219).
 - **P3** (finding 6) A new seller can prepare nothing while waiting. Decide it with O1.
 - **P4** (finding 11) A report cannot be opened or closed.
-- **P5** (finding 12) The sales panel always says zero. Recommended: hide it until T-144.
+- **P5** (finding 12) The sales panel always says zero. T-144 gives it contacts to show.
 - **Ideas:** A, say where on campus the seller is; B, a "Hoy" screen for sellers;
-  C, count the WhatsApp contacts (T-144) and show them to the seller.
+  C, count the WhatsApp contacts and show them to the seller. **C decided 2026-12-23** (T-144).
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-217 · Two fixes left out of T-210
@@ -8599,6 +8602,19 @@ React the sign-in pages log a hydration error and lose the dark theme.
 **Model:** `sonnet` · **Nightly:** yes
 
 ---
+
+### [ ] T-218 · "Cerrar por hoy", and one rule for "is this store open?"
+**Why:** decision P1 of T-216, joined with T-214 because both change the same rule.
+**Done when:** the seller closes the store until tomorrow with one button, its products
+stop saying "Disponible", nothing turns it back on early, and the store and its products
+always say the same.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-219 · Ask the university once
+**Why:** decision P2 of T-216. A student elsewhere sees food they cannot reach.
+**Done when:** a new visitor is asked once, and a university without products says so by
+name and offers what to do next.
+**Model:** `opus` · **Nightly:** no
 
 ## Phase 8 — The two stories this repo can tell
 
