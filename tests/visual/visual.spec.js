@@ -34,6 +34,12 @@ test('landing', async ({ page }) => {
   await revealOnScroll(page);
   // The topbar gets a background once scrolled; wait for it to lose it again.
   await expect(page.locator('header[data-scrolled]')).toHaveAttribute('data-scrolled', 'false');
+  // The server writes the current year. Pinned to the baselines' own, or they
+  // would all expire every January.
+  const footer = page.getByText(/^© \d{4} Mercampus/);
+  await footer.evaluate(node => {
+    node.textContent = node.textContent.replace(/\d{4}/, '2025');
+  });
   await photograph(page, 'landing', { fullPage: true });
 });
 

@@ -5,6 +5,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { esMX, enUS } from '@clerk/localizations';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
+import { cookies } from 'next/headers';
 import Analytics from '@/utils/analytics';
 import { getSellerContextData } from '@/utils/lib/auth';
 
@@ -13,6 +14,7 @@ import '../../public/css/main.css';
 import AnimationProvider from '@/components/AnimationProvider';
 import { SITE_ICONS, SITE_OG_IMAGE, SITE_URL, titleMetadata } from '@/lib/metadata';
 import { APP_HOME } from '@/lib/app-home';
+import { UNIVERSITY_COOKIE } from '@/lib/university';
 import { buildOrganizationJsonLd, serializeJsonLd } from '@/lib/structured-data';
 
 // T-171: self-hosted so no build depends on Google Fonts answering. One
@@ -55,7 +57,7 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   // Resolved from the locale negotiated by next-intl's middleware (only for
-  // the routes it currently covers, see src/middleware.js) or the
+  // the routes it currently covers, see src/proxy.js) or the
   // NEXT_LOCALE cookie; falls back to 'es' everywhere else, so unmigrated
   // pages keep rendering exactly as before.
   const locale = await getLocale();
@@ -63,6 +65,7 @@ export default async function RootLayout({ children }) {
   const clerkLocalization = locale === 'en' ? enUS : esMX;
   const { user: initialUser, seller: initialSeller } =
     await getSellerContextData();
+  const universityCookie = (await cookies()).get(UNIVERSITY_COOKIE)?.value;
 
   return (
     <ClerkProvider
@@ -113,7 +116,7 @@ export default async function RootLayout({ children }) {
             opens with a white flash. */}
         <body className='bg-primary dark:bg-base-200'>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <UniversityProvider>
+            <UniversityProvider cookieValue={universityCookie}>
             <SellerProvider initialUser={initialUser} initialSeller={initialSeller}>
               {/* T-163: children used to wait inside <ClerkLoaded>, which
                   renders nothing on the server, so every page's HTML was a

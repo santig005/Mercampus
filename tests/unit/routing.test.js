@@ -71,7 +71,7 @@ describe('localizedHref (T-81)', () => {
 // LOCALIZED_ROUTES entries - the id is constrained to a Mongo ObjectId (24
 // hex chars) instead of a wildcard, specifically so this can't swallow
 // single-segment siblings like /antojos/game or /antojos/pqrs. See
-// buildDynamicPattern in src/i18n/routing.ts and src/middleware.js.
+// buildDynamicPattern in src/i18n/routing.ts and src/proxy.js.
 describe('localizedHref for the product detail zone (T-81)', () => {
   const PRODUCT_ID = '652f1234567890abcdef1234'; // 24 hex chars, shaped like a Mongoose _id
 
@@ -125,7 +125,7 @@ describe('localizedHref for the product detail zone (T-81)', () => {
 // /antojos/sellers/<id> (dynamic, same Mongo-ObjectId-shaped-segment rule as
 // the product detail zone). The five protected sub-routes under the same
 // /antojos/sellers prefix - register, profile/edit, products/edit, schedules,
-// approving (see isProtectedRoute in src/middleware.js) - must stay outside
+// approving (see isProtectedRoute in src/proxy.js) - must stay outside
 // both of these, in Spanish and English, or isIntlRoute (which runs before
 // isProtectedRoute and returns early on a match) would bypass Clerk's auth
 // gate entirely for them. This is the guardrail CLAUDE.md and this task ask
@@ -164,7 +164,7 @@ describe('localizedHref for the seller profile zone (T-81)', () => {
   });
 
   // This used to assert that NO protected route is ever prefixed, because
-  // isIntlRoute ran before isProtectedRoute in src/middleware.js and a match
+  // isIntlRoute ran before isProtectedRoute in src/proxy.js and a match
   // there skipped the auth check. T-81's middleware-gate PR reversed that
   // order (the gate is proven for every locale in its own describe block
   // below), so the seller onboarding zone could list its two routes.
@@ -421,12 +421,12 @@ describe('stripLocalePrefix (T-81)', () => {
 
 // T-81 (middleware gate). The guardrail above proves that isIntlRoute does
 // not *swallow* the protected routes. This block proves the other half, which
-// nothing covered before: that src/middleware.js actually *gates* them - at
+// nothing covered before: that src/proxy.js actually *gates* them - at
 // every URL that can reach them, not just the bare Spanish one.
 //
 // It asserts against PROTECTED_ROUTE_PATTERNS itself, the exact array
-// createRouteMatcher is built from in src/middleware.js, rather than against
-// a list re-declared here. middleware.js cannot be imported from vitest (it
+// createRouteMatcher is built from in src/proxy.js, rather than against
+// a list re-declared here. proxy.js cannot be imported from vitest (it
 // pulls clerkMiddleware and the edge runtime), which is why that definition
 // lives in src/lib/route-guards.ts now. A guardrail that restates the list it
 // guards goes green while the two drift apart, and the thing that moved is

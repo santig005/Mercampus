@@ -23,7 +23,7 @@ import { isClerkAdmin } from './utils/lib/isClerkAdmin';
 //    file exists.
 // 2. tests/unit/routing.test.js can import those patterns and assert on the
 //    real thing the middleware uses. It could never import this file
-//    (clerkMiddleware, edge runtime), so the guardrail used to re-declare the
+//    (clerkMiddleware, a request runtime), so the guardrail used to re-declare the
 //    list it was guarding - which proves nothing once the two drift.
 //
 // The twins alone are not sufficient, and that is worth knowing here: they

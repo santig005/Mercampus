@@ -1,6 +1,6 @@
 /**
  * What to do with a request to an admin route, separated from how Clerk and
- * Next deliver that data (middleware.js). Pure and dependency-free: it can be
+ * Next deliver that data (proxy.js). Pure and dependency-free: it can be
  * tested without building a NextRequest or mocking @clerk/nextjs/server.
  */
 export type AdminAccessDecision =

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 // T-149: the read-only side of the input T-52 (listing moderation) needs.
 // Same shape as /admin/sellers (T-12/T-133) on purpose - plain Spanish, no
-// next-intl (see middleware.js's note on why /admin stays out of that
+// next-intl (see proxy.js's note on why /admin stays out of that
 // migration), the same client-side "no session -> /auth/login" redirect
 // backed by the middleware's real gate, and the same GET-only admin API
 // double-check (/api/reports/admin, T-133's pattern). No resolve/dismiss

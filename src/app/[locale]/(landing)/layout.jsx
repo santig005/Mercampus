@@ -31,6 +31,11 @@ export default async function layout({ children, params }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('AboutLayout');
+  const tAbout = await getTranslations('About');
+  const year = new Date().toLocaleDateString('en', {
+    year: 'numeric',
+    timeZone: 'America/Bogota',
+  });
   // T-81: a bare href would drop the locale on a soft nav from /en/about to
   // /antojos, landing on the Spanish URL while the root layout - frozen
   // across client-side navigation - keeps rendering English (see
@@ -79,6 +84,15 @@ export default async function layout({ children, params }) {
       </StickyTopbar>
 
       {children}
+
+      {/* T-192: here and not in the page, which is a Client Component: it would
+          compute the year again in the browser. A string, because next-intl
+          would format a number as "2,026". */}
+      <footer className="bg-gray-900 text-white py-12 w-full">
+        <div className="mx-auto max-w-6xl px-6 text-center">
+          <p className="text-gray-400">{tAbout('footer', { year })}</p>
+        </div>
+      </footer>
     </div>
   );
 }

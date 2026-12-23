@@ -54,48 +54,42 @@ export default function EditProductsPage() {
     }
   }, [seller, sellerLoading]);
 
+  const setProductAvailability = (id, availability) =>
+    setProducts(prevProducts =>
+      prevProducts.map(product =>
+        product._id === id ? { ...product, availability } : product
+      )
+    );
+
   const handleAvailabilityToggle = async (id, currentAvailability) => {
+    setProductAvailability(id, !currentAvailability);
     try {
-      setProducts(prevProducts =>
-        prevProducts.map(product =>
-          product._id === id
-            ? { ...product, availability: !product.availability }
-            : product
-        )
-      );
       // T-112b: no getToken() (or logging it) before the write - updateProduct
       // is a relative browser fetch carrying Clerk's session cookie.
-      const updatedProduct = await updateProduct(id, {
-        availability: !currentAvailability
-      });
-      //if the request is not successful, correct the availability
-      if (!updatedProduct) {
-        setProducts(prevProducts =>
-          prevProducts.map(product =>
-            product._id === id
-              ? { ...product, availability: currentAvailability }
-              : product
-          )
-        );
-      }
+      await updateProduct(id, { availability: !currentAvailability });
     } catch (error) {
       logger.error('Error updating availability:', error);
+      setProductAvailability(id, currentAvailability);
+      // The write may have landed even though its answer did not: ask.
+      try {
+        const response = await getOwnProducts();
+        setProducts(response.products);
+      } catch (reloadError) {
+        logger.error('Error reloading products:', reloadError);
+      }
     }
   };
   const handleSellerAvailability = async () => {
+    const showSellerAvailability = availability => {
+      setSellerAvailability(availability);
+      setSeller({ ...seller, availability });
+    };
+    showSellerAvailability(!sellerAvailability);
     try {
-      setSellerAvailability(!sellerAvailability);
-      setSeller({ ...seller, availability: !sellerAvailability });
-      const updatedSeller = await updateSeller(seller._id, {
-        availability: !sellerAvailability
-      });
-      //if the request is not successful, correct the availability
-      if (!updatedSeller) {
-        setSellerAvailability(!sellerAvailability);
-        setSeller({ ...seller, availability: !sellerAvailability });
-      }
+      await updateSeller(seller._id, { availability: !sellerAvailability });
     } catch (error) {
       logger.error('Error updating seller availability:', error);
+      showSellerAvailability(sellerAvailability);
     }
   };
 
@@ -169,7 +163,17 @@ export default function EditProductsPage() {
                       href={localizedHref(`/antojos/sellers/products/edit/${product._id}`, locale)}
                       className='block'
                     >
-                      <ProductCard product={product} variant='embedded' />
+                      {/* The card's badge shows availabilityStatus, not
+                          availability, so it has to follow the switch too. */}
+                      <ProductCard
+                        product={{
+                          ...product,
+                          availabilityStatus: product.availability
+                            ? product.statusWhenOn
+                            : { state: 'off' },
+                        }}
+                        variant='embedded'
+                      />
                     </Link>
                     <div className='flex justify-between'>
                       <p>{t('availabilityColumnLabel')}</p>
