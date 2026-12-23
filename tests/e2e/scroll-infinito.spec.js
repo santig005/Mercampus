@@ -10,6 +10,10 @@ import { expect, test } from '@playwright/test';
 // the last to be seen - it should only appear after loading the second
 // page.
 test.describe('infinite scroll on the listing (T-23)', () => {
+  // T-215: on a laptop the 12 cards of the first page fit in three columns, and
+  // the second page is asked for at once. Here it needs the scroll.
+  test.use({ viewport: { width: 390, height: 844 } });
+
   test('loading more at the end brings the next page', async ({ page }) => {
     // T-110: found while stabilising the suite - T-123's bug (page 2
     // auto-loading ~300ms after the first page rendered, with nobody

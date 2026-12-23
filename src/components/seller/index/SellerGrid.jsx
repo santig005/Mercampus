@@ -90,7 +90,7 @@ export default function SellerGrid({ section = 'antojos' }) {
           })}
         />
       ) : (
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+        <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-3'>
           {sellers.map(seller => (
             <SellerCard key={seller._id} seller={seller} onOpen={() => openSeller(seller)} />
           ))}

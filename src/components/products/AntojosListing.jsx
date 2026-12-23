@@ -35,7 +35,7 @@ const AntojosListing = ({ initialPage }) => {
     listHeading.current.focus({ preventScroll: true });
   };
   return (
-    <div className='flex flex-col gap-4'>
+    <div className='mx-auto flex max-w-7xl flex-col gap-4'>
       <div className='flex flex-col gap-4'>
         {/* T-88 (audit finding F22): signed out this read "Hola, calma tus antojos" -
             the comma was there for a name that never arrives. The greeting

@@ -13,6 +13,11 @@
 // Clerk session in Playwright. This file's tests are the only net covering
 // that variant until there is one.
 
+// T-215: under a mouse, a border in the brand colour and a 2px lift. Not on
+// touch, where hover sticks after a tap, and not with reduced motion.
+const HOVER =
+  'motion-safe:[@media(hover:hover)]:hover:-translate-y-0.5 motion-safe:[@media(hover:hover)]:hover:ring-1 motion-safe:[@media(hover:hover)]:hover:ring-primary';
+
 export function productCardClassName({ variant, isClicked }) {
   const isStandalone = variant === 'standalone';
   return [
@@ -21,7 +26,8 @@ export function productCardClassName({ variant, isClicked }) {
       // T-73: bg-base-100/text-base-content instead of a fixed bg-white, so
       // the card follows the dark theme instead of staying white on a dark
       // background.
-      'bg-base-100 text-base-content drop-shadow-md p-2 rounded-md cursor-pointer transition-transform duration-300',
+      'bg-base-100 text-base-content drop-shadow-md p-2 rounded-md cursor-pointer transition duration-200',
+    isStandalone && HOVER,
     isStandalone && (isClicked ? 'scale-[0.95]' : 'scale-100'),
   ]
     .filter(Boolean)
@@ -33,7 +39,8 @@ export function sellerCardClassName({ variant, isClicked }) {
   return [
     'flex gap-2 p-2 rounded-md cursor-pointer',
     isStandalone &&
-      'bg-base-100 text-base-content drop-shadow-md transition-transform duration-300',
+      'bg-base-100 text-base-content drop-shadow-md transition duration-200',
+    isStandalone && HOVER,
     isStandalone && (isClicked ? 'scale-[0.95]' : 'scale-100'),
     !isStandalone && 'w-full',
   ]

@@ -12,6 +12,9 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    // T-215: the cards' classes. Before, they only existed if a component
+    // happened to use the same ones.
+    './src/lib/card-variant.js',
   ],
   daisyui: {
     // T-179: daisyUI's default is to paint its dark theme by itself on an
