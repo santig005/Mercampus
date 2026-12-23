@@ -29,7 +29,7 @@ export const dynamic = 'force-dynamic';
  * A seller with no records - every seller that existed before T-155 - gets
  * an empty list, not a 404: "no history yet" is a valid answer.
  */
-export async function GET(_req, { params }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const parsedId = sellerIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);

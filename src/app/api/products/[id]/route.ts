@@ -14,7 +14,7 @@ const notFound = () =>
 // The public product detail, for the modal stack's cold load (?producto=). The
 // product pages make the same read on the server (T-31b), and the seller's edit
 // screen has its own (T-97), because it needs products the public is not shown.
-export async function GET(req, { params }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   // T-97 (audit finding F29): a malformed id went straight to Mongoose and
   // came back as a 500 carrying the CastError - internal model name included -
   // in the response body. Validated here, before connecting, like every other
@@ -40,7 +40,7 @@ export async function GET(req, { params }) {
   }
 }
 
-export async function PUT(req, { params }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const limited = await enforceRateLimit(req, 'productWrite');
   if (limited) return limited;
 
@@ -83,7 +83,7 @@ export async function PUT(req, { params }) {
   }
 }
 
-export async function DELETE(req, { params }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const limited = await enforceRateLimit(req, 'productWrite');
   if (limited) return limited;
 

@@ -81,10 +81,10 @@ describe('authorization on mutations', () => {
     // loading the handlers, and with the same string startTestDb used.
     process.env.MONGO_URI = await startTestDb();
 
-    productRoute = await import('@/app/api/products/[id]/route.js');
-    sellerRoute = await import('@/app/api/sellers/[id]/route.js');
-    schedulesRoute = await import('@/app/api/schedules/route.js');
-    productsRoute = await import('@/app/api/products/route.js');
+    productRoute = await import('@/app/api/products/[id]/route');
+    sellerRoute = await import('@/app/api/sellers/[id]/route');
+    schedulesRoute = await import('@/app/api/schedules/route');
+    productsRoute = await import('@/app/api/products/route');
     ({ Product } = await import('@/utils/models/productSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));
     ({ Schedule } = await import('@/utils/models/scheduleSchema'));

@@ -21,7 +21,7 @@ describe('GET /api/sellers/availability', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
     process.env.CRON_SECRET = CRON_SECRET;
-    availabilityRoute = await import('@/app/api/sellers/availability/route.js');
+    availabilityRoute = await import('@/app/api/sellers/availability/route');
   }, 120_000);
 
   afterAll(async () => {

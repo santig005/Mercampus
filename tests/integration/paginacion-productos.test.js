@@ -14,7 +14,7 @@ const get = query =>
 describe('GET /api/products · pagination (T-23)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productsRoute = await import('@/app/api/products/route.js');
+    productsRoute = await import('@/app/api/products/route');
   }, 120_000);
 
   afterAll(async () => {
@@ -126,7 +126,7 @@ describe('GET /api/products · pagination (T-23)', () => {
 describe('GET /api/products · sort (T-70)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productsRoute = await import('@/app/api/products/route.js');
+    productsRoute = await import('@/app/api/products/route');
   }, 120_000);
 
   afterAll(async () => {

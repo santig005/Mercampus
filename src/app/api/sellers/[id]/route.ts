@@ -27,7 +27,7 @@ import { Seller } from "@/utils/models/sellerSchema";
 // T-136: it stays public (SellerPage and the seller modal call it for
 // signed-out buyers), but answers with PUBLIC_SELLER_FIELDS instead of the
 // whole document, which carried the owner's `userId` and the moderation state.
-export async function GET(req, { params }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
     const parsedId = sellerIdSchema.safeParse((await params).id);
     if (!parsedId.success) {
       return invalidPayload(parsedId.error);
@@ -47,7 +47,7 @@ export async function GET(req, { params }) {
         return errorResponse(error, '[GET /api/sellers/[id]]');
       }
 }
-export async function PUT(req, { params }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const limited = await enforceRateLimit(req, 'sellerUpdate');
   if (limited) return limited;
 
