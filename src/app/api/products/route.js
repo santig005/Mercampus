@@ -5,7 +5,7 @@ import { Product } from '@/utils/models/productSchema';
 import { User } from '@/utils/models/userSchema';
 import { Schedule } from '@/utils/models/scheduleSchema';
 import { daysES } from '@/utils/resources/days';
-import { getSchedulesBySeller, withDayNames } from '@/utils/lib/schedules';
+import { getSchedulesBySeller } from '@/utils/lib/schedules';
 import {
   AVAILABILITY_PHASES,
   createProductSchema,
@@ -13,16 +13,16 @@ import {
   productQuerySchema,
 } from '@/lib/validators/product';
 import { SORT_CONFIGS } from '@/lib/sorting/product-sort';
-import { invalidPayload } from '@/lib/api-response';
+import { errorResponse, invalidPayload } from '@/lib/api-response';
 import { publicSellerFilter } from '@/lib/public-visibility';
-import { productAvailability } from '@/lib/store-availability';
 import { getAvailableSellerIds } from '@/server/products/availableSellers';
+import { toPublicProduct } from '@/server/products/publicProduct';
+import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 import { buildAccentInsensitiveRegex } from '@/utils/lib/search';
 // Not used by name, but the import registers the model with Mongoose and the
 // GET's populate({ model: 'Seller' }) needs it registered. Delete it and the
 // listing blows up with MissingSchemaError.
 import { Seller } from '@/utils/models/sellerSchema'; // eslint-disable-line no-unused-vars
-import { logger } from '@/lib/logger';
 
 export async function GET(req) {
   await connectDB();
@@ -204,28 +204,22 @@ const getPopulatedProducts = async (approvedProducts, now) => {
 
   // .lean() already returns plain objects, not Mongoose documents: calling
   // .toObject() here is unnecessary (and wrong).
-  return approvedProducts.map(product => {
-    const schedules = schedulesBySeller.get(product.sellerId._id.toString()) ?? [];
-    return {
-      ...product,
-      schedules: withDayNames(schedules),
-      // T-122: computed from the numeric days, before withDayNames swaps them.
-      // T-123: with the request's own clock, so the badge matches the block.
-      // T-83: `product.sellerId` is the populated seller (no `.select()`
-      // restricting the query above), so a seller without this field simply
-      // hands back `undefined` here - treated as "no override", same as an
-      // old document would be.
-      availabilityStatus: productAvailability(
-        product.availability,
-        schedules,
-        now,
-        product.sellerId.availabilityOverrideUntil
-      ),
-    };
-  });
+  // T-123: with the request's own clock, so the badge matches the block.
+  return approvedProducts.map(product =>
+    toPublicProduct(
+      product,
+      schedulesBySeller.get(product.sellerId._id.toString()) ?? [],
+      now
+    )
+  );
 };
 
 export async function POST(req) {
+  const limited = await enforceRateLimit(req, 'productWrite', {
+    bodyKey: 'message',
+  });
+  if (limited) return limited;
+
   try {
     await connectDB();
     // This used to be `if (clerkUser) { ... }` with no `else`: a request
@@ -265,10 +259,14 @@ export async function POST(req) {
       { status: 201 }
     );
   } catch (error) {
-    logger.error('Error creating product', error);
-    return NextResponse.json(
-      { message: 'Error creating product', error: error.message },
-      { status: 500 }
-    );
+    // T-141 (batch 2): used to answer `{ message: 'Error creating product',
+    // error: error.message }`, echoing the driver's/Mongoose's raw text. The
+    // add-product page reads `errorData.message` into the error dialog it
+    // already renders for the 400 case (see tests/e2e/signed-in/
+    // product-add-errors.spec.js); this only changes what that text says on
+    // a 500 (now the generic Spanish string errorResponse() always uses,
+    // replacing the old hardcoded English one) - same box, same classes, no
+    // color/theme/layout change, so no new screenshot is added for it.
+    return errorResponse(error, 'POST /api/products', { bodyKey: 'message' });
   }
 }

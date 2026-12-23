@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { seedDatabase } from '../../scripts/seed.mjs';
@@ -16,12 +17,15 @@ const UNKNOWN_EMAIL = 'nadie@example.test';
 const UNKNOWN_ID = '64b7f1c2a1b2c3d4e5f60718';
 
 let route;
+let Seller;
+let DEFAULT_SELLER_LOGO;
 let ids;
 
 describe('GET /api/sellers/[id] (T-170)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
     route = await import('@/app/api/sellers/[id]/route.js');
+    ({ Seller, DEFAULT_SELLER_LOGO } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
 
   afterAll(async () => {
@@ -80,6 +84,66 @@ describe('GET /api/sellers/[id] (T-170)', () => {
 
   // Unchanged on purpose: the admin reviews pending sellers on this page.
   it('still returns a pending seller', async () => {
-    expect((await get(ids.pendingSeller)).status).toBe(200);
+    const response = await get(ids.pendingSeller);
+
+    expect(response.status).toBe(200);
+    const { seller } = await response.json();
+    expect(seller._id).toBe(String(ids.pendingSeller));
+    expect(seller.phoneNumber).toEqual(expect.any(Number));
+  });
+
+  // T-136: no session anywhere in this file, so this is what a stranger gets.
+  // The keys are compared exactly, not one by one: a field added to the schema
+  // later has to be made public on purpose.
+  describe('public fields only (T-136)', () => {
+    it.each(['approvedSeller', 'pendingSeller'])('%s', async key => {
+      // Every optional field set, so none is absent just for being empty.
+      await Seller.findByIdAndUpdate(ids[key], {
+        slogan: 'Un eslogan',
+        description: 'Una descripción',
+        instagramUser: 'arepas',
+        paused: true,
+        availabilityOverrideUntil: new Date(),
+      });
+
+      const { seller } = await (await get(ids[key])).json();
+
+      expect(Object.keys(seller).sort()).toEqual(
+        [
+          '_id',
+          'availability',
+          'businessName',
+          'description',
+          'instagramUser',
+          'logo',
+          'phoneNumber',
+          'schedules',
+          'slogan',
+        ].sort()
+      );
+    });
+
+    it('each schedule carries only what the table renders', async () => {
+      const { seller } = await (await get(ids.approvedSeller)).json();
+
+      expect(seller.schedules.length).toBeGreaterThan(0);
+      for (const schedule of seller.schedules) {
+        expect(Object.keys(schedule).sort()).toEqual(['day', 'endTime', 'startTime']);
+      }
+    });
+
+    // Documents older than a field rely on the schema's default. Selecting
+    // fields must not lose it, or their logo and badge would disappear.
+    it('still fills schema defaults for an old document', async () => {
+      await Seller.collection.updateOne(
+        { _id: new mongoose.Types.ObjectId(String(ids.approvedSeller)) },
+        { $unset: { logo: '', availability: '' } }
+      );
+
+      const { seller } = await (await get(ids.approvedSeller)).json();
+
+      expect(seller.logo).toBe(DEFAULT_SELLER_LOGO);
+      expect(seller.availability).toBe(true);
+    });
   });
 });

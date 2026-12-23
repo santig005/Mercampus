@@ -3,7 +3,7 @@
 import CategoryGrid from '@/components/CategoryGrid';
 import ProductGrid from '@/components/products/ProductGrid';
 import SearchBox from '@/components/SearchBox';
-import { useSession } from '@clerk/nextjs';
+import { useGreetingName } from '@/utils/hooks/useGreetingName';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -15,8 +15,7 @@ import React from 'react';
 // file but never rendered - dropped rather than carried over (see the same
 // note in src/app/[locale]/antojos/page.jsx).
 const Marketplace = () => {
-  const { session } = useSession();
-  const firstName = session?.publicUserData?.firstName;
+  const firstName = useGreetingName();
   const t = useTranslations('Marketplace');
 
   return (

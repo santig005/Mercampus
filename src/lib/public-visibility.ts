@@ -15,3 +15,46 @@
 export function publicSellerFilter() {
   return { approved: true, paused: { $ne: true } };
 }
+
+// T-136: which fields of a seller a signed-out visitor may read. The other
+// half of the rule above - that one decides *which* sellers are public, this
+// one *what* of them is.
+//
+// An allow-list, so a field added to the schema later stays private until
+// someone adds it here. Every entry is read by SellerPage or SellerModal (and
+// the ShareButton and GA events inside them); ProductModal and ProductPage read
+// a few and hand the rest to SellerModal, so a product's seller needs them all. `phoneNumber` is on purpose: the
+// WhatsApp link is built from it in the browser. Left out: `userId` (the owner's
+// User document), the moderation and pause state (`approved`, `paused`),
+// `availabilityOverrideUntil`, `university` and the timestamps - nothing on
+// those screens reads them.
+export const PUBLIC_SELLER_FIELDS = [
+  '_id',
+  'businessName',
+  'slogan',
+  'description',
+  'logo',
+  'instagramUser',
+  'phoneNumber',
+  'availability',
+] as const;
+
+type PublicSellerField = (typeof PUBLIC_SELLER_FIELDS)[number];
+
+/**
+ * T-184: a plain (lean or `.toObject()`) seller, reduced to the fields above.
+ *
+ * For the routes that need a private field first - `availabilityOverrideUntil`
+ * for the availability badge, `university` for a filter - and so cannot leave
+ * the trimming to the query. A field the document does not have stays absent.
+ */
+export function toPublicSeller<T extends { [K in PublicSellerField]?: unknown }>(
+  seller: T
+): Pick<T, PublicSellerField> {
+  return Object.fromEntries(
+    PUBLIC_SELLER_FIELDS.filter(field => field in seller).map(field => [
+      field,
+      seller[field],
+    ])
+  ) as Pick<T, PublicSellerField>;
+}

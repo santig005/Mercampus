@@ -4,7 +4,7 @@ import { Schedule, type ScheduleDoc } from '@/utils/models/scheduleSchema';
 import { daysES } from '@/utils/resources/days';
 
 type SellerId = string | Types.ObjectId;
-type LeanSchedule = ScheduleDoc & { _id: Types.ObjectId };
+export type LeanSchedule = ScheduleDoc & { _id: Types.ObjectId };
 
 /**
  * Several sellers' schedules in ONE query, grouped by seller.
@@ -41,9 +41,14 @@ export async function getSchedulesBySeller(
   return bySeller;
 }
 
-/** Swaps the day number for its Spanish name, as the UI expects. */
-export const withDayNames = (schedules: LeanSchedule[]) =>
+/**
+ * The schedules as the public routes answer them: the day number swapped for
+ * its Spanish name, as the UI expects, and only what TableSchema renders
+ * (T-184) - not the documents' own ids.
+ */
+export const publicSchedules = (schedules: LeanSchedule[]) =>
   schedules.map(schedule => ({
-    ...schedule,
     day: daysES[schedule.day - 1],
+    startTime: schedule.startTime,
+    endTime: schedule.endTime,
   }));

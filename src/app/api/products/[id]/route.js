@@ -3,10 +3,11 @@ import { NextResponse } from 'next/server';
 import { AppError } from '@/utils/lib/errors';
 import { productIdSchema, updateProductSchema } from '@/lib/validators/product';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
+import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 import { publicSellerFilter } from '@/lib/public-visibility';
-import { productAvailability } from '@/lib/store-availability';
+import { toPublicProduct } from '@/server/products/publicProduct';
 import { verifyOwnershipAndGetSellerId } from '@/utils/lib/auth';
-import { getSchedulesBySeller, withDayNames } from '@/utils/lib/schedules';
+import { getSchedulesBySeller } from '@/utils/lib/schedules';
 import { Product } from '@/utils/models/productSchema';
 // Not used by name, but the import registers the model with Mongoose: the
 // GET's populate({ model: 'Seller' }) needs it registered, or it blows up
@@ -66,21 +67,9 @@ export async function GET(req, { params }) {
 
     // .lean() already returns plain objects: .toObject() (what this called
     // before) is unnecessary and would throw on them.
-    return NextResponse.json(
-      {
-        ...product,
-        schedules: withDayNames(schedules),
-        // T-122: same definition as the listing, from the numeric days.
-        // T-83: same override as the listing, read off the populated seller.
-        availabilityStatus: productAvailability(
-          product.availability,
-          schedules,
-          new Date(),
-          product.sellerId.availabilityOverrideUntil
-        ),
-      },
-      { status: 200 }
-    );
+    return NextResponse.json(toPublicProduct(product, schedules, new Date()), {
+      status: 200,
+    });
   } catch (error) {
     // errorResponse never returns a 500's message to the client, which is the
     // other half of F29: the body used to carry the driver's text verbatim.
@@ -89,6 +78,9 @@ export async function GET(req, { params }) {
 }
 
 export async function PUT(req, { params }) {
+  const limited = await enforceRateLimit(req, 'productWrite');
+  if (limited) return limited;
+
   // T-97: F29 named the GET, but the same malformed id reached Mongoose
   // through verifyOwnershipAndGetSellerId() here and in the DELETE, and came
   // back as a 500 with the CastError in the body. One validation, three
@@ -129,6 +121,9 @@ export async function PUT(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
+  const limited = await enforceRateLimit(req, 'productWrite');
+  if (limited) return limited;
+
   const parsedId = productIdSchema.safeParse(params.id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);

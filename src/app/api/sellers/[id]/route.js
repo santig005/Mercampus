@@ -7,10 +7,11 @@ import {
 } from "@/utils/lib/auth";
 import { sellerIdSchema, updateSellerSchema } from "@/lib/validators/seller";
 import { errorResponse, invalidPayload } from "@/lib/api-response";
+import { PUBLIC_SELLER_FIELDS } from '@/lib/public-visibility';
+import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 import { Seller } from "@/utils/models/sellerSchema";
 import { Schedule } from "@/utils/models/scheduleSchema";
 import { daysES } from '@/utils/resources/days';
-import { logger } from '@/lib/logger';
 
 // T-112b: extractAuthHeader() used to sit here - never called, and it logged
 // the request's Authorization header (a Bearer token) at debug level. Deleted.
@@ -28,6 +29,10 @@ import { logger } from '@/lib/logger';
 // Visibility is unchanged on purpose: this still returns a pending seller,
 // because the admin reviews pending sellers on their public page
 // (/admin/sellers links there) - see ROADMAP.md T-170.
+//
+// T-136: it stays public (SellerPage and the seller modal call it for
+// signed-out buyers), but answers with PUBLIC_SELLER_FIELDS instead of the
+// whole document, which carried the owner's `userId` and the moderation state.
 export async function GET(req, { params }) {
     const parsedId = sellerIdSchema.safeParse(params.id);
     if (!parsedId.success) {
@@ -37,7 +42,7 @@ export async function GET(req, { params }) {
     try {
         await connectDB();
 
-        const seller = await Seller.findById(parsedId.data);
+        const seller = await Seller.findById(parsedId.data).select(PUBLIC_SELLER_FIELDS);
 
         if (!seller) {
           return NextResponse.json({ error: "Seller not found" }, { status: 404 });
@@ -50,9 +55,11 @@ export async function GET(req, { params }) {
           return a.startTime.localeCompare(b.startTime);
         });
     
+        // Only what TableSchema renders (T-136).
         const transformedSchedules = schedules.map(schedule => ({
-          ...schedule.toObject(),
           day: daysES[schedule.day - 1],
+          startTime: schedule.startTime,
+          endTime: schedule.endTime,
         }));
     
         const populatedSeller = {
@@ -66,6 +73,9 @@ export async function GET(req, { params }) {
       }
 }
 export async function PUT(req, { params }) {
+  const limited = await enforceRateLimit(req, 'sellerUpdate');
+  if (limited) return limited;
+
   try {
       await connectDB();
 
@@ -99,9 +109,9 @@ export async function PUT(req, { params }) {
 
       return NextResponse.json({ seller }, { status: 200 });
   }  catch (error) {
-    const status = error?.status || 500;
-    const message = error?.message || "Error interno del servidor";
-    logger.error("[PUT /api/sellers/:id]", message);
-    return NextResponse.json({ error: message }, { status });
+    // T-141 (batch 2): used to answer `{ error: error.message }` for every
+    // status, including a 500 - the same leak `errorResponse()` exists to
+    // close (same as this file's GET, migrated separately in T-170).
+    return errorResponse(error, '[PUT /api/sellers/:id]');
   }
 }

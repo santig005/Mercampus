@@ -14,7 +14,10 @@ const COPY = {
     antojos: ['Todos', 'Panadería', 'Galletas', 'Repostería', 'Comida rápida', 'Otros'],
     cookies: 'Galletas',
     fastFood: 'Comida rápida',
-    marketplace: ['Todos', 'Accesorios', 'Maquillaje', 'Ropa', 'Otros'],
+    marketplace: [
+      'Todos', 'Accesorios', 'Maquillaje', 'Termos', 'Ropa', 'Tecnología',
+      'Libros', 'Deportes', 'Hogar', 'Belleza', 'Otros',
+    ],
     sellerHeading: /🍕 Antojos \(\d+ productos?\)/,
   },
   en: {
@@ -22,7 +25,10 @@ const COPY = {
     antojos: ['All', 'Bakery', 'Cookies', 'Pastries', 'Fast food', 'Other'],
     cookies: 'Cookies',
     fastFood: 'Fast food',
-    marketplace: ['All', 'Accessories', 'Makeup', 'Clothing', 'Other'],
+    marketplace: [
+      'All', 'Accessories', 'Makeup', 'Thermoses', 'Clothing', 'Technology',
+      'Books', 'Sports', 'Home', 'Beauty', 'Other',
+    ],
     sellerHeading: /🍕 Cravings \(\d+ products?\)/,
   },
 };

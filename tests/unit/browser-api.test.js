@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchFromApi } from '@/services/browserApi';
 import {
   deleteProduct,
+  getOwnProducts,
   getProducts,
   getSellerProducts,
   updateProduct,
@@ -45,6 +46,11 @@ describe('reads use a relative /api URL', () => {
   it('getSellerProducts', async () => {
     await getSellerProducts('seller123', 'marketplace');
     expect(requestedUrl()).toBe('/api/products/seller/seller123?section=marketplace');
+  });
+
+  it('getOwnProducts sends no seller id', async () => {
+    await getOwnProducts();
+    expect(requestedUrl()).toBe('/api/products/mine');
   });
 
   it('getSellers', async () => {
