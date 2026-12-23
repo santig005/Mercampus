@@ -67,6 +67,9 @@ export function authErrorMessage(
   return t(Object.hasOwn(AUTH_ERROR_KEYS, code) ? AUTH_ERROR_KEYS[code] : 'unknown');
 }
 
+/** The code in a pasted text, which may bring spaces, a dash or a line break. */
+export const pastedCode = (text: string): string => text.replace(/\D/g, '').slice(0, 6);
+
 // Decodes until nothing changes, so '%252F' cannot hide a slash.
 // Throws on malformed encoding.
 function fullyDecoded(path: string): string {

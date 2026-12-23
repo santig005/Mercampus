@@ -218,6 +218,7 @@
     "noAccountCta": "Create one"
   },
   "SignUpForm": {
+    "codeDigit": "Code digit {index} of 6",
     "backAria": "Back to home",
     "heading": "Sign Up",
     "subtitle": "Please sign up to get started",
@@ -239,6 +240,7 @@
     "codeVerified": "Your email was verified successfully"
   },
   "ForgotPassword": {
+    "codeDigit": "Code digit {index} of 6",
     "backAria": "Back to sign in",
     "heading": "Forgot your password?",
     "subtitle": "Please enter your email",
