@@ -1,6 +1,6 @@
 'use client';
 import { logger } from '@/lib/logger';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { deleteProduct, updateProduct } from '@/services/productService';
@@ -21,7 +21,7 @@ import ImageGrid from '@/components/general/ImageGrid';
 import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
-import { labelFields, missingProductFields } from '@/lib/form-errors';
+import { labelFields, messageFor, missingProductFields } from '@/lib/form-errors';
 
 // T-97 (audit finding F28): this was the page itself, and it resolved the
 // product on the client - `getProductById(id)` on mount, then
@@ -55,6 +55,8 @@ export default function EditProductForm({ product: initialProduct }) {
   // here instead of only the generic message below - the same bug T-115
   // found on the add-product page.
   const [fieldErrors, setFieldErrors] = useState([]);
+  const [categoryError, setCategoryError] = useState(null);
+  const fieldId = useId();
   const [categories, setCategories] = useState([]);
   const router = useRouter();
   const { seller } = useSeller();
@@ -104,6 +106,7 @@ export default function EditProductForm({ product: initialProduct }) {
       field,
       message: tErrors(field),
     }));
+    setCategoryError(messageFor('category', missing));
     if (missing.length > 0) {
       setError(tErrors('checkFields'));
       setFieldErrors(labelFields(missing, fieldLabels));
@@ -119,6 +122,7 @@ export default function EditProductForm({ product: initialProduct }) {
       setPending(null);
       setError(t('updateError'));
       setFieldErrors(labelFields(error?.body?.fields, fieldLabels));
+      setCategoryError(messageFor('category', error?.body?.fields));
       logger.error(error);
     }
   };
@@ -128,6 +132,7 @@ export default function EditProductForm({ product: initialProduct }) {
       ? selectedOptions.map(option => option.value)
       : [];
     setField('category', selectedValues);
+    setCategoryError(null);
   };
 
   const handleImagesUpdate = updatedImages => {
@@ -189,11 +194,15 @@ export default function EditProductForm({ product: initialProduct }) {
               />
 
               <div>
-                <label className='block text-sm font-medium text-gray-700 dark:text-base-content mb-2'>
+                <label
+                  className='block text-sm font-medium text-gray-700 dark:text-base-content mb-2'
+                  htmlFor={`${fieldId}-section`}
+                >
                   {t('sectionLabel')}
                 </label>
                 <Select
                   name='section'
+                  inputId={`${fieldId}-section`}
                   options={[
                     { value: 'antojos', label: t('sectionAntojos') },
                     { value: 'marketplace', label: t('sectionMarketplace') }
@@ -210,6 +219,7 @@ export default function EditProductForm({ product: initialProduct }) {
                       section: selectedOption.value,
                       category: [] // Clear the categories when the section changes
                     }));
+                    setCategoryError(null);
                   }}
                   className='basic-multi-select w-full'
                   classNamePrefix='Selecciona'
@@ -249,21 +259,37 @@ export default function EditProductForm({ product: initialProduct }) {
 
               <>
                 <div className='flex gap-1 text-lg font-semibold mb-2'>
-                  <label>{t('categoryLabel')}</label>
+                  <label htmlFor={`${fieldId}-category`}>{t('categoryLabel')}</label>
                   <RequiredMark />
                 </div>
-                <Select
-                  isMulti
-                  name='category'
-                  options={categoryOptions}
-                  value={categoryOptions.filter(option =>
-                    product.category?.includes(option.value)
+                <div>
+                  <Select
+                    isMulti
+                    name='category'
+                    inputId={`${fieldId}-category`}
+                    placeholder={t('categoryPlaceholder')}
+                    noOptionsMessage={() => t('categoryNoOptions')}
+                    required
+                    aria-invalid={Boolean(categoryError)}
+                    aria-errormessage={categoryError ? `${fieldId}-category-error` : undefined}
+                    options={categoryOptions}
+                    value={categoryOptions.filter(option =>
+                      product.category?.includes(option.value)
+                    )}
+                    onChange={handleCategoryChange}
+                    className='basic-multi-select w-full'
+                    classNamePrefix='select'
+                    styles={selectStyles}
+                  />
+                  {categoryError && (
+                    <p
+                      id={`${fieldId}-category-error`}
+                      className='mt-1 text-sm text-[#9A3B2A] dark:text-[#E8A28F]'
+                    >
+                      {categoryError}
+                    </p>
                   )}
-                  onChange={handleCategoryChange}
-                  className='basic-multi-select w-full'
-                  classNamePrefix='select'
-                  styles={selectStyles}
-                />
+                </div>
               </>
 
               {/* T-81: the label text keeps the original "Descripcion" (no
