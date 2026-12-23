@@ -47,12 +47,17 @@ test.describe('dead ends 404 (T-90)', () => {
     });
   }
 
-  // T-91: these used to answer 200, a soft 404, because the root layout sent
-  // its loading screen before notFound() was reached. T-163 removed it.
-  for (const path of ['/antojos', '/antojos/sellers', '/marketplace']) {
-    test(`${path}/<missing id> answers a real 404 (T-91)`, async ({ request }) => {
-      const response = await request.get(`${path}/${MISSING_ID}`);
-      expect(response.status()).toBe(404);
+  // T-91, T-164: these used to answer 200, a soft 404. The root layout's
+  // <ClerkLoaded> kept the server from rendering the page or layout that calls
+  // notFound(), so the server never knew. T-163 removed it.
+  for (const path of [
+    `/antojos/${MISSING_ID}`,
+    `/antojos/sellers/${MISSING_ID}`,
+    `/marketplace/${MISSING_ID}`,
+    '/foo',
+  ]) {
+    test(`${path} answers a real 404`, async ({ request }) => {
+      expect((await request.get(path)).status()).toBe(404);
     });
   }
 
