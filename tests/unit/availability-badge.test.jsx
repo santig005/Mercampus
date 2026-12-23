@@ -19,8 +19,8 @@ it.each([
   // T-218
   [
     { state: 'closed', closedToday: true, nextOpening: wednesday },
-    'Cerrado por hoy · abre mié 14:00',
-    'Closed for today · opens Wed 14:00',
+    'Cerrado hoy · abre mié 14:00',
+    'Closed today · opens Wed 14:00',
   ],
   [{ state: 'closed', closedToday: true, nextOpening: null }, 'Cerrado por hoy', 'Closed for today'],
 ])('%j', (status, spanish, english) => {

@@ -155,7 +155,7 @@
     "noSchedule": "Check schedule",
     "closed": "Closed now · opens {day} {hour}:{minute}",
     "closedToday": "Closed for today",
-    "closedTodayOpens": "Closed for today · opens {day} {hour}:{minute}",
+    "closedTodayOpens": "Closed today · opens {day} {hour}:{minute}",
     "days": {
       "mon": "Mon",
       "tue": "Tue",

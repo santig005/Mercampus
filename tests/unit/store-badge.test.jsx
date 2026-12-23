@@ -37,7 +37,7 @@ afterEach(cleanup);
 
 it.each([
   ['by its timetable', {}, slots, 'Cerrado ahora · abre mié 14:00'],
-  ['by the seller', { closedUntil: new Date('2024-01-04T05:00:00.000Z') }, slots, 'Cerrado por hoy · abre jue 8:00'],
+  ['by the seller', { closedUntil: new Date('2024-01-04T05:00:00.000Z') }, slots, 'Cerrado hoy · abre jue 8:00'],
   ['no timetable', {}, [], 'Consultar horario'],
 ])('%s', (_name, dates, schedules, text) => {
   const seller = { ...stored, ...dates };
