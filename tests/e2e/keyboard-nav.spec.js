@@ -334,3 +334,59 @@ test.describe('header controls with the keyboard only (T-201)', () => {
     await expect(page.getByRole('button', { name: 'Información' })).toBeFocused();
   });
 });
+
+// T-204. daisyUI only fades a closed dialog, and its buttons still took Tab
+// stops: focus went nowhere the eye could follow.
+test.describe('dialogs with the keyboard only (T-204)', () => {
+  // Every Tab stop until the page starts over, and whether a closed dialog holds it.
+  const tabStops = async page => {
+    const stops = [];
+    for (let i = 0; i < 60; i += 1) {
+      await page.keyboard.press('Tab');
+      const stop = await page.evaluate(() => {
+        const element = document.activeElement;
+        if (!element || element === document.body) return null;
+        const seen = element.hasAttribute('data-tab-seen');
+        element.setAttribute('data-tab-seen', '');
+        return {
+          seen,
+          name: element.getAttribute('aria-label') || element.textContent.trim(),
+          closed: Boolean(element.closest('dialog:not([open]):not(.modal-open)')),
+        };
+      });
+      if (stop?.seen) break;
+      if (stop) stops.push(stop);
+    }
+    return stops;
+  };
+
+  for (const [name, path] of [
+    ['product page', `/antojos/${PRODUCT_ID}`],
+    ['seller page', `/antojos/sellers/${SELLER_ID}`],
+  ]) {
+    test(`${name}: Tab never stops inside a closed dialog`, async ({ page }) => {
+      await page.goto(path);
+      const report = page.getByRole('button', { name: 'Reportar' });
+      await expect(report).toBeVisible();
+
+      const stops = await tabStops(page);
+      expect(stops.map(stop => stop.name)).toContain('Reportar');
+      expect(stops.filter(stop => stop.closed)).toEqual([]);
+    });
+  }
+
+  test('the report and share dialogs take the focus and give it back', async ({ page }) => {
+    await page.goto(`/antojos/${PRODUCT_ID}`);
+    for (const [opener, inside] of [
+      ['Reportar', dialog => dialog.getByLabel('Motivo')],
+      ['Recomendar a un amigo', dialog => dialog.getByRole('button', { name: /WhatsApp/ })],
+    ]) {
+      const button = page.locator('#product_modal').getByRole('button', { name: opener });
+      await button.press('Enter');
+      await expect(inside(openDialog(page))).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(openDialog(page)).toHaveCount(0);
+      await expect(button).toBeFocused();
+    }
+  });
+});

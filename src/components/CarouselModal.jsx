@@ -48,7 +48,8 @@ export default function CarouselModal({ images, initialIndex, id }) {
   return (
     // invisible: daisyUI only fades a closed dialog, and its buttons would still
     // take Tab stops. `.modal[open]` shows it again, at once so it can take focus.
-    <dialog className='modal invisible open:transition-[opacity,transform] backdrop-blur-md p-4' id={`carousel_modal_${id}`}>
+    // Only the property: Tailwind's `transition-*` also changes daisyUI's timing.
+    <dialog className='modal invisible open:[transition-property:opacity,transform] backdrop-blur-md p-4' id={`carousel_modal_${id}`}>
       <div className='modal-box p-0 rounded-md h-auto !bg-transparent modal-width'>
         {/* Cerrar el modal */}
         <button
