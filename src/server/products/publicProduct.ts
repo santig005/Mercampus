@@ -1,7 +1,7 @@
 import type { Types } from 'mongoose';
 
 import { toPublicSeller } from '@/lib/public-visibility';
-import { productAvailability } from '@/lib/store-availability';
+import { productAvailability, storeAvailability } from '@/lib/store-availability';
 import { publicSchedules, type LeanSchedule } from '@/utils/lib/schedules';
 import type { ProductDoc } from '@/utils/models/productSchema';
 import type { SellerDoc } from '@/utils/models/sellerSchema';
@@ -46,7 +46,7 @@ const pickPublicFields = (product: PopulatedProduct) =>
  *
  * T-184: `availabilityStatus` is computed first and the seller trimmed after,
  * in that order on purpose. The status needs `availabilityOverrideUntil`
- * (T-83), which is private, so the routes keep populating the whole seller and
+ * (T-83) and `closedUntil` (T-218), which are private, so the routes keep populating the whole seller and
  * the trimming happens here, on the way out - not in the query.
  *
  * `now` is the caller's, so every product in one response agrees on it (T-123).
@@ -58,14 +58,18 @@ export function toPublicProduct(
 ) {
   return {
     ...pickPublicFields(product),
-    sellerId: toPublicSeller(product.sellerId),
+    // T-218: with its own badge, because SellerModal opens from a product too.
+    sellerId: {
+      ...toPublicSeller(product.sellerId),
+      availabilityStatus: storeAvailability(schedules, now, product.sellerId),
+    },
     schedules: publicSchedules(schedules),
     // T-122: from the numeric days, not the names publicSchedules() writes.
     availabilityStatus: productAvailability(
       product.availability,
       schedules,
       now,
-      product.sellerId.availabilityOverrideUntil
+      product.sellerId
     ),
   };
 }

@@ -26,7 +26,7 @@ export async function getOwnProducts() {
 
   const [products, seller, schedulesBySeller] = await Promise.all([
     Product.find({ sellerId }).lean(),
-    Seller.findById(sellerId).select('availabilityOverrideUntil').lean(),
+    Seller.findById(sellerId).select('availabilityOverrideUntil closedUntil').lean(),
     getSchedulesBySeller([sellerId]),
   ]);
 
@@ -39,7 +39,7 @@ export async function getOwnProducts() {
   // `statusWhenOn` is what the badge says while the product's switch is on, so
   // the screen can follow the switch without knowing the schedules (T-192).
   const statusFor = (productOn: unknown) =>
-    productAvailability(productOn, schedules, now, seller?.availabilityOverrideUntil);
+    productAvailability(productOn, schedules, now, seller ?? {});
 
   return products.map(product => ({
     ...product,

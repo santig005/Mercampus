@@ -14,7 +14,8 @@ const phoneNumber = z
   .refine(isNationalPhone, 'El teléfono debe tener 10 dígitos')
   .transform(Number);
 
-// userId, clerkId and approved are NOT declared: the server sets them.
+// userId, clerkId, approved and availability (T-218: the scheduled job writes
+// it) are NOT declared: the server sets them, and Zod drops what is sent.
 // `new Seller(body)` used to let the client send approved: true and
 // self-approve.
 const sellerFields = {
@@ -27,7 +28,6 @@ const sellerFields = {
   description: z.string().trim().max(2000, 'La descripción no puede superar 2000 caracteres').optional(),
   logo: z.string().url('El logo debe ser una URL').optional(),
   instagramUser: z.string().trim().max(60, 'El usuario de Instagram no puede superar 60 caracteres').optional(),
-  availability: z.boolean().optional(),
   phoneNumber,
   university: z
     .enum(universities as [string, ...string[]], {
@@ -68,8 +68,16 @@ const availabilityOverrideUntil = z
 // sign-up payload as narrow as it was. The ownership check for writing them
 // is the one PUT /api/sellers/[id] already runs (verifySellerId), the same
 // one every other field here goes through.
+//
+// `closedForToday` (T-218) is a request, not a field: openingChange() turns it
+// into `closedUntil`, so the end of the day is the server's to decide.
 export const updateSellerSchema = z
-  .object({ ...sellerFields, paused: z.boolean(), availabilityOverrideUntil })
+  .object({
+    ...sellerFields,
+    paused: z.boolean(),
+    availabilityOverrideUntil,
+    closedForToday: z.boolean(),
+  })
   .partial();
 
 // The `[id]` segment of a seller route, validated before it reaches Mongoose -

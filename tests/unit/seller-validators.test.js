@@ -60,6 +60,21 @@ describe('updateSellerSchema · availabilityOverrideUntil (T-83)', () => {
   });
 });
 
+// T-218. The scheduled job is its only writer. Dropped, not rejected: a page
+// opened before this still sends it.
+describe('availability is not the seller\'s to write (T-218)', () => {
+  it('is dropped from an update without an error', () => {
+    expect(updateSellerSchema.safeParse({ availability: false, slogan: 'Ricas' })).toEqual({
+      success: true,
+      data: { slogan: 'Ricas' },
+    });
+    expect(updateSellerSchema.safeParse({ availability: false })).toEqual({
+      success: true,
+      data: {},
+    });
+  });
+});
+
 // T-155. The reason goes into the seller's audit log: optional when
 // approving, required when rejecting. The integration suite
 // (seller-audit.test.js) checks the same rule end to end against Mongo.

@@ -3,11 +3,12 @@ import { NextResponse } from 'next/server';
 import { Seller } from '@/utils/models/sellerSchema';
 import { User } from '@/utils/models/userSchema';
 import { auth } from '@clerk/nextjs/server';
-import { getSchedulesBySeller, publicSchedules } from '@/utils/lib/schedules';
+import { getSchedulesBySeller } from '@/utils/lib/schedules';
 import { createSellerSchema, sellerQuerySchema } from '@/lib/validators/seller';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
-import { publicSellerFilter, toPublicSeller } from '@/lib/public-visibility';
+import { publicSellerFilter } from '@/lib/public-visibility';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
+import { toPublicStore } from '@/server/sellers/publicStore';
 import { registerSeller } from '@/server/sellers/registerSeller';
 import { AppError } from '@/utils/lib/errors';
 
@@ -93,12 +94,14 @@ export async function GET(req: Request) {
 
     // T-184: trimmed here and not in the query, because the university filter
     // above reads a field that is not public.
-    const transformedSellers = sellers.map(seller => ({
-      ...toPublicSeller(seller.toObject()),
-      schedules: publicSchedules(
-        schedulesBySeller.get(seller._id.toString()) ?? []
-      ),
-    }));
+    const now = new Date();
+    const transformedSellers = sellers.map(seller =>
+      toPublicStore(
+        seller.toObject(),
+        schedulesBySeller.get(seller._id.toString()) ?? [],
+        now
+      )
+    );
 
     return NextResponse.json({ sellers: transformedSellers }, { status: 200 });
   } catch (error) {

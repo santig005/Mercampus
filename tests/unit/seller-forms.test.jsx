@@ -17,6 +17,8 @@ import EditSellerForm from '@/components/seller/EditSellerForm';
 import { SellerProvider, useSeller } from '@/context/SellerContext';
 
 const { router } = vi.hoisted(() => ({ router: { push: vi.fn() } }));
+// The store's status reads it on its own; these tests are about the forms.
+vi.mock('@/services/scheduleService', () => ({ getSchedules: async () => ({ schedules: [] }) }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/lib/compressImageForUpload', () => ({
   compressImageForUpload: async file => file,
@@ -177,7 +179,7 @@ describe('R1 · text typed while a photo uploads', () => {
     pickPhoto();
     await waitFor(() => expect(finishUpload).toBeTruthy());
     type('businessName', 'Arepas Pepe');
-    await act(async () => fireEvent.click(screen.getAllByRole('checkbox')[1]));
+    await act(async () => fireEvent.click(screen.getAllByRole('checkbox')[0]));
     type('slogan', 'Las mejores');
     await uploaded();
     save('Guardar Cambios');
@@ -295,29 +297,25 @@ describe('R5 · a failed profile write', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Eslogan: Muy largo');
   });
 
-  it.each([true, false])('a failed availability change goes back to %s and says so', async real => {
-    let fail;
-    answer = () => new Promise(resolve => (fail = () => resolve(json({ error: 'x' }, 500))));
-    show(<EditSellerForm checklist={null} />, { seller: { ...SELLER, availability: real } });
-    const toggle = screen.getAllByRole('checkbox')[0];
+  it('closing the store keeps what is typed, and a save does not send the opening (T-218)', async () => {
+    const until = new Date(Date.now() + 3_600_000).toISOString();
+    answer = async () => json({ seller: { ...SELLER, closedUntil: until, availabilityOverrideUntil: null } });
+    show(<EditSellerForm checklist={null} />, {
+      seller: { ...SELLER, availabilityOverrideUntil: until },
+    });
     type('businessName', 'Arepas Pepe');
-    fireEvent.click(toggle);
-    expect(toggle.checked).toBe(!real);
-    // A second tap waits: two writes in flight have no single value to return to.
-    fireEvent.click(toggle);
-    expect(writes()).toHaveLength(1);
-    await act(async () => fail());
-
-    expect((await screen.findByRole('alert')).textContent).toBe(es.EditSellerForm.availabilityError);
-    expect(toggle.checked).toBe(real);
-    expect(shared.availability).toBe(real);
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: es.StoreToday.close }))
+    );
+    expect(writes()[0].body).toEqual({ closedForToday: true });
+    expect(shared.closedUntil).toBe(until);
+    expect(shared.availabilityOverrideUntil).toBeNull();
     expect(field('businessName').value).toBe('Arepas Pepe');
 
-    // It can be tried again, and the message leaves with the next try.
-    answer = async () => json({});
-    await act(async () => fireEvent.click(toggle));
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(shared.availability).toBe(!real);
+    save('Guardar Cambios');
+    await waitFor(() => expect(writes()).toHaveLength(2));
+    expect(writes()[1].body.businessName).toBe('Arepas Pepe');
+    expect(writes()[1].body).not.toHaveProperty('availabilityOverrideUntil');
   });
 });
 

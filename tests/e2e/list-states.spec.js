@@ -16,7 +16,7 @@ test.describe('a list that fails to load (T-200)', () => {
 
     const alert = page.getByRole('alert').filter({ hasText: 'No pudimos cargar los productos' });
     await expect(alert).toBeVisible();
-    await expect(page.getByText('No se encontraron productos')).toHaveCount(0);
+    await expect(page.getByText(/Todavía no hay productos|No hay resultados/)).toHaveCount(0);
 
     await page.unroute('**/api/products?*');
     await alert.getByRole('button', { name: 'Reintentar' }).click();
@@ -52,7 +52,7 @@ test.describe('a list that fails to load (T-200)', () => {
 
     const alert = page.getByRole('alert').filter({ hasText: 'No pudimos cargar los vendedores' });
     await expect(alert).toBeVisible();
-    await expect(page.getByText('No hay vendedores disponibles')).toHaveCount(0);
+    await expect(page.getByText(/Todavía no hay vendedores/)).toHaveCount(0);
 
     await page.unroute('**/api/sellers?*');
     await alert.getByRole('button', { name: 'Reintentar' }).click();

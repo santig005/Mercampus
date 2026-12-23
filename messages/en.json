@@ -107,8 +107,11 @@
       "available": "Available now",
       "unavailable": "Unavailable"
     },
-    "emptyAvailable": "No products available right now",
-    "emptyDefault": "No products found"
+    "emptyAntojos": "There are no products at {university} yet",
+    "emptyMarketplace": "There are no marketplace products at {university} yet",
+    "noResults": "No results at {university} for: {filters}",
+    "filterSeller": "a single seller",
+    "clearFilters": "Clear search and filters"
   },
   "ProductPage": {
     "back": "Back",
@@ -143,15 +146,16 @@
   },
   "SellerGrid": {
     "loadError": "We couldn't load the sellers. Check your connection and try again.",
-    "emptyHeading": "No sellers available",
-    "emptyAntojos": "There are no sellers registered in antojos for your university right now.",
-    "emptyMarketplace": "There are no sellers registered in the marketplace for your university right now."
+    "emptyAntojos": "There are no food sellers at {university} yet",
+    "emptyMarketplace": "There are no marketplace sellers at {university} yet"
   },
   "AvailabilityBadge": {
     "available": "Available",
     "off": "Unavailable",
     "noSchedule": "Check schedule",
     "closed": "Closed now · opens {day} {hour}:{minute}",
+    "closedToday": "Closed for today",
+    "closedTodayOpens": "Closed today · opens {day} {hour}:{minute}",
     "days": {
       "mon": "Mon",
       "tue": "Tue",
@@ -310,6 +314,15 @@
     "waitForRemoval": "Wait for the photo to be removed.",
     "add": "+ Add"
   },
+  "UniversityQuestion": {
+    "question": "Which university do you study at?",
+    "notNow": "Not now",
+    "answered": "You are now seeing the list for {university}."
+  },
+  "EmptyUniversity": {
+    "otherUniversity": "See another university",
+    "becomeSeller": "Become a seller"
+  },
   "UniGraphicSelector": {
     "label": "University:",
     "infoAria": "Information",
@@ -343,16 +356,13 @@
     "heading": "Edit your Products",
     "addButton": "Add Product",
     "instructions": "Edit your products' availability, or click on one to edit more details",
-    "myAvailability": "My availability",
     "availabilityColumnLabel": "Availability",
     "availabilityToggleLabel": "Availability of {name}: {status}",
     "available": "available",
     "unavailable": "not available",
-    "yourBusinessFallback": "your business",
     "antojosSectionHeading": "Antojos ({count} products)",
     "marketplaceSectionHeading": "Marketplace ({count} products)",
     "productError": "The availability of {name} could not be changed, so it stays as it was. Check your connection and try again.",
-    "sellerError": "Your availability could not be changed, so it stays as it was. Check your connection and try again.",
     "loadingProducts": "Loading products..."
   },
   "EditProductForm": {
@@ -409,14 +419,13 @@
   "EditSellerForm": {
     "heading": "Edit your profile",
     "subtitle": "Please fill in your profile's information",
-    "availabilityHeading": "My availability",
     "visibilityHeading": "My store's visibility",
     "visibilityPaused": "Paused",
     "visibilityVisible": "Visible",
     "visibilityHint": "Pausing it hides you from listings while you can't sell. You keep your approval and your products: reactivating it brings you back exactly as you were.",
     "extraordinaryHeading": "Extraordinary opening",
     "extraordinaryHint": "If you're open outside your usual hours, turn this on so your store shows as open for a limited time.",
-    "openUntil": "Open until {time}",
+    "openUntil": "Open until {hour}:{minute}",
     "cancel": "Cancel",
     "openForHours": "Open {hours}h",
     "nameLabel": "Business Name",
@@ -434,8 +443,25 @@
     "saveButton": "Save Changes",
     "updateError": "There was a problem updating the seller profile.",
     "visibilityError": "Your store's visibility could not be changed, so it stays as it was. Check your connection and try again.",
-    "overrideError": "The extraordinary opening could not be changed, so it stays as it was. Check your connection and try again.",
-    "availabilityError": "Your availability could not be changed, so it stays as it was. Check your connection and try again."
+    "overrideError": "The extraordinary opening could not be changed, so it stays as it was. Check your connection and try again."
+  },
+  "StoreToday": {
+    "heading": "My store now",
+    "loading": "Checking your schedule...",
+    "open": "Open now",
+    "openUntil": "Open now, until {hour}:{minute}",
+    "closed": "Closed, opens {day} {hour}:{minute}",
+    "closedToday": "Closed for today",
+    "noSchedule": "No schedule",
+    "close": "Close for today",
+    "reopen": "Reopen",
+    "closeHint": "If you close for today, your products show as closed until tomorrow, whatever your schedule says.",
+    "closedTodayHint": "Your products show as closed. This ends by itself at midnight.",
+    "openOutsideHours": "You are outside your schedule now. To open right away, use <opening>Open 1h, 2h or 4h</opening>.",
+    "reopenOutsideHours": "You are outside your schedule now, so “Reopen” is not enough to open. To open right away, use <opening>Open 1h, 2h or 4h</opening>.",
+    "closeError": "Your store could not be closed. Check your connection and try again.",
+    "reopenError": "Your store could not be reopened. Check your connection and try again.",
+    "loadError": "We couldn't read your schedule, so we don't know whether your store is open now."
   },
   "Schedule": {
     "heading": "Add schedules",
@@ -604,5 +630,9 @@
     "genericError": "Couldn't send the report. Please try again.",
     "tooManyRequests": "Too many reports. Please wait a moment before trying again.",
     "close": "Close"
+  },
+  "LinkPreview": {
+    "productNoDescription": "For sale on Mercampus.",
+    "sellerNoDescription": "Find it on Mercampus."
   }
 }

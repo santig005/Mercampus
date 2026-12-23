@@ -4,6 +4,7 @@ import { getSellers } from '@/services/sellerService';
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import LoadError from '@/components/general/LoadError';
+import EmptyUniversity from '@/components/university/EmptyUniversity';
 import SellerCard from '@/components/seller/index/SellerCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useUniversity } from '@/context/UniversityContext';
@@ -29,10 +30,14 @@ import { useUniversity } from '@/context/UniversityContext';
 export default function SellerGrid({ section = 'antojos' }) {
   // null until the first answer. T-163: the server renders this grid too, and
   // an empty list would put "no sellers" in its HTML.
-  const [sellers, setSellers] = useState(null);
+  // T-219: with the list it answers, so the previous university's answer is
+  // never shown under the name of this one.
+  const [answer, setAnswer] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const { university } = useUniversity();
+  const sellers =
+    answer?.university === university && answer.section === section ? answer.sellers : null;
   const t = useTranslations('SellerGrid');
   // T-167c: the layout's modal stack (?vendedor=), instead of its own
   // SellerModalHandler. The list already carries each seller's schedules.
@@ -47,11 +52,11 @@ export default function SellerGrid({ section = 'antojos' }) {
     async function fetchSellers() {
       try {
         const data = await getSellers(university, section);
-        if (!stale) setSellers(data.sellers);
+        if (!stale) setAnswer({ university, section, sellers: data.sellers });
       } catch (error) {
         if (stale) return;
         logger.error('Error fetching sellers:', error);
-        setSellers(null);
+        setAnswer(null);
         setFailed(true);
       }
     }
@@ -79,19 +84,11 @@ export default function SellerGrid({ section = 'antojos' }) {
   return (
     <div className='flex flex-col gap-4'>
       {sellers.length === 0 ? (
-        <div className='flex flex-col items-center justify-center py-12 text-center'>
-          <div className='text-gray-400 dark:text-base-content/70 mb-4'>
-            <svg className='w-16 h-16 mx-auto' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-              <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={1} d='M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' />
-            </svg>
-          </div>
-          <h3 className='text-lg font-semibold text-gray-600 dark:text-base-content/70 mb-2'>
-            {t('emptyHeading')}
-          </h3>
-          <p className='text-gray-500 dark:text-base-content/70 max-w-md'>
-            {t(section === 'marketplace' ? 'emptyMarketplace' : 'emptyAntojos')}
-          </p>
-        </div>
+        <EmptyUniversity
+          message={t(section === 'marketplace' ? 'emptyMarketplace' : 'emptyAntojos', {
+            university,
+          })}
+        />
       ) : (
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
           {sellers.map(seller => (

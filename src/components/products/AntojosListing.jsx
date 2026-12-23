@@ -3,9 +3,10 @@
 import CategoryGrid from '@/components/CategoryGrid';
 import ProductGrid from '@/components/products/ProductGrid';
 import SearchBox from '@/components/SearchBox';
+import UniversityQuestion from '@/components/university/UniversityQuestion';
 import { useGreetingName } from '@/utils/hooks/useGreetingName';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useRef } from 'react';
 
 // T-81: moved from src/app/antojos/page.jsx (deleted) as part of the i18n
 // listing zone migration. The unmigrated sub-routes under src/app/antojos
@@ -26,6 +27,13 @@ import React from 'react';
 const AntojosListing = ({ initialPage }) => {
   const firstName = useGreetingName();
   const t = useTranslations('Antojos');
+  const listHeading = useRef(null);
+  const searchBox = useRef(null);
+  const handleClearFilters = () => {
+    searchBox.current.clear();
+    // The button that was pressed goes away with the filters.
+    listHeading.current.focus({ preventScroll: true });
+  };
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-4'>
@@ -46,7 +54,7 @@ const AntojosListing = ({ initialPage }) => {
           </h1>
         )}
         <div className='px-2'>
-          <SearchBox />
+          <SearchBox ref={searchBox} />
         </div>
         <div className='flex flex-col gap-4'>
           <div className=''>
@@ -54,12 +62,19 @@ const AntojosListing = ({ initialPage }) => {
           </div>
         </div>
       </div>
+      <UniversityQuestion listRef={listHeading} className='mx-2' />
       <div className='flex flex-col gap-2'>
         {/* T-73: dark:bg-base-100 - ver la nota en Layout.jsx sobre
             bg-primary (rinde blanco fijo via override en main.css). */}
-        <h2 className='title w-full bg-primary dark:bg-base-100 px-2'>{t('allHeading')}</h2>
+        <h2
+          ref={listHeading}
+          tabIndex={-1}
+          className='title w-full bg-primary dark:bg-base-100 px-2'
+        >
+          {t('allHeading')}
+        </h2>
         <div className='px-2'>
-          <ProductGrid initialPage={initialPage} />
+          <ProductGrid initialPage={initialPage} onClearFilters={handleClearFilters} />
         </div>
       </div>
     </div>
