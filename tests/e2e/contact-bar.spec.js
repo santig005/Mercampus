@@ -51,7 +51,7 @@ for (const [name, path, dialog] of SCREENS) {
     page,
     context,
   }) => {
-    await context.route('https://wa.me/**', route => route.fulfill({ body: 'WhatsApp' }));
+    await context.route(/^https:\/\/(?:wa\.me|[^/]*whatsapp\.com)\//, route => route.fulfill({ body: 'WhatsApp' }));
     // Not saved: the signed-in suite counts this same store's contacts.
     await page.route('**/api/contacts', route => route.fulfill({ status: 204 }));
     await page.goto(path);

@@ -94,7 +94,12 @@ const ReportDialog = forwardRef(function ReportDialog({ targetType, targetId }, 
       className='modal invisible open:[transition-property:opacity,transform]'
       onClose={reset}
     >
-      <div className='modal-box bg-base-100 text-base-content' aria-labelledby={titleId}>
+      {/* Width and corners: inside a `modal-top`, daisyUI stretches this box
+          to the window's width too. */}
+      <div
+        className='modal-box w-11/12 max-w-lg rounded-2xl bg-base-100 text-base-content'
+        aria-labelledby={titleId}
+      >
         {status === 'success' ? (
           <>
             <h3 id={titleId} className='text-lg font-bold'>

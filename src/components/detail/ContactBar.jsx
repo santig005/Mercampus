@@ -10,7 +10,7 @@ export default function ContactBar({ children }) {
     <div
       data-contact-bar
       // The last 10px of the phone's safe area are left to the home indicator.
-      className='modal-width relative z-10 row-start-2 flex items-center gap-3 border-t border-base-300 bg-base-200 px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.625rem))] text-base-content shadow-[0_-4px_12px_rgb(0_0_0/0.08)] sm:px-6'
+      className='modal-width side:!max-w-4xl relative z-10 row-start-2 flex items-center gap-3 border-t border-base-300 bg-base-200 px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.625rem))] text-base-content shadow-[0_-4px_12px_rgb(0_0_0/0.08)] sm:px-6'
     >
       {children}
     </div>

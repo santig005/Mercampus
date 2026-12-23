@@ -30,11 +30,11 @@ export default function DetailActions({ type, item }) {
   };
 
   return (
-    <div className='flex flex-wrap gap-2 px-6'>
+    <div className='flex flex-wrap gap-1.5 px-6'>
       {type === 'seller' && item.instagramUser && (
         <a
           href={`https://www.instagram.com/_u/${item.instagramUser}`}
-          className='btn btn-secondary flex-nowrap px-3'
+          className='btn btn-secondary flex-nowrap px-2.5'
           target='_blank'
           referrerPolicy='no-referrer'
           onClick={() => {
@@ -49,10 +49,10 @@ export default function DetailActions({ type, item }) {
           <TbBrandInstagram className='size-5' /> {t('instagram')}
         </a>
       )}
-      <button type='button' className='btn btn-secondary flex-nowrap px-3' onClick={openShare}>
+      <button type='button' className='btn btn-secondary flex-nowrap px-2.5' onClick={openShare}>
         <TbShare2 className='size-5' /> {t('recommend')}
       </button>
-      <button type='button' className='btn btn-ghost flex-nowrap px-3' onClick={openReport}>
+      <button type='button' className='btn btn-ghost flex-nowrap px-2.5' onClick={openReport}>
         <TbFlag className='size-5' /> {t('report')}
       </button>
       <ShareButton ref={shareRef} data={item} type={type} />

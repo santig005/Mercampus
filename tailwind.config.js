@@ -1,3 +1,5 @@
+const plugin = require('tailwindcss/plugin');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   // T-73: 'dark:' variants track our own data-theme attribute (the daisyUI
@@ -58,5 +60,13 @@ module.exports = {
       },
     },
   },
-  plugins: [require('daisyui')],
+  plugins: [
+    require('daisyui'),
+    // T-215: where a photo fits beside the details better than above them: a
+    // laptop, a phone on its side, a laptop at 200% zoom. Not in `screens`: a
+    // raw one there turns off the `min-[...]` variants.
+    plugin(({ addVariant }) =>
+      addVariant('side', '@media (min-width: 1024px), (min-width: 640px) and (max-height: 500px)')
+    ),
+  ],
 };

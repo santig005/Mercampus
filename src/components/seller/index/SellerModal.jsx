@@ -1,15 +1,13 @@
-import { logger } from '@/lib/logger';
-/* eslint-disable @next/next/no-img-element */
-import React from 'react';
-import { TbChevronLeft, TbBrandWhatsapp } from 'react-icons/tb';
+import React, { useEffect, useRef } from 'react';
+import { TbBrandWhatsapp } from 'react-icons/tb';
 import Carousel from '@/components/Carousel';
 import TableSchema from '@/components/seller/index/table/TableSchema';
-import { useEffect, useRef, useState } from 'react';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import WhatsAppContactLink from '@/components/contact/WhatsAppContactLink';
 import { sendGAEvent } from '@next/third-parties/google';
 import ContactBar, { CONTACT_DIALOG } from '@/components/detail/ContactBar';
 import DetailActions from '@/components/detail/DetailActions';
+import DetailView from '@/components/detail/DetailView';
 import SellerProductsBySection from '@/components/seller/SellerProductsBySection';
 import { parseIfJSON } from '@/utils/utilFn';
 import { useTranslations } from 'next-intl';
@@ -33,20 +31,8 @@ export default function SellerModal({ seller, open, onClose }) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  const [schedules, setSchedules] = useState([]); // State holding the schedules
-  const [images, setImages] = useState([]); // State holding the images
   useEffect(() => {
-    // Fetch the seller's schedules from the API
-    async function fetchSchedules() {
-      try {
-        setSchedules(seller.schedules);
-      } catch (error) {
-        logger.error('Error fetching schedules:', error);
-      }
-    }
     if (seller) {
-      fetchSchedules();
-      setImages([seller.logo]);
       sendGAEvent('event', 'click_profile', {
         action: 'Clicked Profile',
         seller_name: seller.businessName,
@@ -73,74 +59,41 @@ export default function SellerModal({ seller, open, onClose }) {
       >
         {seller && (
           <>
-            {/* T-73: dark:bg-base-100 - ver la nota en Layout.jsx sobre
-                bg-primary (rinde blanco fijo via override en main.css). */}
-            <div className='modal-box w-full h-full max-h-none rounded-none bg-primary dark:bg-base-100 p-0 relative modal-width'>
-              <div className='sticky top-0 left-0'>
-                <div className='absolute w-full z-10'>
-                  <div className='modal-action m-0 justify-between p-2'>
-                    <button
-                      className='btn btn-circle'
-                      aria-label={t('close')}
-                      onClick={onClose}
-                    >
-                      <TbChevronLeft className='icon' />
-                    </button>
-                  </div>
-                </div>
-                <Carousel key={seller._id} images={images} _id={seller._id} />
+            <DetailView
+              backLabel={t('close')}
+              onBack={onClose}
+              photo={<Carousel key={seller._id} images={[seller.logo]} _id={seller._id} />}
+            >
+              <div className='flex flex-col gap-1 px-6'>
+                <h2 className='card-title break-words'>{seller.businessName}</h2>
+                <AvailabilityBadge status={seller.availabilityStatus} />
               </div>
-
-              <div className='relative h-auto w-full bg-inherit'>
-                <div className='bg-primary dark:bg-base-100 rounded-t-3xl w-full absolute -top-8 flex flex-col gap-2 pt-6'>
-                  <div className='flex flex-col pb-6 gap-2'>
-                    <div className='px-6 pt-2 mb-1'>
-                      <div className='flex flex-col gap-1'>
-                        <h2 className='card-title '>{seller.businessName}</h2>{' '}
-                        {/* <span className='text-4xl mx-2'>•</span> */}
-                        <AvailabilityBadge status={seller.availabilityStatus} />
-                      </div>
-                    </div>
-                    {seller.slogan && (
-                      <p className='text-[14px] px-6 italic text-secondary'>
-                        &quot;
-                        <span className='text-primary bg-primary/10 p-1 rounded-md mx-1 leading-8'>
-                          {seller.slogan}
-                        </span>
-                        &quot;
-                      </p>
-                    )}
-                    <p className='text-[16px] text-base-content px-6 text-balance whitespace-pre-wrap'>
-                      {parseIfJSON(seller.description)}
-                    </p>
-                    <DetailActions type='seller' item={seller} />
-                    <div className='flex flex-col gap-4 mt-4'>
-                      <div className=''>
-                        <h2 className='card-title px-6 mb-2'>{t('scheduleHeading')}</h2>
-                        <TableSchema schedules={schedules} />
-                      </div>
-                      <div className=''>
-                        <h2 className='card-title px-6 mb-2'>
-                          {t('productsHeading')}
-                        </h2>
-                        <div className='px-2'>
-                          <SellerProductsBySection sellerId={seller._id} />
-                        </div>
-                      </div>
-                    </div>
-                    {/* <div className=''>
-                      <h2 className='card-title px-6'>Contacto</h2>
-                      <p className='text-[14px] text-secondary px-6'>
-                        {seller.phoneNumber}
-                      </p>
-                      <p className='text-[14px] text-secondary px-6'>
-                        {seller.instagramUser}
-                      </p>
-                    </div> */}
+              {seller.slogan && (
+                <p className='text-[14px] px-6 italic text-secondary'>
+                  &quot;
+                  <span className='text-primary bg-primary/10 p-1 rounded-md mx-1 leading-8'>
+                    {seller.slogan}
+                  </span>
+                  &quot;
+                </p>
+              )}
+              <p className='text-[16px] text-base-content px-6 text-balance whitespace-pre-wrap'>
+                {parseIfJSON(seller.description)}
+              </p>
+              <DetailActions type='seller' item={seller} />
+              <div className='flex flex-col gap-4 mt-4'>
+                <div>
+                  <h2 className='card-title px-6 mb-2'>{t('scheduleHeading')}</h2>
+                  <TableSchema schedules={seller.schedules} />
+                </div>
+                <div>
+                  <h2 className='card-title px-6 mb-2'>{t('productsHeading')}</h2>
+                  <div className='px-2'>
+                    <SellerProductsBySection sellerId={seller._id} />
                   </div>
                 </div>
               </div>
-            </div>
+            </DetailView>
             <ContactBar>
               <WhatsAppContactLink
                 place='seller_modal'
