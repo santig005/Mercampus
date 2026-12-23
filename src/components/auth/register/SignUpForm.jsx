@@ -2,7 +2,7 @@
 import { logger } from '@/lib/logger';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ClerkLoaded, ClerkLoading, useSignUp } from '@clerk/nextjs';
+import { useSignUp } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ProvidersButton from '@/components/auth/ProvidersButton';
 import SubmitButton from '@/components/general/SubmitButton';
@@ -17,6 +17,7 @@ import { IoIosWarning } from 'react-icons/io';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
+import { useHydrated } from '@/utils/hooks/useHydrated';
 import {
   assertAnswered,
   authErrorCode,
@@ -32,6 +33,9 @@ export default function SignUpForm({ redirectUrl }) {
   const tErrors = useTranslations('AuthErrors');
   const locale = useLocale();
   const { isLoaded, signUp, setActive } = useSignUp();
+  // T-217: Clerk can be ready before React, whose first render must still be
+  // the spinner the server sent.
+  const showForm = useHydrated() && isLoaded;
   const [userName, setUserName] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
   const [password, setPassword] = useState('');
@@ -298,12 +302,7 @@ export default function SignUpForm({ redirectUrl }) {
             {/* T-163: the page is server-rendered, the form is not. Submitting
                 it before React is running would be a native GET, with the
                 password in the URL. */}
-            <ClerkLoading>
-              <div className='flex justify-center py-16'>
-                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
-              </div>
-            </ClerkLoading>
-            <ClerkLoaded>
+            {showForm ? (
               <form onSubmit={handleSubmit}>
                 <div className='flex flex-col gap-7'>
                   <InputFields
@@ -434,7 +433,11 @@ export default function SignUpForm({ redirectUrl }) {
                   </SubmitButton>
                 </div>
               </form>
-            </ClerkLoaded>
+            ) : (
+              <div className='flex justify-center py-16'>
+                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
+              </div>
+            )}
             {/* <div className='divider'>O también puedes</div>
             <div className='flex flex-col gap-3'>
               <ProvidersButton />
