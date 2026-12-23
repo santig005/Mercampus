@@ -6,7 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import AdminLayout from '@/app/admin/layout.jsx';
 import messages from '../../messages/es.json';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/admin/sellers' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/admin/sellers',
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: 'user_admin' }) }));
 vi.mock('@clerk/nextjs', () => ({
   useAuth: () => ({ userId: 'user_admin' }),

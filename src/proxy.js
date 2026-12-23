@@ -1,7 +1,13 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware';
-import { LOCALIZED_ROUTES, buildDynamicPattern, prefixLocale, routing } from './i18n/routing';
+import {
+  LOCALIZED_ROUTES,
+  buildDynamicPattern,
+  localizedHref,
+  prefixLocale,
+  routing,
+} from './i18n/routing';
 import {
   ADMIN_ROUTE_PATTERNS,
   PROTECTED_ROUTE_PATTERNS,
@@ -131,6 +137,18 @@ const isIntlRoute = createRouteMatcher(
 
 const intlMiddleware = createIntlMiddleware(routing);
 
+// T-206: Clerk's per-request options. This only names the login that
+// redirectToSignIn() goes to; whether it is called is still decided by the
+// handler below. Empty outside the gated /en pages, so every other request,
+// API included, keeps NEXT_PUBLIC_CLERK_SIGN_IN_URL and nothing else changes.
+const signInOptions = (req) => {
+  const locale = nonDefaultLocales.find((candidate) =>
+    req.nextUrl.pathname.startsWith(`/${candidate}/`)
+  );
+  if (!locale || !(isProtectedRoute(req) || isAdminRoute(req))) return {};
+  return { signInUrl: localizedHref('/auth/login', locale) };
+};
+
 // T-81 (middleware gate): the order below is the whole point of this PR, and
 // it used to be the other way round.
 //
@@ -192,7 +210,7 @@ export default clerkMiddleware(async (auth, req) => {
   if (isIntlRoute(req)) {
     return intlMiddleware(req);
   }
-});
+}, signInOptions);
 
 export const config = {
   matcher: [

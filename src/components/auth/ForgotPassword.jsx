@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { assertAnswered, authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 
 export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
+  const t = useTranslations('ForgotPassword');
   const tErrors = useTranslations('AuthErrors');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,40 +39,6 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
     uppercase: false,
     lowercase: false,
   });
-
-  const passwordErrorMessages = {
-    form_password_length_too_short:
-      'La contraseña debe tener al menos 8 caracteres',
-    form_password_must_contain_number:
-      'La contraseña debe contener al menos un número',
-    form_password_must_contain_special_character:
-      'La contraseña debe contener al menos un carácter especial',
-    form_password_must_contain_uppercase:
-      'La contraseña debe contener al menos una mayúscula',
-    form_password_must_contain_lowercase:
-      'La contraseña debe contener al menos una minúscula',
-    form_password_pwned: 'La contraseña es insegura',
-    form_identifier_exists:
-      'El correo electrónico ingresado ya está registrado',
-    form_param_nil: 'Ingresa tu apellido por favor',
-    client_state_invalid: 'El estado del cliente es inválido',
-    form_code_incorrect: 'El código de verificación es incorrecto',
-    verification_failed: 'La verificación ha fallado',
-    form_password_incorrect: 'La contraseña es incorrecta',
-    form_identifier_not_found:
-      'El correo electrónico no se encuentra registrado',
-    session_not_found: 'La sesión no se encuentra registrada',
-    session_exists:
-      'Ya has iniciado sesión, si quieres cambiar de cuenta, cierra sesión primero',
-    strategy_for_user_invalid:
-      'Al parecer ya has creado una cuenta con google o microsoft, intenta iniciar sesión con el mismo proveedor',
-    form_param_format_invalid: 'Ingresa un correo electrónico válido',
-    verification_expired:
-      'El código de verificación ha expirado, solicita uno nuevo',
-    form_conditional_param_value_disallowed:
-      'No puedes cambiar la contraseña de un correo registrado con Google o Microsoft',
-    form_conditional_param_missing: 'Ha ocurrido un error, intenta de nuevo',
-  };
 
   const [isPasswordMatch, setIsPasswordMatch] = useState({
     match: false,
@@ -139,7 +106,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
       setSuccessfulCreation(true);
     } catch (err) {
       logger.warn('Recovery email failed', { code: authErrorCode(err) ?? err?.name });
-      setError(authErrorMessage(err, passwordErrorMessages, tErrors));
+      setError(authErrorMessage(err, tErrors));
     }
     setLoading(false);
   }
@@ -170,7 +137,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
       }
     } catch (err) {
       logger.warn('Recovery failed', { code: authErrorCode(err) ?? err?.name });
-      setError(authErrorMessage(err, passwordErrorMessages, tErrors));
+      setError(authErrorMessage(err, tErrors));
     }
     setLoading(false);
   }
@@ -236,7 +203,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
               <form method='dialog'>
                 <button
                   className='btn btn-circle'
-                  aria-label='Volver a iniciar sesión'
+                  aria-label={t('backAria')}
                   onClick={() => setForgotPassword(false)}
                 >
                   <TbChevronLeft className='icon' />
@@ -250,9 +217,9 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
             id='register-bg'
           >
             <h2 className='text-2xl font-semibold text-white'>
-              ¿Olvidaste tu contraseña?
+              {t('heading')}
             </h2>
-            <p className='text-white'>Por favor ingresa tu correo</p>
+            <p className='text-white'>{t('subtitle')}</p>
           </div>
 
           <div className='relative h-auto w-full'>
@@ -264,7 +231,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                     {!successfulCreation && (
                       <div className='flex flex-col gap-4'>
                         <InputFields
-                          title='Correo electrónico'
+                          title={t('emailLabel')}
                           type='email'
                           value={email}
                           onChange={e => setEmail(e.target.value)}
@@ -272,8 +239,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                           required
                         />
                         <p className='py-2 text-xs'>
-                          Ingresa tu correo electrónico y te enviaremos un
-                          código de verificación para restablecer tu contraseña
+                          {t('emailHint')}
                         </p>
 
                         <SubmitButton
@@ -281,7 +247,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                           disabled={email.length === 0}
                           busy={loading}
                         >
-                          Enviar código de verificación
+                          {t('sendCode')}
                         </SubmitButton>
                         <div className='mt-8'>
                           <img src={ForgotPasswordImg.src} alt='' />
@@ -293,7 +259,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                       <div className='flex flex-col gap-4'>
                         <div className='flex flex-col gap-2' ref={parent}>
                           <InputFields
-                            title='Contraseña'
+                            title={t('passwordLabel')}
                             type='password'
                             placeholder='********'
                             value={password}
@@ -322,7 +288,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                                 ) : (
                                   <FcHighPriority />
                                 )}{' '}
-                                Al menos 8 caracteres
+                                {t('passwordReqLength')}
                               </li>
                               <li
                                 className={`flex items-center gap-1 ${
@@ -336,7 +302,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                                 ) : (
                                   <FcHighPriority />
                                 )}{' '}
-                                Al menos un número
+                                {t('passwordReqNumber')}
                               </li>
                               <li
                                 className={`flex items-center gap-1 ${
@@ -350,7 +316,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                                 ) : (
                                   <FcHighPriority />
                                 )}{' '}
-                                Al menos una mayúscula
+                                {t('passwordReqUppercase')}
                               </li>
                               {/* <li
                                 className={`flex items-center gap-1 ${
@@ -372,7 +338,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
 
                         <div className='flex flex-col gap-2' ref={parent}>
                           <InputFields
-                            title='Repetir contraseña'
+                            title={t('confirmPasswordLabel')}
                             type='password'
                             placeholder='********'
                             value={confirmPassword}
@@ -388,16 +354,15 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                           {!isPasswordMatch.match &&
                             confirmPassword.length > 0 && (
                               <p className='text-red-400'>
-                                Las contraseñas no coinciden
+                                {t('passwordMismatch')}
                               </p>
                             )}
                         </div>
                         <div className='flex flex-col'>
                           <p className='py-2 text-xs'>
-                            Al correo{' '}
-                            <span className='text-green-500'>{email}</span> ha
-                            sido enviado un código de verificación de 6 dígitos,
-                            ingresalo a continuación
+                            {t.rich('codeSent', {
+                              email: () => <span className='text-green-500'>{email}</span>,
+                            })}
                           </p>
                           <div className='flex gap-2 justify-center mt-4'>
                             {[0, 1, 2, 3, 4, 5].map(index => (
@@ -430,12 +395,12 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                           }
                           busy={loading}
                         >
-                          Restablecer contraseña
+                          {t('submit')}
                         </SubmitButton>
                         {verification && (
                           <p className='py-2 text-xs'>
                             <span className='text-green-500'>
-                              Su contraseña ha sido restablecida con éxito
+                              {t('done')}
                             </span>
                           </p>
                         )}

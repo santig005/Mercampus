@@ -26,14 +26,6 @@ import {
   withRedirect,
 } from '@/lib/auth-forms';
 
-// T-81 (auth zone): heading, subtitle, field labels, the password-strength
-// checklist, the password-mismatch message and the cross-link to
-// /auth/login moved into messages/{es,en}.json under 'SignUpForm'. The
-// verification modal (OTP entry) and the Clerk error dictionary
-// (passwordErrorMessages) are untouched on purpose - see the note at the top
-// of SignInForm.jsx for why (duplicated across three files, and untestable
-// without a real Clerk submission); recorded as a rule 9 follow-up in
-// ROADMAP.md T-81, not fixed here.
 export default function SignUpForm({ redirectUrl }) {
   const t = useTranslations('SignUpForm');
   const tErrors = useTranslations('AuthErrors');
@@ -67,31 +59,6 @@ export default function SignUpForm({ redirectUrl }) {
   const codeInputRefs = useRef([]);
   const [code, setCode] = useState('');
 
-  const passwordErrorMessages = {
-    form_password_length_too_short:
-      'La contraseña debe tener al menos 8 caracteres',
-    form_password_must_contain_number:
-      'La contraseña debe contener al menos un número',
-    form_password_must_contain_special_character:
-      'La contraseña debe contener al menos un carácter especial',
-    form_password_must_contain_uppercase:
-      'La contraseña debe contener al menos una mayúscula',
-    form_password_must_contain_lowercase:
-      'La contraseña debe contener al menos una minúscula',
-    form_password_pwned: 'La contraseña es insegura',
-    form_identifier_exists:
-      'El correo electrónico ingresado ya está registrado',
-    form_param_nil: 'Ingresa tu apellido por favor',
-    client_state_invalid: 'El estado del cliente es inválido',
-    form_code_incorrect: 'El código de verificación es incorrecto',
-    verification_failed: 'La verificación ha fallado',
-    form_identifier_not_found:
-      'El correo electrónico no se encuentra registrado',
-    session_not_found: 'La sesión no se encuentra registrada',
-    session_exists:
-      'Ya has iniciado sesión, si quieres registrarte con otra cuenta, cierra sesión primero',
-  };
-
   // Where to go once there is a session. The page they asked for gets a full
   // load: it may be in the other language, which a client navigation would not
   // switch, and the seller screens send away anyone the root layout has not
@@ -112,7 +79,7 @@ export default function SignUpForm({ redirectUrl }) {
     // Start the sign-up process using the email and password provided
     try {
       if (password !== confirmPassword) {
-        setErrorCode('Las contraseñas no coinciden');
+        setErrorCode(t('passwordMismatch'));
         setLoading(false);
         return;
       }
@@ -136,7 +103,7 @@ export default function SignUpForm({ redirectUrl }) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       logger.warn('Sign-up failed', { code: authErrorCode(err) ?? err?.name });
-      setErrorCode(authErrorMessage(err, passwordErrorMessages, tErrors));
+      setErrorCode(authErrorMessage(err, tErrors));
     }
     setLoading(false);
   };
@@ -174,7 +141,7 @@ export default function SignUpForm({ redirectUrl }) {
   // Handle the submission of the verification form
   const handleVerify = async e => {
     if (code.length < 6) {
-      setErrorCode('Ingresa el código de verificación');
+      setErrorCode(t('codeMissing'));
       return;
     }
     // e.preventDefault();
@@ -206,7 +173,7 @@ export default function SignUpForm({ redirectUrl }) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       logger.error('Sign-up code failed', { code: authErrorCode(err) ?? err?.name });
-      setErrorCode(authErrorMessage(err, passwordErrorMessages, tErrors));
+      setErrorCode(authErrorMessage(err, tErrors));
     }
     setLoading(false);
   };
@@ -266,12 +233,12 @@ export default function SignUpForm({ redirectUrl }) {
           <dialog id='errors' className={`modal modal-open`}>
             <div className='modal-box' ref={parent}>
               <h3 className='font-bold text-lg text-center'>
-                Ingrese código de verificación
+                {t('codeHeading')}
               </h3>
               <p className='py-2 text-xs'>
-                Al correo <span className='text-green-500'>{emailAddress}</span>{' '}
-                ha sido enviado un código de verificación de 6 dígitos,
-                ingresalo a continuación
+                {t.rich('codeSent', {
+                  email: () => <span className='text-green-500'>{emailAddress}</span>,
+                })}
               </p>
               <div className='flex gap-2 justify-center mt-4'>
                 {[0, 1, 2, 3, 4, 5].map(index => (
@@ -296,12 +263,12 @@ export default function SignUpForm({ redirectUrl }) {
                 onClick={() => handleVerify(code)} // The code is passed here too
                 busy={loading}
               >
-                Verificar
+                {t('codeSubmit')}
               </SubmitButton>
               {verification && (
                 <p className='py-2 text-xs'>
                   <span className='text-green-500'>
-                    Su correo ha sido verificado correctamente
+                    {t('codeVerified')}
                   </span>
                 </p>
               )}

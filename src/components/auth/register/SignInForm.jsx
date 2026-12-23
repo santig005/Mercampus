@@ -22,15 +22,6 @@ import {
   withRedirect,
 } from '@/lib/auth-forms';
 
-// T-81 (auth zone): the heading, subtitle, field labels and the cross-link
-// to /auth/register below moved into messages/{es,en}.json under
-// 'SignInForm'. The Clerk error dictionary further down (passwordErrorMessages)
-// stays Spanish-only for now - it is duplicated near-verbatim in SignUpForm
-// and ForgotPassword, so translating it here alone would leave the other two
-// half-done; see ROADMAP.md T-81 for that as a rule 9 finding, not fixed in
-// this PR. ForgotPassword's own modal (heading, buttons, verification copy)
-// is untouched for the same file-count-ceiling reason the seller profile
-// zone scoped SellerPage.jsx out.
 export default function SignInForm({ redirectUrl }) {
   const router = useRouter();
   const t = useTranslations('SignInForm');
@@ -42,34 +33,6 @@ export default function SignInForm({ redirectUrl }) {
   const [loading, setLoading] = useState(false);
   const [errorCode, setErrorCode] = useState('');
   const [forgotPassword, setForgotPassword] = useState(false);
-
-  const passwordErrorMessages = {
-    form_password_length_too_short:
-      'La contraseña debe tener al menos 8 caracteres',
-    form_password_must_contain_number:
-      'La contraseña debe contener al menos un número',
-    form_password_must_contain_special_character:
-      'La contraseña debe contener al menos un carácter especial',
-    form_password_must_contain_uppercase:
-      'La contraseña debe contener al menos una mayúscula',
-    form_password_must_contain_lowercase:
-      'La contraseña debe contener al menos una minúscula',
-    form_password_pwned: 'La contraseña es insegura',
-    form_identifier_exists:
-      'El correo electrónico ingresado ya está registrado',
-    form_param_nil: 'Ingresa tu apellido por favor',
-    client_state_invalid: 'El estado del cliente es inválido',
-    form_code_incorrect: 'El código de verificación es incorrecto',
-    verification_failed: 'La verificación ha fallado',
-    form_password_incorrect: 'La contraseña es incorrecta',
-    form_identifier_not_found:
-      'El correo electrónico no se encuentra registrado',
-    session_not_found: 'La sesión no se encuentra registrada',
-    session_exists:
-      'Ya has iniciado sesión, si quieres cambiar de cuenta, cierra sesión primero',
-    strategy_for_user_invalid:
-      'Al parecer ya has creado una cuenta con google o microsoft, intenta iniciar sesión con el mismo proveedor',
-  };
 
   // Where to go once there is a session. The page they asked for gets a full
   // load: it may be in the other language, which a client navigation would not
@@ -115,7 +78,7 @@ export default function SignInForm({ redirectUrl }) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
       logger.error('Sign-in failed', { code: authErrorCode(err) ?? err?.name });
-      setErrorCode(authErrorMessage(err, passwordErrorMessages, tErrors));
+      setErrorCode(authErrorMessage(err, tErrors));
     }
     setLoading(false);
   };

@@ -1,4 +1,5 @@
 'use client';
+import { signInHref } from '@/lib/auth-forms';
 import { logger } from '@/lib/logger';
 import React, { useEffect, useState } from 'react';
 import { useSession } from '@clerk/nextjs';
@@ -33,7 +34,7 @@ export default function AdminReportsPage() {
 
   useEffect(() => {
     if (isLoaded && !session) {
-      router.push('/auth/login');
+      router.push(signInHref(window.location.pathname + window.location.search));
       return;
     }
 

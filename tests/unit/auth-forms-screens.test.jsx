@@ -96,29 +96,33 @@ const STEPS = {
   },
   'sign-up code': {
     call: signUp.attemptEmailAddressVerification,
-    label: { es: 'Verificar', en: 'Verificar' },
+    label: { es: 'Verificar', en: 'Verify' },
     async press(options) {
       signUp.create.mockResolvedValue({ status: 'missing_requirements' });
       signUp.prepareEmailAddressVerification.mockResolvedValue({ status: 'missing_requirements' });
       const { container } = await STEPS['sign-up'].press(options);
-      await waitFor(() => expect(button('Verificar').disabled).toBe(false));
+      const label = this.label[options?.locale ?? 'es'];
+      await waitFor(() => expect(button(label).disabled).toBe(false));
       typeCode(container);
-      fireEvent.click(button('Verificar'));
+      fireEvent.click(button(label));
     },
   },
   'recovery email': {
     call: signIn.create,
-    label: { es: 'Enviar código de verificación' },
-    async press() {
-      const view = show(<ForgotPassword setForgotPassword={() => {}} onSignedIn={() => {}} />);
+    label: { es: 'Enviar código de verificación', en: 'Send verification code' },
+    async press({ locale = 'es' } = {}) {
+      const view = show(
+        <ForgotPassword setForgotPassword={() => {}} onSignedIn={() => {}} />,
+        locale
+      );
       type(view.container, { 'input[type=email]': 'a@b.co' });
-      fireEvent.click(button(this.label.es));
+      fireEvent.click(button(this.label[locale]));
       return view;
     },
   },
   'recovery password': {
     call: signIn.attemptFirstFactor,
-    label: { es: 'Restablecer contraseña', en: 'Restablecer contraseña' },
+    label: { es: 'Restablecer contraseña', en: 'Reset password' },
     // Through the login page, which is how people reach it.
     async press({ locale = 'es', redirectUrl } = {}) {
       signIn.create.mockResolvedValue({ status: 'needs_first_factor' });
@@ -126,11 +130,11 @@ const STEPS = {
       fireEvent.click(button(locale === 'es' ? /Recupérala/ : /Reset it/));
       const modal = container.querySelector('#forgot_password');
       type(modal, { 'input[type=email]': 'a@b.co' });
-      fireEvent.click(button('Enviar código de verificación'));
-      await waitFor(() => expect(button('Restablecer contraseña')).toBeTruthy());
+      fireEvent.click(button(STEPS['recovery email'].label[locale]));
+      await waitFor(() => expect(button(this.label[locale])).toBeTruthy());
       type(modal, { 'input[type=password]': 'Abcdef123' });
       typeCode(modal);
-      fireEvent.click(button('Restablecer contraseña'));
+      fireEvent.click(button(this.label[locale]));
     },
   },
 };
@@ -227,6 +231,40 @@ describe('R6 · an attempt that ends without a session', () => {
     signIn.create.mockRejectedValue(new TypeError('Failed to fetch'));
     await STEPS['sign-in'].press({ locale: 'en' });
     await waitFor(() => expect(alertText()).toBe(en.AuthErrors.connection));
+  });
+});
+
+describe('T-206 · every step speaks the language of the page', () => {
+  // Words of one language that the other never uses in these forms.
+  const FOREIGN = {
+    es: /\b(password|email|code|verify|reset|sent|your)\b/i,
+    en: /[áéíóúñ¿¡]|\b(correo|clave|verificar|enviar|contra)/i,
+  };
+  // Everything a person can read or hear, not only the text nodes.
+  const words = () =>
+    [
+      document.body.textContent,
+      ...[...document.querySelectorAll('[aria-label]')].map(n => n.getAttribute('aria-label')),
+    ].join(' ');
+
+  it.each(Object.keys(STEPS).flatMap(name => [[name, 'es'], [name, 'en']]))(
+    '%s (%s)',
+    async (name, locale) => {
+      STEPS[name].call.mockRejectedValue(clerkError('form_code_incorrect'));
+      await STEPS[name].press({ locale });
+      const { codeIncorrect } = { es, en }[locale].AuthErrors;
+      await waitFor(() => expect(alertText()).toBe(codeIncorrect));
+      expect(words()).not.toMatch(FOREIGN[locale]);
+    }
+  );
+
+  it('the code window asks for the missing digits in English', async () => {
+    signUp.create.mockResolvedValue({ status: 'missing_requirements' });
+    signUp.prepareEmailAddressVerification.mockResolvedValue({ status: 'missing_requirements' });
+    await STEPS['sign-up'].press({ locale: 'en' });
+    await waitFor(() => expect(button('Verify')).toBeTruthy());
+    fireEvent.click(button('Verify'));
+    expect(alertText()).toBe(en.SignUpForm.codeMissing);
   });
 });
 
