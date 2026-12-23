@@ -2,14 +2,9 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { errorResponse, invalidPayload } from '@/lib/api-response';
-import { publicSellerFilter } from '@/lib/public-visibility';
 import { sellerIdSchema } from '@/lib/validators/seller';
-import { toPublicProduct } from '@/server/products/publicProduct';
+import { getSellerProducts } from '@/server/products/getSellerProducts';
 import { connectDB } from '@/utils/connectDB';
-import { isSellerOwnerOrAdmin } from '@/utils/lib/auth';
-import { getSchedulesBySeller } from '@/utils/lib/schedules';
-import { Product } from '@/utils/models/productSchema';
-import { Seller } from '@/utils/models/sellerSchema';
 
 const querySchema = z.object({
   section: z.enum(['antojos', 'marketplace']).optional(),
@@ -55,39 +50,8 @@ export async function GET(req, { params }) {
   try {
     await connectDB();
 
-    // Lowercase: getSchedulesBySeller keys its map by ObjectId.toString(),
-    // which is always lowercase hex, and the regex accepts either case.
-    const sellerId = parsedId.data.toLowerCase();
-
-    const isPublic = await Seller.exists({ _id: sellerId, ...publicSellerFilter() });
-    if (!isPublic && !(await isSellerOwnerOrAdmin(sellerId))) {
-      return NextResponse.json({ products: [] }, { status: 200 });
-    }
-
-    const filter = { sellerId };
-    if (parsedQuery.data.section) {
-      filter.section = parsedQuery.data.section;
-    }
-
-    const [products, schedulesBySeller] = await Promise.all([
-      Product.find(filter).populate({ path: 'sellerId', model: 'Seller' }).lean(),
-      getSchedulesBySeller([sellerId]),
-    ]);
-
-    // One seller, so one set of schedules for every product.
-    const schedules = schedulesBySeller.get(sellerId) ?? [];
-    const now = new Date();
-
-    return NextResponse.json(
-      {
-        // An admin can ask for an id whose seller no longer exists: its
-        // leftover products have no owner to show.
-        products: products
-          .filter(product => product.sellerId)
-          .map(product => toPublicProduct(product, schedules, now)),
-      },
-      { status: 200 }
-    );
+    const products = await getSellerProducts(parsedId.data, parsedQuery.data.section);
+    return NextResponse.json({ products }, { status: 200 });
   } catch (error) {
     return errorResponse(error, '[GET /api/products/seller/[id]]', { bodyKey: 'message' });
   }

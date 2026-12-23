@@ -1,9 +1,4 @@
-import { cache } from 'react';
-
-import { connectDB } from '@/utils/connectDB';
-import { Seller } from '@/utils/models/sellerSchema';
-
-const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
+import { getSellerForPage } from '@/server/sellers/getPublicSeller';
 
 export type SellerPreview = {
   businessName: string;
@@ -12,18 +7,10 @@ export type SellerPreview = {
   logo: string;
 };
 
-// Same rule as getProductForMetadata: only the fields the profile page's
-// Open Graph tags need, and null (not an exception) for a malformed or
-// missing id.
-async function readSellerForMetadata(
-  id: string
-): Promise<SellerPreview | null> {
-  if (!OBJECT_ID_RE.test(id)) return null;
-
-  await connectDB();
-  const seller = await Seller.findById(id)
-    .select('businessName description slogan logo')
-    .lean();
+// Same as getProductForMetadata: what the Open Graph tags use, from the page's
+// own read.
+export async function getSellerForMetadata(id: string): Promise<SellerPreview | null> {
+  const seller = await getSellerForPage(id);
   if (!seller) return null;
 
   return {
@@ -33,15 +20,3 @@ async function readSellerForMetadata(
     logo: seller.logo,
   };
 }
-
-// `cache` is only exported by React's react-server build - the one Next
-// resolves for Server Components. Vitest resolves the regular build, where the
-// import lands as undefined, so fall back to calling straight through: the
-// dedupe is a per-request optimisation, never behaviour a test asserts on.
-type Reader<T> = (id: string) => Promise<T | null>;
-const perRequest = <T,>(read: Reader<T>): Reader<T> =>
-  typeof cache === 'function' ? cache(read) : read;
-
-// T-90: same as getProductForMetadata - the profile page resolves the seller
-// to decide whether to 404, and generateMetadata resolves it again.
-export const getSellerForMetadata = perRequest<SellerPreview>(readSellerForMetadata);
