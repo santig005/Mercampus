@@ -1,3 +1,7 @@
+**Done (2026-12-23, PR #440):** [docs/how-it-was-built.md](docs/how-it-was-built.md),
+linked from the README. Checking its sources corrected this entry too: agents have
+worked here since 2026-09-02, not for two years, and T-100's card was fixed before
+it reached `develop`.
 # ROADMAP — Mercampus
 
 Executable backlog. The nightly agent reads this file, picks the **first
@@ -484,6 +488,9 @@ never values), so the Vercel column is measured, not inferred:
   still under the old names in Vercel, so uploads are still broken in
   production. Renames only take effect on a new deployment - rename, then
   redeploy once.
+**Date corrected (2026-12-23, found in T-161):** the rename reached `main` on
+2026-09-05 (PR #229), not on 2026-09-13 as this entry says. The failure was only
+reported on the 13th, so uploads were broken for eight days.
 **Model:** `sonnet` · **Nightly:** no
 
 ### [x] T-12b · Link Clerk to Mongo by `clerkId`
@@ -1307,6 +1314,9 @@ it can't be reused from Server Components.
 with pure functions that query Mongo; the route handlers become thin
 wrappers; unit tests on that layer.
 **Depends on:** T-05, T-13
+**Partly done (2026-12-23, PR #441):** the public listing lives in
+`src/server/products/listProducts.ts` and its route is a thin wrapper. Sellers and
+schedules still query from their routes.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-31 · Migrate the listings to Server Components
@@ -1317,6 +1327,12 @@ extra function per request.
 server-side, querying `src/server/` directly; filters keep working via
 searchParams; e2e green; a before/after Lighthouse comparison in the PR.
 **Depends on:** T-30
+**Partly done (2026-12-23, PR #441):** `/antojos` and `/marketplace` send their
+first page of products in the HTML, filters included, and the chosen university
+travels in a cookie so that the server knows it. Lighthouse moved within its own
+noise, so no gain is claimed.
+**Left:** `/antojos/[id]` and `/marketplace/[id]` still fetch after loading. The
+product name there is an `<h2>`, with no `<h1>` on the page.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-32 · Mutations via Server Actions
@@ -1539,6 +1555,10 @@ gets lost.
 Start with polling every 5s; migrate to SSE or WebSocket only if polling
 genuinely becomes a problem. Measure before adding complexity.
 **Depends on:** T-40
+**Explored (2026-12-23, draft PR #446):** a proposal and a prototype that is off by
+default. It recommends against launching now: a seller with the page closed never
+learns that a message arrived. It suggests T-144 first and chat after T-43. The
+owner decides.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-42 · Campus map and live status
@@ -5509,7 +5529,7 @@ error state, so a network failure mid-load spins the same way. Out of scope
 here; it needs an error state, not a route guard.
 **Model:** `opus` · **Nightly:** yes
 
-### [ ] T-91 · `notFound()` answers 200 - the whole app soft-404s
+### [x] T-91 · `notFound()` answers 200 - the whole app soft-404s
 **Why:** found while doing T-90, and it is not what T-90 was about. Every
 `notFound()` in this app renders the 404 page with an HTTP **200**. A
 crawler is told the page is fine; Google indexes soft 404s as real pages,
@@ -5536,6 +5556,10 @@ say the annotation should come off.
 layout, behind Suspense - touches how `SellerProvider` is seeded, which is
 T-12d's work. Read that entry first. Do not "fix" this by removing the
 awaits without understanding what reads them.
+**Done (2026-12-23, PR #426, with T-163):** the status was committed early because
+of the `<ClerkLoading>/<ClerkLoaded>` wrapper, not the awaits suspected above.
+With it gone, `notFound()` answers 404. The `test.fail()` in
+`dead-end-404.spec.js` is now a plain assertion; checked on the live site.
 **Model:** `opus` - it is a rendering/streaming question with an auth
 context in the middle · **Nightly:** no
 
@@ -7480,7 +7504,7 @@ The `--yes`-outside-localhost guard on `npm run seed` exists for this class of
 mistake; a restore script needs the same posture.
 **Model:** `sonnet` · **Nightly:** no (runs against real infrastructure)
 
-### [ ] T-158 · Screenshots are taken but never compared — the T-100 class of bug can still ship
+### [x] T-158 · Screenshots are taken but never compared — the T-100 class of bug can still ship
 **Why:** this one is about the process, and the repo already paid for the
 lesson. CLAUDE.md's rule 3 ("for colour, theme or layout, *verified* means a
 real screenshot") exists because in T-100 a test asserted that `bg-primary`
@@ -7506,6 +7530,11 @@ regions over raising the tolerance globally.
 by an agent than by a human, and an agent cannot glance at an artifact and
 notice that a card looks wrong. This is the check that makes rule 3 enforceable
 by the pipeline instead of by attention.
+**Done (2026-12-23, PR #427):** the `visual` CI job photographs six screens on
+phone and desktop in both themes (28 images) and fails on any difference. No
+masks, no retries; threshold 0.02, tuned so `#f8f8f8` on white still fails.
+How to accept a change: `tests/visual/README.md`. It only blocks a merge if
+`visual` is marked as a required check in GitHub, which is the human's call.
 **Model:** `opus` — getting the flakiness/tolerance trade-off wrong wastes the
 whole mechanism · **Nightly:** no
 
@@ -7584,7 +7613,7 @@ nothing new is added to `public/`.
   the promoted URL. Do it after the next promotion.
 **Model:** `sonnet` · **Nightly:** yes
 
-### [ ] T-163 · No page's content is server-rendered: the root layout wraps everything in `<ClerkLoaded>`
+### [x] T-163 · No page's content is server-rendered: the root layout wraps everything in `<ClerkLoaded>`
 **Why:** found on 2026-09-26 while checking the live site after promotion
 (see the T-152c correction). `src/app/layout.jsx` renders
 `<ClerkLoading>…</ClerkLoading><ClerkLoaded>{children}</ClerkLoaded>`.
@@ -7608,9 +7637,14 @@ Verified with a raw-HTML e2e (no browser) that finds the `<h1>` on `/` and
 (`git log -S ClerkLoaded -- src/app/layout.jsx`) - likely to hide a flash of
 signed-out UI, or because something under it throws before Clerk is ready.
 Every client component that reads Clerk or `SellerContext` needs checking.
+**Done (2026-12-23, PR #426):** the wrapper is gone and each component that needs
+Clerk's client waits by itself. The sign-in and sign-up forms still wait in
+`<ClerkLoaded>`: submitted before hydration, they would send the password in the
+URL. `tests/e2e/server-html.spec.js` reads the raw HTML and
+`signed-in/first-paint.spec.js` checks there is no signed-out flash.
 **Model:** `opus` · **Nightly:** no (architecture; needs the human)
 
-### [ ] T-164 · Single-segment unknown URLs answer 200 since `/` moved under `[locale]`
+### [x] T-164 · Single-segment unknown URLs answer 200 since `/` moved under `[locale]`
 **Why:** measured on production 2026-09-26 after T-152b: `/foo`, `/xx` and
 `/android-chrome-512x512.png` answer **200** with the not-found page, where
 they used to answer 404; two segments (`/foo/bar`) still 404. Since T-152b
@@ -7623,6 +7657,8 @@ did not exist when `[locale]` had no root page.
 real 404 - most directly, the middleware rejects it before rendering - with
 an e2e asserting the status (not just the rendered text) for `/foo`, and
 `/` and `/en` still 200.
+**Done (2026-12-23, PR #426, with T-163):** same cause and same fix as T-91.
+`/foo` answers 404 on the live site, and the e2e asserts the status.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [x] T-165 · A product opened from a seller's product list loses its seller
@@ -7656,7 +7692,7 @@ CastError). The id is lowercased before keying the schedules map.
   a refetch at every level) - that is T-167.
 **Model:** `sonnet` · **Nightly:** no
 
-### [ ] T-166 · `GET /api/products/seller/[id]` serves the products of sellers the public should not see
+### [x] T-166 · `GET /api/products/seller/[id]` serves the products of sellers the public should not see
 **Why:** found in T-165 (rule 9). The route answers for any seller id with
 no visibility filter, so an unapproved or paused seller's products are
 readable by anyone who has the id - every other public read goes through
@@ -7667,6 +7703,9 @@ seeing its products while pending or paused.
 owner-authenticated path (server-side, like T-97's `getProductForEdit`),
 and the public route applies `publicSellerFilter()` - 404 or an empty list
 for a non-public seller, decided and tested. Integration tests for both.
+**Done (2026-12-22, PR #425, with T-184):** the public route answers an empty list
+for a seller the public should not see, except to its owner or an admin. The
+edit screen reads `GET /api/products/mine`.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [x] T-167 · Product and seller modals: one stack, URL-synced (option C)
@@ -7759,12 +7798,14 @@ changing the pathname; four PRs). Progress:
   baseline; 20 modal e2e x3 repeats all pass.
 **Model:** `opus` · **Nightly:** no (design with the human first)
 
-### [ ] T-168 · `/admin/sellers` has no app chrome - no way back but the browser button
+### [x] T-168 · `/admin/sellers` has no app chrome - no way back but the browser button
 **Why:** requested by the human (2026-09-26). `src/app/admin/` has no
 layout, so the panel renders bare: no navbar, no sidebar.
 **Done when:** `/admin/*` renders inside the same `Layout` + `SideBar` as
 the rest of the app, the sidebar's admin item marks it as current, and
 screenshots in both themes show it.
+**Done (2026-12-23, PR #444):** same `Layout` and `SideBar` as the listing, looked at
+in both themes with sample data. Not checked with a real admin session.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [ ] T-169 · A signed-in user with no `User` document is sent to the login page
@@ -7817,7 +7858,7 @@ instead of echoing `error.message`.
   remove with the next change to that route.
 **Model:** `opus` (privacy) · **Nightly:** no
 
-### [ ] T-171 · Builds fail when Google Fonts does not answer: self-host Montserrat
+### [x] T-171 · Builds fail when Google Fonts does not answer: self-host Montserrat
 **Why:** `src/app/layout.jsx` loads Montserrat with `next/font/google`, which
 downloads it from Google **at build time**. Twice on 2026-09-26 a build failed
 inside `next/font` with `TypeError: Cannot read properties of null (reading
@@ -7829,6 +7870,8 @@ a required check.
 weights the layout asks for, committed under `src/fonts/` or `public/`), so
 no build reaches out to Google; the rendered font is unchanged (a screenshot
 comparison of one page in both themes); `npm run verify` green offline.
+**Done (2026-12-22, PR #424):** one variable file in `src/fonts/`, byte-identical
+to the one Google serves. Latin glyphs only, the same coverage as before.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [x] T-172 · Sidebar hamburger button overlaps "Antojitos"
@@ -8090,7 +8133,7 @@ keep working.
 **Outside the repo:** nothing.
 **Model:** `sonnet` · **Nightly:** yes
 
-### [ ] T-177 · Patch the production dependency CVEs that `npm audit fix` can take care of without a major bump
+### [x] T-177 · Patch the production dependency CVEs that `npm audit fix` can take care of without a major bump
 **Why:** `npm audit --omit=dev` on 2026-11-24 reports 18 vulnerabilities in
 production dependencies - 4 critical, 11 high, 3 moderate - across `axios`,
 `follow-redirects`, `form-data`, `js-cookie`, `lodash`, `mongoose`, `next`
@@ -8131,6 +8174,10 @@ itself and stays). The PR states plainly which advisories remain open and
 why (the `next`/`postcss`/`sharp` major-version ones → T-178; `uuid`/
 `imagekit` → needs manual research, not blind `--force`; `@clerk/*` → no fix
 published yet upstream).
+**Done (2026-12-23, PR #428):** five direct bumps inside their major. The list above
+is out of date: `@clerk/nextjs` 5.7.6 did fix the critical middleware bypass.
+`npm audit fix` crashes on npm 10.9.3, so targeted `npm update` was used.
+Production vulnerabilities went from 23 to 13.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [ ] T-178 · Next.js 14→16, and `sharp`: the dependency bumps `npm audit fix` won't do safely alone
@@ -8158,6 +8205,14 @@ above), `npm run verify` is green, and image upload + display is smoke-tested
 by hand in a real browser (rule 3 - this touches rendered images, a passing
 test suite is not evidence here). `npm run backup:images` runs first if the
 work gets anywhere near ImageKit's side of image handling (CLAUDE.md, T-121).
+**State (2026-12-23):** merged into `agent/develop` with every check green: Clerk 6
+(PR #431), Next 15 and then 16 with React 19 and `sharp` 0.35 (PRs #432 and #434).
+What the tests could not catch and a review did: without `<ClerkProvider dynamic>`
+the server renders everybody as signed out, and synchronous test doubles hid an
+admin check that had stopped working. The `visual` job saw only the logo
+re-encoded by the new `sharp`.
+**Left before closing:** a person uploads one photo and opens the admin screens in
+a real browser. The tests use the real `sharp` but a fake ImageKit.
 **Model:** `opus` · **Nightly:** no - two major framework version bumps need
 a human watching the diff, not a scheduled run applying `--force` unattended.
 
@@ -8228,7 +8283,7 @@ GitHub itself, light and dark.
 **Keep in mind:** the context diagram is also embedded in `README.md`; change both.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-184 · Four public routes still return a seller's internal fields
+### [x] T-184 · Four public routes still return a seller's internal fields
 **Why:** found in T-136. `GET /api/products`, `GET /api/products/[id]`,
 `GET /api/products/seller/[id]` and `GET /api/sellers` embed the whole seller
 document (`userId`, moderation state, timestamps) and full schedule documents.
@@ -8237,15 +8292,18 @@ tests for the absent and the present fields.
 **Careful:** the server needs `availabilityOverrideUntil` to compute
 `availabilityStatus`, so trim after that step, not in the query. T-166 touches
 one of the same routes; do it first or together.
+**Done (2026-12-22, PR #425):** `toPublicProduct` and `toPublicSeller` trim the
+four answers. Checked on the live site after promotion #430: none of them
+returns `userId`, `approved` or the schedule internals.
 **Model:** `opus` · **Nightly:** no
 
 ### [ ] T-185 · Small visual leftovers from the 2026-12-22 review
 **Why:** seen while rendering T-179 to T-182, none fixed there. One PR each:
-- The red "No disponible" badge is hard to read in the dark theme.
+- The red "No disponible" badge: moved to T-192.
 - `public/images/category/snacks.webp` carries a stock-photo watermark. It needs
   a replacement with a clear licence.
 - `public/images/hero/hero-image.png` is 4.4 MB in the repo.
-- The landing footer says "© 2025".
+- The landing footer says "© 2025": moved to T-192.
 **Done when:** each is fixed with a before/after screenshot in both themes.
 **Model:** `sonnet` · **Nightly:** no
 
@@ -8258,6 +8316,128 @@ repeats the first one.
 **Done when:** each statement matches the code. Needs the human: it is the file
 every agent obeys.
 **Model:** `opus` · **Nightly:** no
+
+### [x] T-187 · Google Analytics never started in production
+**Why:** found while checking promotion #430. `NEXT_PUBLIC_GA_ID` in Vercel ends in
+a newline, which made the inline script a syntax error on every page.
+**Done (2026-12-23, PR #433):** both ids are trimmed, and a blank one renders no
+script. To confirm on the live site after the next promotion.
+**Model:** `sonnet` · **Nightly:** no
+
+### [ ] T-188 · Go through the 18 places the new React lint rules flag
+**Why:** `eslint-config-next` 16 brought `react-hooks/set-state-in-effect` (13),
+`immutability` (4) and `purity` (1). The code predates them and works, so
+`eslint.config.mjs` makes them warnings.
+**Done when:** each one is fixed or has a written reason, and the override is gone.
+**Model:** `sonnet` · **Nightly:** yes, a few files per PR
+
+### [x] T-189 · Rename `middleware.js` to `proxy.js`
+**Why:** Next 16 deprecates the old name. The rename also moves the auth gate from
+the edge runtime to Node, so it was kept out of T-178.
+**Done (2026-12-23, PR #436):** same code under the new name. The gate runs on Node
+now, checked with real sessions by `auth-gate.spec.js`.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-190 · Sentry 11 ignores `sendDefaultPii`: fix before turning it on
+**Why:** found in T-177. `src/lib/sentry.ts` sets `sendDefaultPii: false`, but the
+installed version does not read that option; it has `dataCollection`. Nothing
+leaks today because no DSN is set. **Blocks T-60b.**
+**Done when:** the current option is used, and a test on a real event shows that no
+IP, cookie or user field leaves the app.
+**Done (2026-12-23, PR #442):** only an allow-list leaves the app now, checked on the
+whole payload with the real SDK in node, edge and browser. T-60b is unblocked.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-191 · Schedules API: one route has no checks, the other looks dead
+**Why:** found in T-184. `GET /api/schedules/[id]` neither validates the id nor trims
+the documents it returns. `GET /api/schedules` reads `req.sellerid`, which does
+not exist, so it cannot work.
+**Done when:** the first validates with Zod and returns `publicSchedules`; the second
+is deleted if a reference search confirms that nothing calls it.
+**Done (2026-12-23, PR #439):** the first route was in use by the schedule editor, so
+it was fixed; the second is deleted. Public products now answer with an allow-list.
+The PR has a table of the checks of every API handler.
+**Model:** `sonnet` · **Nightly:** yes
+
+### [x] T-192 · Small defects noticed in the 2026-12-23 round
+- The "No disponible" badge is dark red on dark red in the dark theme.
+- `SellerPage.jsx`: a seller without Instagram still gets the button, linking to
+  `instagram.com/_u/undefined`; its back button has no accessible name.
+- `/marketplace` has no `<h1>` (T-152 fixed the same on `/antojos`).
+- The seller edit screen's badge does not update after the toggle.
+- `ProductCard` reads an `owner` that does not exist.
+- `SellerGrid`'s empty-state copy is hardcoded in Spanish.
+- Public products still carry `createdAt`, `updatedAt`, `__v` and `stock`.
+**Careful:** the visual ones change baselines (`tests/visual/README.md`).
+**Done (2026-12-23, PRs #443, #441 and #439).** The green badge and the category tags
+failed the same contrast check in the light theme, so they changed too.
+**Model:** `sonnet` · **Nightly:** yes, one per PR
+
+### [x] T-193 · Portrait phone photos were saved sideways
+**Why:** phones store a portrait photo lying down plus an EXIF orientation tag. The
+upload route resized it, which dropped the tag without turning the photo. Files
+over 4 MB escaped, because the browser re-encodes those first.
+**Done (2026-12-23, PR #437):** the tag is applied before the resize. Photos already
+uploaded cannot be repaired automatically: their tag is gone.
+**Model:** `sonnet` · **Nightly:** no
+
+### [x] T-196 · A failed load or save could erase a seller's schedule
+**Why:** noticed in T-191. The editor showed one blank row when it could not load,
+and saving replaces everything. The route also deleted the old entries before
+writing the new ones.
+**Done (2026-12-23, PR #445):** no save is offered until the schedule has loaded, and
+the old entries go only after the new ones are in.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-194 · Buttons and form controls as one system
+**Why:** the same action looked different on each screen, and forms could be sent
+twice.
+**Done (2026-12-23, PR #447).** White on the brand orange fails the contrast
+minimum, so primary buttons carry dark text in both themes.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-195 · Product walkthrough: what to improve next
+**Done (2026-12-23, PR #448):**
+[docs/audits/t-195/README.md](docs/audits/t-195/README.md): 25 findings. T-198 to
+T-201 take the ones that were ready; O1 to O4 are T-202.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-197 · Validation gaps left in the API
+**Why:** the audit table of #439 listed them.
+**Done (2026-12-23, PR #449).** It recommends a 30 to 60 s CDN cache on
+`GET /api/products` and `GET /api/sellers` rather than a rate limit. A read-only
+count of `sellers` by `userId` in production would show whether double submits
+left duplicate stores.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-198 · Seller forms never lose what was typed (T-195: R1, R2, R3, R5, R8, R16)
+**Done when:** the contracts in the T-195 document hold.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-199 · Sign-in forms survive failures and keep the destination (T-195: R6, R11, R19)
+**Done when:** the contracts in the T-195 document hold, and only addresses on our
+own site are accepted as a destination.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-200 · Lists: failures, keyboard, long names (T-195: R7, R10, R12, R15)
+**Done when:** the contracts in the T-195 document hold.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-201 · Shared controls with a keyboard and a screen reader (T-195: R9, R13, R17, R18)
+**Done when:** the contracts in the T-195 document hold.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-202 · Four product decisions from the walkthrough
+**Why:** each changes what the product does, so the owner decides. Details in the
+T-195 document.
+- **O1** Show a rejected seller the reason and let them fix it. The admin also has
+  no way to reject a new application. Adds a stored state: measure existing sellers.
+- **O2** Tapping "Disponibles ahora" shows only what is *not* available.
+  Recommended: the first tap shows what was tapped.
+- **O3** The last category filters the next visit and shared links. Recommended:
+  do not remember it.
+- **O4** A product may cost zero and shows `$ 0`. Show "Gratis", or require a price.
+**Model:** `opusplan` · **Nightly:** no
 
 ---
 
@@ -8340,7 +8520,7 @@ offline against fixtures and prints numbers. Wiring one into the app is T-51.
 **Model:** `opus` — new domain, and the metric choices are the substance
 **Nightly:** no
 
-### [ ] T-161 · The pipeline is this repo's best asset and nobody can read it
+### [x] T-161 · The pipeline is this repo's best asset and nobody can read it
 **Why:** under the portfolio premise, the strongest thing here is not the
 marketplace - it is the record of running an agent against a real codebase for
 two years *and catching it when it was confidently wrong*. That record exists,
