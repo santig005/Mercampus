@@ -1,7 +1,3 @@
-**Done (2026-12-23, PR #440):** [docs/how-it-was-built.md](docs/how-it-was-built.md),
-linked from the README. Checking its sources corrected this entry too: agents have
-worked here since 2026-09-02, not for two years, and T-100's card was fixed before
-it reached `develop`.
 # ROADMAP — Mercampus
 
 Executable backlog. The nightly agent reads this file, picks the **first
@@ -25,8 +21,8 @@ executing it.
 
 ## Starting a fresh session? Read this first
 
-Written 2026-09-10, for an agent opening a new conversation with no context
-beyond this file. It answers one question: **what can I safely pick up on my
+Written 2026-09-10, brought up to date 2026-12-23, for an agent opening a new
+conversation with no context beyond this file. It answers one question: **what can I safely pick up on my
 own right now?** Re-check it against the entries themselves before starting -
 this index goes stale, the entries are the contract.
 
@@ -40,47 +36,24 @@ this index goes stale, the entries are the contract.
 >   the deliverable that gets read.
 > - **It does demote work whose only payoff was traffic.** Phase 7's header
 >   lists exactly which entries dropped (T-143, T-145, T-146, T-147, T-148,
->   T-149, T-151, T-153) and which rose (T-152, T-154 through T-158, T-138).
+>   T-149, T-151, T-153) and which rose (still open: T-156, T-157, T-138).
 >   Those entries each carry a dated note explaining the change, so opening one
 >   in isolation is safe.
 > - **It adds a second goal:** Phase 8. This repo demonstrates *AI-assisted
->   engineering* in depth (840 commits, 329 merged PRs, two years) and contains
+>   engineering* in depth (agents since 2026-09-02) and contains
 >   **no AI engineering at all** (measured: zero model SDKs in `package.json`).
->   T-160 (an evaluation harness) and T-161 (a readable write-up of the
->   pipeline's real failures) are the two entries that close that gap. The AI
->   *features* themselves already have a home in Phase 5.
+>   T-161 (the write-up) is done; T-160 (an evaluation harness) is what
+>   is left. The AI *features* themselves already have a home in Phase 5.
 >
 > If a demoted entry looks like easy nightly filler, check its note first -
 > several of them are demoted *and* still `opus`/`Nightly: no`, because touching
 > real user data is dangerous regardless of priority.
 
-### Do not touch these without the human in the conversation
+**Rewritten 2026-12-23** from a check of every open entry against the code (T-203).
+Rows go when their task ships.
 
-Not because they are hard, but because getting them wrong costs real user
-data or real access, and the human has asked for them to wait:
-
-- **The admin-role work: T-107, T-108, T-114**, and anything else that
-  reads or writes `publicMetadata`, `User.role`, or the seller approval path.
-  T-104, T-105 and T-106 are done; what is left of that chain either guards
-  the only approval surface (T-114) or touches real user documents (T-107).
-- **Environment separation: T-64/T-12h's Clerk instance work.** T-63 split
-  Mongo and T-63b rotated production's credential on 2026-09-14, but one
-  Clerk instance still serves every environment, and a preview still writes
-  production data through `src/services/api.js` until T-112. Never roll
-  production back in Vercel to a deployment from before that day: it has no
-  working database credential.
-- **T-95** (audit `/admin/*`) - it needs minting a privileged Clerk account
-  per run, which is both of the above at once.
-- **T-82** (deleting a product's images) - irreversible deletes against an
-  external service.
-- **T-91** (`notFound()` soft-404s) - the fix runs through the root layout and
-  `SellerContext`; read T-12d first, and do it with the human.
-- **T-117** (orphan images) - deletes against production media. T-116 is
-  done, so its lookup (`findImageFile`) is there to build on.
-- **T-118** (ImageKit per environment) - waits on T-63 and a dashboard key.
-
-Everything below still assumes **rule 1**: branch from `agent/develop`, PR
-into `agent/develop`, never push to `main` or `develop`.
+**Rule 1 always applies:** branch from `agent/develop`, PR into `agent/develop`,
+never push to `main` or `develop`.
 
 **Filing a new task? Take its number at the last moment, not the first.**
 Two sessions running in parallel on 2026-09-13 both read "the next free
@@ -90,109 +63,49 @@ conflict on. Right before merging, `git fetch` and
 `grep -n "^### \[.\] T-NNN" ROADMAP.md` against `origin/agent/develop`; if
 the number is taken, bump it before the merge, not after.
 
+### Being worked on now
+
+T-198 to T-201 (the walkthrough's fixes; #456 is merged, #455 and #459 are open), the
+hero image of T-185 (PR #453) and a first part of T-157 (PR #458).
+Check the open PRs before touching the same files.
+
 ### Safe to take alone
 
-One per PR, per rule 2. Ordered by how little can go wrong.
+- **T-188** · the React lint warnings, a few files per PR. Wait for T-198 to T-201
+  if a file overlaps.
 
-**Refreshed 2026-09-15** - T-36, T-109, T-110 and T-113 shipped (see their
-entries); T-111's items 1-3 stopped applying when T-112b deleted
-`src/services/api.js`/`apiToken.js` outright, so that row is gone rather than
-marked done. T-85 stays, batch 2 only.
+That is the only one today. If it does not fit, stop without opening a PR.
 
-**Refreshed 2026-09-25** - T-85 (batch 2, #351) and T-127 (#352) had both
-shipped and were still listed here, which got T-127 proposed again as if it
-were open. T-142 left in #375 and T-159 in #376. Rows go when their task
-ships.
+### Needs the owner, in this order
 
-**Refreshed 2026-11-04** - T-151's row removed: the `Product` + `Offer`
-markup (the part this entry's own 2026-09-23 reframe says matters) shipped.
-Its entry stays `[~]` for the optional seller/`BreadcrumbList` scope that was
-left undone on purpose - not safe-to-take-alone work, since picking it up
-means a new `T-151b`, per rule 2.
+1. **A quick look closes or unblocks it:** T-178 (upload one photo, open the admin
+   screens), T-149 (open `/admin/reports`), T-124 (upload one photo over 4.5 MB),
+   T-12, T-77 and T-137 (confirm what is left), T-53 (close in favour of T-160?).
+2. **A decision:** T-202 first, because it affects what users see. Then T-186
+   (`CLAUDE.md`), T-138 (split this file), T-150 (domain), T-139 (TypeScript pace),
+   T-62b (old PRs), T-41 (chat, draft PR #446), T-185 (a licensed snacks icon),
+   T-130, T-131 and T-68.
+3. **An account or a dashboard:** T-60b (Sentry, unblocked by T-190), T-157 (restore
+   a backup), T-118 (restricted ImageKit key).
+4. **A working session, code:** T-144 (record the WhatsApp click), T-30 and then
+   T-32, T-135 (drafts; after T-198).
+5. **The first AI feature:** T-160 together with T-51. Then T-50, T-52 and T-129.
+6. **Larger features:** T-42, T-43, T-45.
 
-### Fine for an agent, but read the caveat in the entry first
+### Do not touch without the owner in the conversation
 
-Not risky in the "loses data" sense - they each carry one decision the entry
-already warns about, and getting it wrong wastes a PR:
+Getting these wrong costs real data or real access:
 
-- **T-83** · Extraordinary availability. `Nightly: yes` and well specified,
-  but it adds a field to a document, so **rule 8 applies**: measure against
-  the real base read-only first, and remember the `$ne: true` trap T-71 hit -
-  existing sellers have no such field, and an equality filter drops every one
-  of them.
-- **T-81** · i18n, one zone per PR. The copy moves are mechanical; the risk is
-  that every zone widens the middleware matcher, which has to keep coexisting
-  with `clerkMiddleware`. That is the part that can break auth on routes with
-  nothing to do with i18n. If a zone needs the matcher rethought, stop and
-  ask.
-- **T-124** · Photos over 4.5 MB. Option (a), shrinking in the browser, is
-  agent-sized; verifying it needs a real large file in a browser, and option
-  (b) must not be taken without checking what the upload signature binds.
-- **T-44** · Seller panel. Unblocked (T-40 is done), but it is new UI, and
-  CLAUDE.md rule 3 means a real screenshot, not a test that greps for a class
-  name. If you cannot render it in your session, say so in the PR instead of
-  calling it verified.
-- **T-77** · `auth()` without Clerk's middleware context. Re-filed here on
-  2026-09-10: it used to say "does not reproduce on demand", and it does now -
-  36 times per `lighthouse` CI run, every run. Only the **defensive half** is
-  agent-sized: wrap the `auth()` call so a throw degrades to the "no session"
-  state that function already models, and log the pathname so the error has an
-  address. Diagnosing the root cause, or changing what the root layout awaits,
-  is not - that is T-91/T-12d territory.
+- **Identity and roles:** T-107, T-169, T-143, T-95, and anything that writes
+  `publicMetadata`, `User.role` or the seller approval.
+- **Irreversible deletes or migrations:** T-82, T-117, T-120, T-156.
+- **Environments:** one Clerk instance and one ImageKit account serve every
+  environment (T-64, T-118). The database is separate (T-63), and since T-112b a
+  preview no longer calls production's API. Never roll production back in Vercel to
+  a deployment from before 2026-09-14: it has no working database credential.
 
-### Needs the human before an agent can start
-
-- **T-35** · choosing the image provider (T-109 carves out the safe half).
-- **T-60b** · Turning Sentry on - needs a Sentry account and a DSN. T-60
-  (the code side) is done and inert until this runs; see
-  `docs/observability.md`.
-- **T-112** · a preview calling production's API - **confirmed** 2026-09-14;
-  choosing between removing the self-fetch and pointing previews at
-  themselves is the human's call.
-- **The dashboard half of T-11b** - six image env vars to rename in Vercel,
-  one of them spelled differently there than locally (see the table in
-  T-11b), then a redeploy. Image uploads are broken in production until then.
-  `CRON_SECRET` (T-14) is done and verified.
-- **T-62b** · closing inactive PRs - a community policy call.
-- **T-80 batch e** - `scripts/`, where the dangerous warnings live; PR #273 is
-  already open awaiting review.
-- **T-30/31/32**, and the feature epics (**T-41/42/43/45/50/51/52/53/68**) -
-  architecture and product shape, `opusplan` in an interactive session.
-- **T-137** · the `agent/develop → develop` promotion itself, and whatever
-  batching strategy replaces reviewing it commit by commit - a process
-  decision, not code.
-- **T-138** · how to split `ROADMAP.md` without breaking entries a rule in
-  CLAUDE.md still points to - needs sign-off before moving anything, per
-  rule 2 and "Qué NO hacer sin preguntar."
-- **T-139** · whether per-touch TypeScript conversion becomes a standing
-  rule in CLAUDE.md, or the current ~72% JS in `src/` is accepted as the
-  pace going forward - a scope decision, not a migration to execute.
-- **T-150** · **the domain** - now a cheap yes-or-no rather than a strategy
-  call (the portfolio premise removed two of its three justifications; the
-  entry has the rewritten arithmetic). Still costs money, so still yours.
-- **T-152** · what the homepage actually says - the copy is a product
-  decision. **Promoted:** it is the first screen anyone opening the link sees.
-- ~~**T-154** · rate limiting~~ - done 2026-11-04: the human chose the
-  existing MongoDB as the store, so no new dependency.
-- **T-156** · account and data deletion - irreversible, external service,
-  and a legal question (Ley 1581) behind it. Still applies to data already
-  collected, premise or no premise.
-- **T-157** · restoring a backup - runs against real infrastructure.
-- **T-160** · the evaluation harness, and **T-161** · the pipeline write-up -
-  Phase 8. Both need your judgement on scope before an agent starts: which
-  metrics count, and which incidents are worth telling.
-- **T-51** · add a product from a photo - the recommended first AI feature,
-  but only together with T-160. Note the `price range` decision flagged in its
-  entry.
-
-**Demoted 2026-09-23, do not treat as available work** without re-reading the
-premise note above: **T-143**, **T-145**, **T-146**, **T-147**, **T-148**,
-**T-151** (partially), **T-153**. They stay fully specified on purpose - the
-analysis in them is still correct, and the premise could change back.
-**T-149 was in this list; code for it exists as of 2026-11-04 (PR #410,
-`[~]` - not merged, see its entry for why)** - removed from this list rather
-than left stale, since it is no longer "available work" in the sense this
-index means even though it isn't `[x]` yet either.
+**Demoted 2026-09-23, not available work** without re-reading the premise above:
+T-143, T-145, T-146, T-147, T-148, T-153, and what is left of T-151.
 
 ---
 
@@ -329,6 +242,8 @@ remove it:
 
 > **From here on you can turn on the cron.** Merge `nightly-agent.yml` to
 > the default branch only once `npm run verify` passes green.
+>
+> **Checked 2026-12-23:** there is no `nightly-agent.yml` in the repository.
 
 ---
 
@@ -814,6 +729,12 @@ testable without mocking Clerk's request-signing internals);
 middleware with `clerkMiddleware`/`clerkClient` mocked (route matching
 itself stays real); `tests/integration/set-admin-metadata.test.js` covers
 the migration's dry-run/apply/idempotency/merge behavior.
+**Checked 2026-12-23:** all three points of "Done when" hold in the code. The gate is in
+`src/proxy.js` (T-189), the role is read in `src/utils/lib/isClerkAdmin.ts`, and
+the `Map` and `setInterval` are gone. `GET /api/sellers/admin` checks again by
+itself (T-133). The instructions at the top of this entry are superseded: T-104
+measured that the owner's working account already has the role and says **not** to
+run `--apply`. Left: the owner confirms that nobody else needs admin, and closes it.
 **Model:** `opus` · **Nightly:** no
 
 ### [x] T-13 · Zod validation on every edge
@@ -1317,9 +1238,14 @@ wrappers; unit tests on that layer.
 **Partly done (2026-12-23, PR #441):** the public listing lives in
 `src/server/products/listProducts.ts` and its route is a thin wrapper. Sellers and
 schedules still query from their routes.
+**Checked 2026-12-23:** PR #452 also moved the reads of one product, one seller and a
+seller's products to `src/server/`, and `registerSeller.ts` holds the sign-up.
+Left in the routes: the seller list and update (`api/sellers/route.js`,
+`api/sellers/[id]/route.js`), the admin, availability and report routes, the
+product writes, and `POST /api/schedules`.
 **Model:** `opusplan` · **Nightly:** no
 
-### [ ] T-31 · Migrate the listings to Server Components
+### [x] T-31 · Migrate the listings to Server Components
 **Why:** 44 files with `'use client'` and the app calling its own API
 over HTTP. On Vercel that's the server calling itself: latency and an
 extra function per request.
@@ -1333,6 +1259,12 @@ travels in a cookie so that the server knows it. Lighthouse moved within its own
 noise, so no gain is claimed.
 **Left:** `/antojos/[id]` and `/marketplace/[id]` still fetch after loading. The
 product name there is an `<h2>`, with no `<h1>` on the page.
+**Done (2026-12-23, PR #452):** `/antojos/[id]` and `/marketplace/[id]` read
+`src/server/products/getPublicProduct.ts` directly, and the product name is the
+`<h1>`. This replaces the "Left" note above. Filters come from the URL
+(`getFirstPage.ts`, `tests/e2e/server-html.spec.js`), CI is green on
+`agent/develop` (run 51273142275), and both PRs carry the Lighthouse comparison,
+which claims no gain.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-32 · Mutations via Server Actions
@@ -1340,6 +1272,10 @@ product name there is an `<h2>`, with no `<h1>` on the page.
 Server Actions with Zod validation and `revalidatePath`;
 `services/api.js` and `services/apiToken.js` are removed.
 **Depends on:** T-30, T-10
+**Checked 2026-12-23:** the second half is done: T-112b deleted `services/api.js` and
+`services/apiToken.js`, and T-13 validates these writes with Zod. Left: the
+Server Actions and `revalidatePath`. `src/` has neither; product writes go through
+`src/services/productService.js` to the API routes.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [x] T-33 · Deduplicate components
@@ -1998,13 +1934,23 @@ per conversation at any real traffic, where conversation history lives (a
 new collection, likely), how it's told apart from a real human in the
 UI, and how (2)/(3)'s tool calls get audited - "the assistant did it" is
 not an acceptable line in a log next to a real data mutation.
+**Checked 2026-12-23:** since T-31 the chosen university also travels in the
+`selectedUniversity` cookie, so the server can read it and the client no longer
+has to pass it.
 **Model:** `opusplan` · **Nightly:** no
+
+### [ ] T-53 · Evals for the AI features
 **Why:** without evals, "I improved the prompt" is just an opinion. This
 is what separates a demo from a system.
 **Done when:** a case set with expected output for T-50 and T-51, a
 command that runs it and reports metrics, and CI running it on PRs that
 touch those routes.
 **Depends on:** T-50, T-51
+**Checked 2026-12-23:** commit 0e0eac4 inserted T-129 over this heading, so the entry had
+been hidden inside T-129 since 2026-09-14; the heading is restored. Nothing is
+built. T-160 now specifies the same harness in more detail and differs on one
+point: it runs on demand, not in CI. The owner decides whether this closes in
+favour of T-160.
 **Model:** `opus` · **Nightly:** no
 
 ---
@@ -2523,6 +2469,17 @@ above is a flat, reproducible 6 errors on each of 6 budgeted URLs, all
 within one page load — a shape that doesn't obviously match a one-off
 `/sw.js` request. Worth ruling in or out with the same evidence-first
 approach as the rest of this entry, not assumed.
+**Checked 2026-12-23:** the evidence points to one cause for the CI errors. The layout
+declared icons that did not exist (T-162). The matcher skips `.png`, so each missing
+file was a 404 rendered through the root layout without Clerk's context: the `/sw.js`
+mechanism above. Lighthouse logged 18 of these warnings per run up to `agent/develop`
+63bed31 (run 36262624003) and 0 from T-162's own PR #385 onwards (run
+36263988150). The 14 later runs sampled, up to 51273142275, also have 0.
+Any other missing static file would still trigger it, and
+`getSellerContextData()` then degrades safely. Left: decide whether the unguarded
+`auth()` calls in the section layouts (`[locale]/antojos`, `[locale]/marketplace`,
+`antojos`, `marketplace`, `admin`) need the same wrap, or close this. The gate now
+lives in `src/proxy.js` (T-189). PR #TBD above is #350.
 **Model:** `opus` — subtle, and it runs through the root layout · **Nightly:**
 no
 
@@ -3412,6 +3369,10 @@ findings numbered from F54 in `docs/audits/t-67/`. Diagnosis only.
 (`esAdmin`), so this is also the first e2e that exercises that path. If it is
 slow or flaky, say so in the PR — that is a finding about production, not about
 the test.
+**Checked 2026-12-23:** still unaudited, and there are now two screens: `/admin/reports`
+arrived with T-149. "Nobody has looked at it since T-12" is no longer true of the
+code: T-105, T-133, T-155 and T-168 changed `/admin/sellers`, and T-195 found one
+defect there (R13, in T-201). `esAdmin` is now `isClerkAdmin`.
 **Model:** `opus` — it is auth in a harness, the same reason T-84 was
 · **Nightly:** no
 
@@ -4390,6 +4351,8 @@ and `tutorimages` (4). Not all are necessarily orphans of this bug (the
 legacy folders predate the current forms), but that is the ceiling, and the
 backup's `manifest.json` lists every one with its `fileId`. A cleanup should
 start from that manifest and keep the backup it came from.
+**Checked 2026-12-23:** still true: `ImageGrid.jsx` uploads on pick. The T-116 lookup
+the script was waiting for is done (`findImageFile`).
 **Model:** `opus` for the script (it deletes production files), `sonnet`
 for upload-on-save · **Nightly:** no
 
@@ -4438,6 +4401,9 @@ migrates from Cloudinary. The Node SDK, already a dependency, is what works
 from scripts. Its hosted MCP servers exist (DevTools needs no login; DAM and
 Admin act on the media library with the signed-in account, delete included)
 - if connected, grant view-only.
+**Checked 2026-12-23:** T-63 and T-116 are done, so only the restricted ImageKit key
+(dashboard) is missing. No prefix exists yet: `imageFolder()` returns the bare
+folder.
 **Model:** `opusplan` · **Nightly:** no (needs T-63 and an ImageKit
 dashboard key)
 
@@ -4508,6 +4474,9 @@ guessing.
 and migration, then routes, then each form).
 **Depends on:** T-116 (done). Coordinate with T-82 and T-117, which both
 delete by these references.
+**Checked 2026-12-23:** `ImageGrid` no longer throws `fileId` away. Since T-116b it keeps
+it until the form closes and sends it on delete. It is still not stored:
+`Product.images` and `Seller.logo` are plain URLs.
 **Model:** `opus` (migration against production data) · **Nightly:** no
 
 ### [x] T-121 · A backup of the ImageKit account, like the database one
@@ -4692,6 +4661,10 @@ can exceed it. **Not measured** whether a seller has hit it yet.
   T-116's uploader rule stops meaning anything. **Not started.**
 **Done when:** a photo over 4.5 MB uploads from the form, or the form says so
 before trying - verified with a real large file, not a mocked request body.
+**Checked 2026-12-23:** PR #449 made the server refuse files over the same 4 MB limit,
+with a 413. Left: one real photo over 4.5 MB through the real form. The
+`test:e2e:image-compression` suite covers only the compression and does not run
+in CI.
 **Model:** `sonnet` for (a), `opus` for (b) · **Nightly:** no (verifying it
 needs a browser and a real file)
 
@@ -4877,6 +4850,9 @@ expired.
 **Not done when:** an agent picks the seed placeholders or the default
 image on its own judgement and ships them - same caution as T-128: this
 needs a decision, not a guess.
+**Checked 2026-12-23:** still true, with two moved names. Product photos on the detail
+page and the modal are drawn by `Carousel.jsx` and `CarouselModal.jsx`, which have
+no fallback either, and `DEFAULT_SELLER_LOGO` is in `sellerSchema.ts`.
 **Model:** TBD (needs the human's call on the placeholder/default image
 first) · **Nightly:** no
 
@@ -5191,7 +5167,7 @@ in the public card layout, with no toggles. The public layout's markup is
 byte-identical to before; what changed is that the admin branch is gone.
 **Model:** `sonnet` · **Nightly:** no
 
-### [ ] T-114 · `GET /api/sellers/admin` is now the only approval surface, and it shows
+### [x] T-114 · `GET /api/sellers/admin` is now the only approval surface, and it shows
 **Renumbered from T-113 on 2026-09-13.** Two sessions running in parallel
 each took the next free number when they started, and both PRs merged
 cleanly because they edited different parts of this file - so git never
@@ -5228,6 +5204,13 @@ flag them. Two dead lines, worth deleting in whatever PR next touches that
 file. And `src/app/antojos/sellers/approving/page.jsx:12` carries a
 commented-out `useCheckSeller` call that the two lines above it supersede -
 same shape as the `api.js` draft T-111 found.
+**Done, closed 2026-12-23 after checking the code:** T-133 fixed all three points in
+`src/app/api/sellers/admin/route.js`. The handler checks `getClerkUserId()` and
+`isClerkAdmin()` before it touches Mongo, and it no longer reads schedules, so the
+N+1 and the `daysES` copy are gone. `tests/integration/sellers-admin-list.test.js`
+covers 401, 403 and the fields returned. Still there, outside "Done when": the two
+unused imports in `api/sellers/route.js` and the commented-out line in
+`approving/page.jsx`.
 **Model:** `sonnet` · **Nightly:** no - item 1 is an authorisation check on
 the seller approval path, which the "Starting a fresh session?" index
 reserves for a session with the human. Items 2 and 3 alone would be
@@ -5648,6 +5631,10 @@ cleanup script in `scripts/`, which would be its own task.
 **Careful:** the same URL can, in principle, be referenced by more than one
 product (a copy-pasted image). Check before deleting by URL, or a delete
 takes down another product's picture.
+**Checked 2026-12-23:** still true: the `DELETE` is a bare `findByIdAndDelete`. The pieces
+have moved: `api/fileId` was deleted in T-116, and `findImageFile()` and
+`canDeleteImage()` in `src/server/images/imageFiles.ts` replace it. The orphans
+were counted in T-121: 174 files on 2026-09-13 (see T-117).
 **Model:** `opus` — a delete path that touches an external service and can
 half-fail · **Nightly:** no
 
@@ -6132,6 +6119,8 @@ the default branch (GitHub Actions' `schedule` doesn't fire anywhere
 else), so it stays behind the same human gate as the rest of the
 pipeline.
 The rest of the task is split into T-62b and T-62c.
+**Checked 2026-12-23:** the branch cleanup is live on `main` and runs every Monday; the last
+run was on 2026-12-21.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [ ] T-62b · Closing inactive PRs
@@ -6164,6 +6153,8 @@ confirm the live run, or ask the agent to do it with explicit permission.
 Like the other scheduled workflows in this repo, `schedule` only fires off
 the default branch, so it has no effect until promoted past
 `agent/develop`.
+**Checked 2026-12-23:** it is live on `main`. It opened issues #404, #405 and #416 on the
+first of October, November and December.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [x] T-65 · `/api/schedules` logs a normal 401 as `[error]`
@@ -6467,6 +6458,12 @@ chunks, or gate promotion on `agent/develop`'s own CI history rather than
 re-reviewing) and write it up here for the human to decide. Confirm whether
 the stale `worktree-agent-*` directories are safe to remove and, if so,
 whether that belongs in `cleanup-agent-branches.mjs` or a separate script.
+**Checked 2026-12-23:** the promotion is not stalled. `agent/develop` reached `main` five
+times since 2026-09-26, as whole batches (releases #387, #403, #430, #438 and #451),
+and was 30 commits ahead of `develop` when this was written. Both scheduled
+workflows run on `main` (see T-62 and T-62c). There is still no `nightly-agent.yml`
+in the repository. Left: the old `worktree-agent-*` folders, which live on the
+owner's machine and cannot be checked from here.
 **Model:** `opusplan` — this is a process/architecture decision, not
 mechanical work · **Nightly:** no (needs the human to decide the promotion
 strategy)
@@ -6493,6 +6490,10 @@ out of the single most-read file in the repo is bigger than that in effect
 even if it only touches one or two files) — split it by phase, one PR per
 phase, and get sign-off before moving anything a rule elsewhere still
 points to.
+**Checked 2026-12-23:** the file has now passed 8,500 lines, and closed entries take about
+three quarters of it. T-161 is done, so the history that matters to a reader is
+already in `docs/how-it-was-built.md`. A concrete plan is in the PR of T-203,
+waiting for the owner.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-139 · `src/` is still ~72% JavaScript, and nothing is migrating it forward
@@ -6518,6 +6519,8 @@ intended pace (in which case CLAUDE.md's "Convenciones de código" gets a
 line saying so, so an agent editing a `.jsx` file it already has open knows
 to convert it in the same PR when the diff is small) or decides the current
 pace is fine and this gets closed as "working as intended."
+**Checked 2026-12-23:** 130 `.js`/`.jsx` against 67 `.ts`, so 66% JavaScript, not 72%.
+There is still no `.tsx`, and the decision is still open.
 **Model:** `opusplan` — needs a decision on pace and scope, not code
 **Nightly:** no
 
@@ -6674,6 +6677,9 @@ measurements against `mercampus.vercel.app`.
 | **T-157** · a restore that has been run · **T-154** · rate limiting · **T-155** · admin audit log · **T-156** · account deletion | Production thinking, each cheap, each independently demonstrable. T-156 also remains a real legal obligation for data already collected (Ley 1581), users or no users. |
 | **T-138** · splitting this file | Reclassified: this is no longer housekeeping. The agent pipeline is this project's strongest asset and 6000 lines make it unreadable. See **T-161**. |
 
+**Checked 2026-12-23:** T-152, T-154, T-155 and T-158 are done, and so is T-161. From this
+table, T-156, T-157 and T-138 are still open.
+
 One measurement from this review that still stands on its own, independent of
 the premise: **the only conversion event in the product is the WhatsApp click,
 and it is recorded nowhere we own** (T-144). It stays worth doing, for a
@@ -6793,6 +6799,10 @@ removes is real but nobody is currently hitting it. If one of T-145/T-146/T-147
 is ever built as a showcase of data-model work, this is the one to pick: it is
 the smallest, and the `$ne: true` / rule 8 trap it describes is a genuinely
 instructive problem.
+**Checked 2026-12-23:** one correction: a seller can already switch a product off by hand
+(`Product.availability`), and buyers then see "No disponible" (T-122). What is
+missing is a separate sold-out state and a quantity. The unused boolean `stock` in
+`productSchema.ts` is neither.
 **Model:** `opus` · **Nightly:** no (the reset semantics need deciding first)
 
 ### [ ] T-146 · One price per product, but food has sizes and add-ons
@@ -6885,6 +6895,10 @@ being posted. Note the coupling if T-52 is ever built as the AI showcase (see
 Phase 5 and Phase 8): T-52 without T-149 is a classifier with no human appeal
 path, which
 is a worse demo than either alone.
+**Checked 2026-12-23:** merged on 2026-11-24 (PR #410) and released to `main` in #430; "not
+merged" above is out of date. The report dialog has been seen in both themes in
+`docs/audits/t-194/screens-phone-3.png`, rendered with stubbed data. Left: a person
+with an admin account looks at `/admin/reports`.
 **Model:** `sonnet` · **Nightly:** yes
 **`[~]` 2026-11-04 - code complete, not merged: the public dialog's
 screenshots exist (CI's `e2e` job produced them) but could not be looked at
@@ -7155,9 +7169,13 @@ on one page is what makes a link pasted into a CV, a message or a review render
 as something credible rather than a bare URL. Build it for that, which means
 the root `Organization` markup is the part that matters and the full catalogue
 sweep is not.
+**Checked 2026-12-23:** T-163 is done, so the `Product` markup is in the raw HTML. The
+crawler test in `tests/e2e/product-jsonld.spec.js` is no longer `fixme` and passes
+in CI. Left from "Done when": seller markup, `BreadcrumbList`, and a run of Google's
+Rich Results Test on the live site.
 **Model:** `sonnet` · **Nightly:** yes
 
-### [ ] T-152 · The site has no homepage — `/` is a 308 to `/antojos`, which has no `<h1>` and the default title
+### [x] T-152 · The site has no homepage — `/` is a 308 to `/antojos`, which has no `<h1>` and the default title
 **Why:** measured live on 2026-09-23:
 - `GET https://mercampus.vercel.app/` answers **308 Permanent Redirect** to
   `/antojos`. So the strongest URL on the site - the one a brand query wants to
@@ -7313,6 +7331,12 @@ traffic.
 - **Found on the way (rule 9), not fixed:** `/marketplace` has the same
   shape - a `'use client'` page, so no metadata of its own, and its greeting
   is an `<h2>` with no `<h1>`. Same fix as T-152a; one small PR.
+**Done, closed 2026-12-23 after checking the code:** T-152a to T-152d cover every
+point of "Done when". `/` has its own `<h1>`, title, description and `Organization`
+markup, and `/antojos` has its own title, description and single `<h1>`
+(`home.spec.js`, `listing-copy.spec.js` and `server-html.spec.js`, green in CI).
+PR #441 gave `/marketplace` the same. The copy was later corrected in T-182. Not
+checkable from the repository: the re-run of both validators on the live site.
 **Model:** `sonnet` · **Nightly:** no (what the homepage says is a product
 decision)
 
@@ -7354,6 +7378,11 @@ university as a URL parameter that seeds the context would do it - and if
 anyone ever demos this app by sharing a link, it is the bug they will hit.
 **Depends on:** reads better after T-152 (so there is a title/`<h1>` pattern to
 follow). Coordinate with T-81, which owns the middleware matcher.
+**Checked 2026-12-23:** still no URL per university, but the choice is no longer only in
+`localStorage`. Since T-31 (PR #441) it is also in the `selectedUniversity` cookie,
+which the server reads. The file is now `src/context/UniversityContext.jsx`, and the
+matcher note is in `src/proxy.js`. A shared link still opens on the recipient's own
+campus, or on the default one.
 **Model:** `opusplan` — routing design that touches the middleware
 **Nightly:** no
 
@@ -7483,6 +7512,10 @@ same posture as T-82 and T-117.
 **Legal note, not legal advice:** the specific retention and response-time
 obligations under Ley 1581 should be checked by a person before this is
 advertised to users as a formal privacy right.
+**Checked 2026-12-23:** the first step, read from the code: `user.deleted` removes only the
+`User` document (`deleteUser` in `src/utils/lib/createUser.ts`). The seller, its
+products, schedules and images all stay. Two newer collections also keep Clerk ids:
+reports (`reporterClerkId`, T-149) and the audit log (`actorClerkId`, T-155).
 **Model:** `opus` · **Nightly:** no
 
 ### [ ] T-157 · The backups have never been restored, so they are not yet backups
@@ -8305,6 +8338,8 @@ returns `userId`, `approved` or the schedule internals.
 - `public/images/hero/hero-image.png` is 4.4 MB in the repo.
 - The landing footer says "© 2025": moved to T-192.
 **Done when:** each is fixed with a before/after screenshot in both themes.
+**Checked 2026-12-23:** two points are left. The watermark on `snacks.webp` is still there,
+faint, after T-180 shrank the file. The hero image is in PR #453, still open.
 **Model:** `sonnet` · **Nightly:** no
 
 ### [ ] T-186 · `CLAUDE.md` states things the code no longer does
@@ -8315,6 +8350,8 @@ Actions (there are none; T-32 is open). The "fresh session" section here
 repeats the first one.
 **Done when:** each statement matches the code. Needs the human: it is the file
 every agent obeys.
+**Checked 2026-12-23:** the "fresh session" section is corrected. The exact replacements
+for `CLAUDE.md` are in the PR of T-203, waiting for the owner.
 **Model:** `opus` · **Nightly:** no
 
 ### [x] T-187 · Google Analytics never started in production
@@ -8329,6 +8366,8 @@ script. To confirm on the live site after the next promotion.
 `immutability` (4) and `purity` (1). The code predates them and works, so
 `eslint.config.mjs` makes them warnings.
 **Done when:** each one is fixed or has a written reason, and the override is gone.
+**Checked 2026-12-23:** 15 places are left, not 18: `set-state-in-effect` 11,
+`immutability` 3 and `purity` 1, counted with `npx eslint src`.
 **Model:** `sonnet` · **Nightly:** yes, a few files per PR
 
 ### [x] T-189 · Rename `middleware.js` to `proxy.js`
@@ -8473,6 +8512,11 @@ AI entry in this file (T-50, T-51, T-52, T-129) is unstarted. The first story is
 strong and invisible; the second does not exist yet. This phase addresses one
 each.
 
+**Checked 2026-12-23:** agents have worked here since 2026-09-02, not for two years;
+the repository itself dates from 2024-08-12 (found in T-161). GitHub counts 227 PRs
+merged into `agent/develop` today, so the 329 above is not that number. The first
+story is now written (`docs/how-it-was-built.md`). There is still no model SDK in `package.json`.
+
 ### [ ] T-160 · An evaluation harness, before any model is called in product
 > **Build this with, or before, the first AI feature — not after.** It is the
 > entry that makes the difference between "called a vision API" and having done
@@ -8562,4 +8606,8 @@ nothing and read as marketing.
 this one extracts a narrative for humans. Doing T-161 first is reasonable - it
 forces a decision about which history actually matters, which is the hard part
 of T-138.
+**Done (2026-12-23, PR #440):** [docs/how-it-was-built.md](docs/how-it-was-built.md),
+linked from the README. Checking its sources corrected this entry too: agents have
+worked here since 2026-09-02, not for two years, and T-100's card was fixed before
+it reached `develop`.
 **Model:** `opusplan` — judgement about what to keep · **Nightly:** no
