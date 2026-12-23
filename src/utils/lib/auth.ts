@@ -251,17 +251,3 @@ export const isSellerOwnerOrAdmin = async (sellerId: string): Promise<boolean> =
   // Clerk last, as in verifySellerId(): it is a roundtrip.
   return isClerkAdmin(clerkId);
 };
-
-/**
- * Variant for the routes that identify the seller by email instead of by id.
- * No admin exception, same as before.
- */
-export const verifySellerEmail = async (sellerEmail: string) => {
-  const user = await getAuthenticatedUser();
-
-  if (user.email !== sellerEmail) {
-    throw new AppError('No tienes permiso para modificar este vendedor.', 403);
-  }
-
-  return user;
-};
