@@ -69,18 +69,22 @@ export default async function RootLayout({ children }) {
     >
       <html lang={locale} className={`${montserrat.className} hide-scrollbar`}>
         <head>
-          {/* T-73: corre antes de la hidratacion de React para aplicar el
-              tema guardado sin un parpadeo claro->oscuro al cargar. No
-              puede vivir en un componente: para cuando React monta, el
-              primer paint ya paso. El query param ?theme= es un override de
-              una sola carga (no se persiste) - pensado para compartir un
-              link ya en el tema que se quiere, y es lo que usa
-              scripts/lighthouse-dark.mjs para medir el presupuesto de T-61
-              contra el tema oscuro sin depender de localStorage. */}
+          {/* T-73: runs before React hydrates, so the theme is applied without
+              a light->dark flash on load. It cannot live in a component: by
+              the time React mounts, the first paint has already happened.
+              Order: `?theme=` (a one-load override, not persisted - for
+              sharing a link in a given theme, and what
+              scripts/lighthouse-dark.mjs uses), then the visitor's saved
+              choice, then their OS setting.
+              T-179: it always ends up setting data-theme. When it left the
+              attribute out, daisyUI followed the OS on its own while every
+              `dark:` class did not, and an OS-dark first visit rendered
+              half-dark. localStorage gets its own try because reading it can
+              throw (blocked storage), and that must not skip the OS check. */}
           <script
             dangerouslySetInnerHTML={{
               __html:
-                "(function(){try{var q=new URLSearchParams(location.search).get('theme');var t=(q==='dark'||q==='light')?q:localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();",
+                "(function(){var ok=function(v){return v==='dark'||v==='light'};var t=new URLSearchParams(location.search).get('theme');if(!ok(t)){try{t=localStorage.getItem('theme')}catch(e){}}if(!ok(t)){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();",
             }}
           />
           {/* T-152c: the Organization JSON-LD lives here, in the server-
@@ -97,13 +101,16 @@ export default async function RootLayout({ children }) {
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildOrganizationJsonLd()) }}
           />
         </head>
-        <body className='bg-primary'>
+        {/* T-179: bg-primary is a fixed near-white (public/css/main.css), so
+            the page canvas and the loading screen need their own dark stop,
+            or every dark visit opens with a white flash. */}
+        <body className='bg-primary dark:bg-base-200'>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <UniversityProvider>
             <SellerProvider initialUser={initialUser} initialSeller={initialSeller}>
               <AnimationProvider>
                 <ClerkLoading>
-                  <div className='fixed top-0 left-0 z-50 w-full h-full bg-primary flex items-center justify-center'>
+                  <div className='fixed top-0 left-0 z-50 w-full h-full bg-primary dark:bg-base-200 flex items-center justify-center'>
                     <div className='flex justify-center'>
                       <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
                     </div>
