@@ -17,7 +17,7 @@ const TARGET_MODELS = { product: Product, seller: Seller };
 // "Done when" in ROADMAP.md says "by whom (if signed in)"), so this never
 // calls getClerkUserId() - that throws 401 with no session, which is exactly
 // the caller this route has to accept.
-export async function POST(req) {
+export async function POST(req: Request) {
   // Picks the rate-limit bucket before reading the body, same order as every
   // other limited route (pqrs, schedules): a request over its limit never
   // even gets its JSON parsed.

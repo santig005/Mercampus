@@ -40,7 +40,7 @@ describe('variables exposed to the client', () => {
   it('image SDKs do not read NEXT_PUBLIC_ variables', () => {
     // Busca el uso, no la cadena: estos archivos mencionan el prefijo en sus
     // comments to explain why they do NOT carry it.
-    for (const file of ['src/utils/imagekit.js']) {
+    for (const file of ['src/utils/imagekit.ts']) {
       expect(readFileSync(file, 'utf8')).not.toMatch(/process\.\s*env\.\s*NEXT_PUBLIC_/);
     }
   });
