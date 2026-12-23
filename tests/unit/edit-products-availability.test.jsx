@@ -35,7 +35,7 @@ const arepa = (availability = true) => ({
 
 const seller = { _id: 's1', businessName: 'El Parche', approved: true, availability: true };
 
-const show = async () => {
+const renderPage = () =>
   render(
     <NextIntlClientProvider locale='es' messages={messages}>
       <SellerProvider initialUser={{ role: 'seller' }} initialSeller={seller}>
@@ -43,6 +43,8 @@ const show = async () => {
       </SellerProvider>
     </NextIntlClientProvider>
   );
+const show = async () => {
+  renderPage();
   await screen.findByText('Arepa');
 };
 
@@ -213,5 +215,36 @@ describe('a switch that fails says so in place (T-205)', () => {
     fireEvent.click(sellerSwitch());
     await settle(() => {});
     expect(productSwitch().checked).toBe(false);
+  });
+});
+
+describe('the list that could not be loaded (T-210)', () => {
+  const { loadError } = messages.EditProductsPage;
+  const retry = () => screen.getByRole('button', { name: messages.LoadError.retry });
+
+  it('says so instead of looking empty, and tries again on request', async () => {
+    const reads = deferred(getOwnProducts);
+    renderPage();
+    await settle(() => reads[0].reject(new Error('offline')));
+    expect(alerts()[0]).toContain(loadError);
+    // The store's own switch does not depend on the products.
+    expect(sellerSwitch()).toBeTruthy();
+
+    fireEvent.click(retry());
+    expect(alerts()).toEqual([]);
+    await settle(() => reads[1].reject(new Error('offline')));
+    expect(alerts()[0]).toContain(loadError);
+
+    fireEvent.click(retry());
+    await settle(() => reads[2].resolve({ products: [arepa()] }));
+    expect(alerts()).toEqual([]);
+    expect(screen.getByText('Arepa')).toBeTruthy();
+  });
+
+  it('a seller without products is not told that it failed', async () => {
+    getOwnProducts.mockResolvedValue({ products: [] });
+    renderPage();
+    await screen.findByRole('heading', { name: messages.EditProductsPage.heading });
+    expect(alerts()).toEqual([]);
   });
 });

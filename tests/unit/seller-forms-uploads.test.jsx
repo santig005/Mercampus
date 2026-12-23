@@ -58,7 +58,6 @@ const writes = () =>
 beforeEach(() => {
   answerUpload = undefined;
   compress.mockImplementation(async file => file);
-  vi.stubGlobal('alert', vi.fn());
   vi.stubGlobal(
     'fetch',
     vi.fn(url =>
@@ -139,6 +138,7 @@ const pickPhoto = () =>
   fireEvent.change(document.querySelector('input[type=file]'), {
     target: { files: [new File(['x'], 'photo.jpg', { type: 'image/jpeg' })] },
   });
+const removal = (locale = 'es') => screen.queryByText(MESSAGES[locale].ImageGrid.waitForRemoval);
 const reason = (locale = 'es') => screen.queryByText(MESSAGES[locale].ImageGrid.waitForUpload);
 
 describe.each(Object.entries(FORMS))('%s', (_, form) => {
@@ -173,7 +173,7 @@ describe.each(Object.entries(FORMS))('%s', (_, form) => {
     expect(submitButton(form).disabled).toBe(true);
     await act(async () => fail());
 
-    expect(alert).toHaveBeenCalledWith(es.ImageGrid.uploadFailed);
+    expect(screen.getByRole('alert').textContent).toBe(es.ImageGrid.uploadFailed);
     expect(submitButton(form).disabled).toBe(false);
     expect(reason()).toBeNull();
   });
@@ -183,7 +183,7 @@ describe.each(Object.entries(FORMS))('%s', (_, form) => {
     show(form);
     pickPhoto();
     expect(submitButton(form).disabled).toBe(true);
-    await waitFor(() => expect(alert).toHaveBeenCalledWith(es.ImageGrid.tooLarge));
+    expect((await screen.findByRole('alert')).textContent).toBe(es.ImageGrid.tooLarge);
     expect(submitButton(form).disabled).toBe(false);
   });
 
@@ -213,4 +213,43 @@ it('edit product: a product can still be deleted while a photo uploads', () => {
   show(FORMS['edit product']);
   pickPhoto();
   expect(screen.getByRole('button', { name: es.EditProductForm.deleteButton }).disabled).toBe(false);
+});
+
+// T-210: the file is deleted before the form knows, so a save in between kept
+// the address of a photo that was gone.
+describe.each(['edit product', 'edit profile'])('%s while a photo is being removed', name => {
+  const form = {
+    'edit product': <EditProductForm product={{ ...PRODUCT, images: [PHOTO, ...PRODUCT.images] }} />,
+    'edit profile': <EditSellerForm checklist={null} />,
+  }[name];
+  const entry = { ...FORMS[name], form, seller: { ...SELLER, logo: PHOTO } };
+  const kept = { 'edit product': PRODUCT.images, 'edit profile': undefined }[name];
+  const removeFirst = () =>
+    fireEvent.click(document.querySelector('[data-remove-photo] button'));
+
+  it('waits, says why, and then saves without it', async () => {
+    show(entry);
+    removeFirst();
+    fireEvent.click(submitButton(entry));
+    fireEvent.submit(submitButton(entry).form);
+    expect(writes()).toEqual([]);
+    expect(submitButton(entry).disabled).toBe(true);
+    expect(removal().closest('[role=status]')).toBeTruthy();
+    expect(reason()).toBeNull();
+
+    await act(async () => answerUpload.resolve(json({})));
+    expect(removal()).toBeNull();
+    fireEvent.click(submitButton(entry));
+    await waitFor(() => expect(writes()).toHaveLength(1));
+    expect(entry.photoIn(writes()[0])).toEqual(kept);
+  });
+
+  it('a removal that fails releases the button', async () => {
+    show(entry, 'en');
+    removeFirst();
+    expect(removal('en')).toBeTruthy();
+    await act(async () => answerUpload.reject(new TypeError('Failed to fetch')));
+    expect(submitButton(entry, 'en').disabled).toBe(false);
+    expect(removal('en')).toBeNull();
+  });
 });

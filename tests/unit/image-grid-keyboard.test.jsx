@@ -41,7 +41,6 @@ beforeEach(() => {
         })
     )
   );
-  vi.stubGlobal('alert', vi.fn());
 });
 afterEach(() => {
   cleanup();
@@ -103,7 +102,7 @@ describe('photos with the keyboard (T-201, R9)', () => {
     fireEvent.click(remove);
     remove.blur(); // the browser drops focus from a button that gets disabled
     finishRequest(false);
-    await waitFor(() => expect(alert).toHaveBeenCalled());
+    await screen.findByRole('alert');
     await waitFor(() => expect(document.activeElement).toBe(remove));
   });
 

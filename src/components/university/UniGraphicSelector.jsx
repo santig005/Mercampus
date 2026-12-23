@@ -108,7 +108,7 @@ const UniGraphicSelector = ({ value, onUniversityChange }) => {
           aria-haspopup='listbox'
           aria-expanded={isOpen}
           aria-controls={isOpen ? `${id}-list` : undefined}
-          className={`flex items-center justify-between w-full min-h-12 pl-3 pr-11 py-2 text-sm border rounded-lg bg-base-100 text-base-content shadow-sm ${value !== 'Seleccionar Universidad' ? 'border-orange-500' : 'border-base-300'}`}
+          className='flex items-center justify-between w-full min-h-12 pl-3 pr-11 py-2 text-sm border border-base-content/55 rounded-lg bg-base-100 text-base-content shadow-sm'
           // Keeps focus in the open list, so this click closes it instead of
           // closing it on blur and opening it again.
           onMouseDown={event => isOpen && event.preventDefault()}

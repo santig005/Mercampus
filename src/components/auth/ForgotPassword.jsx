@@ -11,7 +11,7 @@ import InputFields from '@/components/auth/register/InputFields';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import ForgotPasswordImg from '@/../public/images/forgot_password.svg';
 import { useTranslations } from 'next-intl';
-import { assertAnswered, authErrorCode, authErrorMessage } from '@/lib/auth-forms';
+import { assertAnswered, authErrorCode, authErrorMessage, pastedCode } from '@/lib/auth-forms';
 
 export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
   const t = useTranslations('ForgotPassword');
@@ -164,22 +164,13 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
     // }
   };
 
-  // Manejar el pegado de texto
+  // Pasting the code in any box fills them all.
   const handlePaste = e => {
     e.preventDefault();
-    const pasteData = e.clipboardData.getData('text').slice(0, 6); // Take only the first 6 characters
-    setCode(pasteData);
-
-    // Fill the inputs with the pasted values
-    pasteData.split('').forEach((char, i) => {
-      if (codeInputRefs.current[i]) {
-        codeInputRefs.current[i].value = char;
-      }
-    });
-
-    // Focus the last pasted input
-    const lastIndex = Math.min(pasteData.length - 1, 5);
-    codeInputRefs.current[lastIndex].focus();
+    const pasted = pastedCode(e.clipboardData.getData('text'));
+    if (!pasted) return;
+    setCode(pasted);
+    codeInputRefs.current[pasted.length - 1].focus();
   };
 
   // Handle keys (delete and navigation)
@@ -370,6 +361,7 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                                 className='text-2xl size-12 p-2 rounded-lg border border-base-300 focus-within:shadow-md focus-within:border-primary text-center'
                                 key={index}
                                 type='number'
+                                aria-label={t('codeDigit', { index: index + 1 })}
                                 maxLength={1}
                                 onChange={e => handleInput(e, index)}
                                 ref={el => (codeInputRefs.current[index] = el)}

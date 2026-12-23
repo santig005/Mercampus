@@ -218,6 +218,7 @@
     "noAccountCta": "Create one"
   },
   "SignUpForm": {
+    "codeDigit": "Code digit {index} of 6",
     "backAria": "Back to home",
     "heading": "Sign Up",
     "subtitle": "Please sign up to get started",
@@ -239,6 +240,7 @@
     "codeVerified": "Your email was verified successfully"
   },
   "ForgotPassword": {
+    "codeDigit": "Code digit {index} of 6",
     "backAria": "Back to sign in",
     "heading": "Forgot your password?",
     "subtitle": "Please enter your email",
@@ -305,6 +307,7 @@
     "imageAlt": "Product image {index}",
     "uploading": "Uploading...",
     "waitForUpload": "Wait for the photo to finish uploading.",
+    "waitForRemoval": "Wait for the photo to be removed.",
     "add": "+ Add"
   },
   "UniGraphicSelector": {
@@ -336,6 +339,7 @@
     "networkError": "Network error. Please try again."
   },
   "EditProductsPage": {
+    "loadError": "We couldn't load your products. Check your connection and try again.",
     "heading": "Edit your Products",
     "addButton": "Add Product",
     "instructions": "Edit your products' availability, or click on one to edit more details",
@@ -556,6 +560,9 @@
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# product} other {# products}})"
   },
   "Carousel": {
+    "photo": "Photo {index}",
+    "photoOf": "Photo {index} of {name}",
+    "closeBackdrop": "Close",
     "goTo": "View photo {index}",
     "enlarge": "Enlarge photo {index}",
     "close": "Close photo"

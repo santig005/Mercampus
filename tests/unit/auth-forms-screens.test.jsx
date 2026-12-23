@@ -322,3 +322,69 @@ describe('R19 · full name', () => {
     });
   });
 });
+
+describe('T-210 · the six boxes of the code', () => {
+  const open = {
+    'sign-up code': async locale => {
+      signUp.create.mockResolvedValue({ status: 'missing_requirements' });
+      signUp.prepareEmailAddressVerification.mockResolvedValue({ status: 'missing_requirements' });
+      await STEPS['sign-up'].press({ locale });
+    },
+    'recovery password': async locale => {
+      signIn.create.mockResolvedValue({ status: 'needs_first_factor' });
+      await STEPS['recovery email'].press({ locale });
+    },
+  };
+  const boxes = () => screen.getAllByRole('spinbutton', { hidden: true });
+  // Off while the request that shows them ends.
+  const ready = async () => {
+    await waitFor(() => expect(boxes().every(box => !box.disabled)).toBe(true));
+    // jsdom gives no focus inside a dialog without it.
+    boxes()[0].closest('dialog').setAttribute('open', '');
+  };
+  const paste = (box, text) => fireEvent.paste(box, { clipboardData: { getData: () => text } });
+  const values = () => boxes().map(box => box.value).join('');
+
+  describe.each(Object.keys(open))('%s', name => {
+    it.each([
+      ['es', n => `Dígito ${n} de 6 del código`],
+      ['en', n => `Code digit ${n} of 6`],
+    ])('each box has a name (%s)', async (locale, label) => {
+      await open[name](locale);
+      await ready();
+      expect(boxes().map(box => box.getAttribute('aria-label'))).toEqual(
+        [1, 2, 3, 4, 5, 6].map(label)
+      );
+    });
+
+    it.each(['123456', ' 123456\n', '123 456', '123-456'])(
+      'pasting %j in any box fills them all',
+      async text => {
+        await open[name]('es');
+        await ready();
+        paste(boxes()[2], text);
+        expect(values()).toBe('123456');
+        expect(document.activeElement).toBe(boxes()[5]);
+      }
+    );
+
+    it('pasting text without digits changes nothing', async () => {
+      await open[name]('es');
+      await ready();
+      paste(boxes()[0], '12');
+      paste(boxes()[0], 'hola');
+      expect(values()).toBe('12');
+    });
+  });
+
+  it('the pasted code is the one that is sent', async () => {
+    signUp.attemptEmailAddressVerification.mockResolvedValue({ status: 'missing_requirements' });
+    await open['sign-up code']('es');
+    await ready();
+    paste(boxes()[0], '123 456');
+    fireEvent.click(button('Verificar'));
+    await waitFor(() =>
+      expect(signUp.attemptEmailAddressVerification).toHaveBeenCalledWith({ code: '123456' })
+    );
+  });
+});

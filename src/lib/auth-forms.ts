@@ -67,6 +67,9 @@ export function authErrorMessage(
   return t(Object.hasOwn(AUTH_ERROR_KEYS, code) ? AUTH_ERROR_KEYS[code] : 'unknown');
 }
 
+/** The code in a pasted text, which may bring spaces, a dash or a line break. */
+export const pastedCode = (text: string): string => text.replace(/\D/g, '').slice(0, 6);
+
 // Decodes until nothing changes, so '%252F' cannot hide a slash.
 // Throws on malformed encoding.
 function fullyDecoded(path: string): string {
@@ -121,18 +124,24 @@ export const withRedirect = (href: string, raw: unknown): string =>
 const ANY_ORIGIN = 'https://this-site.invalid';
 
 /**
- * The login in `locale`, set to come back to `from`: the path, with its query,
- * the visitor is on. Without a locale it is the default one, for the routes
- * that only exist in Spanish.
+ * The auth page `page` in `locale`, set to come back to `from`: the path, with
+ * its query, the visitor is on. Without a locale it is the default one, for the
+ * routes that only exist in Spanish.
  *
  * The auth pages and the landing are not worth coming back to, so from there
  * the form picks the destination.
  */
-export function signInHref(from: unknown, locale: string = routing.defaultLocale): string {
+function authHref(page: string, from: unknown, locale: string = routing.defaultLocale): string {
   const back = safeRedirectPath(from, ANY_ORIGIN);
   const isLanding = back !== null && stripLocalePrefix(back.split(/[?#]/)[0]) === '/';
-  return withRedirect(localizedHref('/auth/login', locale), isLanding ? null : back);
+  return withRedirect(localizedHref(page, locale), isLanding ? null : back);
 }
+
+export const signInHref = (from: unknown, locale?: string): string =>
+  authHref('/auth/login', from, locale);
+
+export const signUpHref = (from: unknown, locale?: string): string =>
+  authHref('/auth/register', from, locale);
 
 const NAME_PARTICLE = /^(de|del|la|las|los|y)$/i;
 
