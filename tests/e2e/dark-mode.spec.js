@@ -59,8 +59,8 @@ test.describe('first visit from an OS-dark device (T-179)', () => {
 
       const title = page.getByRole('heading').first();
       await expect(title).toBeVisible();
-      // The landing fades its heading in. Computed color ignores opacity, so
-      // wait for the fade itself before measuring and taking the screenshot.
+      // Computed color ignores opacity, so a faded title would still measure
+      // well.
       await expect(title).toHaveCSS('opacity', '1');
       expect(await contrastOf(title)).toBeGreaterThan(4.5);
 
@@ -69,19 +69,18 @@ test.describe('first visit from an OS-dark device (T-179)', () => {
     });
   }
 
-  test('the loading screen is dark too, not a white flash', async ({ page }) => {
-    // Without Clerk's script the app stays on <ClerkLoading>, which is what
-    // every visitor sees first.
+  test('the login page is dark while it waits for Clerk, not a white flash', async ({ page }) => {
+    // T-163: the form is the one part that still waits for Clerk's script.
     await page.route(/clerk-js|clerk\.browser/, route => route.abort());
-    await page.goto('/antojos');
+    await page.goto('/auth/login');
 
     const spinner = page.locator('.loading-infinity').first();
     await expect(spinner).toBeVisible();
-    // Brightest RGB channel of the loading screen's background.
+    // Brightest RGB channel of the surface behind the spinner.
     expect(
       await spinner.evaluate(element => {
         const context = document.createElement('canvas').getContext('2d');
-        context.fillStyle = getComputedStyle(element.closest('.fixed')).backgroundColor;
+        context.fillStyle = getComputedStyle(element.closest('.bg-base-100')).backgroundColor;
         context.fillRect(0, 0, 1, 1);
         return Math.max(...[...context.getImageData(0, 0, 1, 1).data].slice(0, 3));
       })

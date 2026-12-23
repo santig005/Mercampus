@@ -57,8 +57,8 @@ test.describe('home page (T-152b)', () => {
 
 // T-152c: the Organization markup has to be in the HTML the server sends,
 // as a real <script> element. The first version put it in the landing's
-// layout, under the root layout's <ClerkLoaded>, which the server does not
-// render: a browser got it once Clerk loaded (and the browser-based check
+// layout, under a wrapper the server did not render (gone since T-163): a
+// browser got it once Clerk loaded (and the browser-based check
 // that used to be here passed), while validator.schema.org errored and
 // Google's Rich Results Test found nothing. So this reads the raw response,
 // with no browser, the way a crawler does. The emitted object itself is

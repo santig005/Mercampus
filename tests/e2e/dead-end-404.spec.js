@@ -47,22 +47,19 @@ test.describe('dead ends 404 (T-90)', () => {
     });
   }
 
-  // The page renders as a 404 but answers 200 - a soft 404. It is not this
-  // route's doing: a route that calls notFound() with no data access at all
-  // answers 200 too, while a path that matches no route answers a real 404.
-  // The root layout awaits Clerk and Mongo before rendering children, so the
-  // response is committed before notFound() is ever reached. Filed as T-91.
-  //
-  // test.fail() rather than a comment: when T-91 lands this test starts
-  // passing, and Playwright fails the run to say so.
-  test('the status is still 200 (T-91)', async ({ page }) => {
-    // Inside the body, so it marks this test and not the whole describe.
-    test.fail();
-
-    const response = await page.goto(`/antojos/${MISSING_ID}`);
-
-    expect(response.status()).toBe(404);
-  });
+  // T-91, T-164: these used to answer 200, a soft 404. The root layout's
+  // <ClerkLoaded> kept the server from rendering the page or layout that calls
+  // notFound(), so the server never knew. T-163 removed it.
+  for (const path of [
+    `/antojos/${MISSING_ID}`,
+    `/antojos/sellers/${MISSING_ID}`,
+    `/marketplace/${MISSING_ID}`,
+    '/foo',
+  ]) {
+    test(`${path} answers a real 404`, async ({ request }) => {
+      expect((await request.get(path)).status()).toBe(404);
+    });
+  }
 
   test('a product that does exist still renders', async ({ page }) => {
     const response = await page.goto(`/antojos/${process.env.E2E_PRODUCT_ID}`);
