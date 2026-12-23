@@ -8,14 +8,6 @@ import { useState } from 'react';
 // (src/i18n/routing.ts), exact path only, same treatment as the listing
 // zone's own index pages. It nests under the existing (already-duplicated)
 // src/app/[locale]/antojos/layout.jsx, so no new layout was needed.
-//
-// The /100 forces Tailwind to emit the theme's real colour
-// (oklch(var(--p)/1)) instead of the bare bg-primary class, which
-// public/css/main.css redefines to a fixed white (#f8f8f8) - see the note in
-// Layout.jsx.
-const ACTIVE_SECTION_CLASSES = 'bg-primary/100 text-primary-content shadow-md';
-const INACTIVE_SECTION_CLASSES = 'text-base-content hover:bg-base-200';
-
 function Sellers() {
   const [selectedSection, setSelectedSection] = useState('antojos');
   const t = useTranslations('SellerList');
@@ -39,20 +31,20 @@ function Sellers() {
         <div className='bg-base-100 rounded-lg p-1 shadow-md'>
           <button
             onClick={() => handleSectionChange('antojos')}
-            className={`px-6 py-2 rounded-md transition-all duration-200 ${
+            className={`btn ${
               selectedSection === 'antojos'
-                ? ACTIVE_SECTION_CLASSES
-                : INACTIVE_SECTION_CLASSES
+                ? 'btn-primary'
+                : 'btn-ghost'
             }`}
           >
             {t('antojosTab')}
           </button>
           <button
             onClick={() => handleSectionChange('marketplace')}
-            className={`px-6 py-2 rounded-md transition-all duration-200 ${
+            className={`btn ${
               selectedSection === 'marketplace'
-                ? ACTIVE_SECTION_CLASSES
-                : INACTIVE_SECTION_CLASSES
+                ? 'btn-primary'
+                : 'btn-ghost'
             }`}
           >
             {t('marketplaceTab')}
