@@ -1,7 +1,5 @@
 'use client';
-import { useMemo } from 'react';
-
-import { useThemeAttribute } from '@/utils/hooks/useThemeAttribute';
+import { useMemo, useSyncExternalStore } from 'react';
 
 // F46 (docs/audits/t-67/findings.md): react-select paints its control, menu
 // and option colors as inline styles, so Tailwind's `dark:` variants (and
@@ -57,6 +55,23 @@ function readThemeColors() {
   document.body.removeChild(probe);
   return colors;
 }
+
+// `<html data-theme>` can change without React knowing: layout.jsx's anti-FOUC
+// script sets it on load (it also accepts a `?theme=` query param) and
+// ThemeToggle flips it.
+const subscribe = onChange => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  return () => observer.disconnect();
+};
+
+const readTheme = () => document.documentElement.getAttribute('data-theme') || 'light';
+
+/** The theme on screen, or null on the server and while hydrating. */
+export const useThemeAttribute = () => useSyncExternalStore(subscribe, readTheme, () => null);
 
 // react-select's `styles` prop: one function per part, each merging into the
 // library's own base style. Re-derived whenever the theme flips.

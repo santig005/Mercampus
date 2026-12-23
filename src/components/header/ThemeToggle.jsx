@@ -3,7 +3,7 @@
 import { TbMoon, TbSun } from 'react-icons/tb';
 import { useTranslations } from 'next-intl';
 
-import { useThemeAttribute } from '@/utils/hooks/useThemeAttribute';
+import { useThemeAttribute } from '@/utils/hooks/useReactSelectTheme';
 
 // T-73: a plain string in localStorage, not JSON.stringify as the rest of
 // the app does through useLocalStorage - layout.jsx's anti-FOUC script runs
