@@ -94,9 +94,11 @@ MongoDB compares as equal.
 The script does not do this, on purpose. Restore into a new database in the
 production cluster, check it as above, then change `MONGO_URI` in Vercel's
 Production environment to the new name and redeploy. The damaged database stays
-where it is. The new one is not called `mercampus_products`, so the restore
-script would no longer refuse it by name: add the new name to
-`PRODUCTION_DATABASES` in `scripts/lib/db-restore.mjs`.
+where it is.
+
+Two guards know production by its name, and the new database has another one.
+Add it to `PRODUCTION_DATABASES` in `scripts/lib/db-restore.mjs` and change
+`PRODUCTION_DATABASE` in `scripts/seed-team-accounts.mjs`.
 
 ## What this does not cover
 
