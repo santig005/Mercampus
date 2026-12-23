@@ -8,7 +8,7 @@ import { startTestDb, stopTestDb } from '../setup.js';
 // since T-136. Signed out in every case.
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: null }),
-  clerkClient: () => {
+  clerkClient: async () => {
     throw new Error('A signed-out request must not reach Clerk.');
   },
 }));

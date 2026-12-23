@@ -9,7 +9,7 @@ const session = vi.hoisted(() => ({ userId: null }));
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: session.userId }),
-  clerkClient: () => {
+  clerkClient: async () => {
     throw new Error('Reading your own products must not reach Clerk.');
   },
 }));

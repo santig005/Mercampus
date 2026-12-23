@@ -12,7 +12,7 @@ const session = vi.hoisted(() => ({ userId: null, publicMetadata: {} }));
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: session.userId }),
-  clerkClient: () => ({
+  clerkClient: async () => ({
     users: { getUser: async () => ({ publicMetadata: session.publicMetadata }) },
   }),
 }));
