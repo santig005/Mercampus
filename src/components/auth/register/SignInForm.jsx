@@ -8,13 +8,13 @@ import ProvidersButton from '@/components/auth/ProvidersButton';
 import { TbChevronLeft } from 'react-icons/tb';
 import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
-import { FcHighPriority } from 'react-icons/fc';
-import { IoClose } from 'react-icons/io5';
+import FormErrorModal from '@/components/modals/FormErrorModal';
 import ForgotPassword from '@/components/auth/ForgotPassword';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
+import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 
 // T-81 (auth zone): the heading, subtitle, field labels and the cross-link
 // to /auth/register below moved into messages/{es,en}.json under
@@ -28,6 +28,7 @@ import { APP_HOME } from '@/lib/app-home';
 export default function SignInForm() {
   const router = useRouter();
   const t = useTranslations('SignInForm');
+  const tErrors = useTranslations('AuthErrors');
   const locale = useLocale();
   const { isLoaded, signIn, setActive } = useSignIn();
   const [email, setEmail] = useState('');
@@ -72,6 +73,7 @@ export default function SignInForm() {
       return;
     }
     setLoading(true);
+    setErrorCode('');
 
     // Start the sign-in process using the email and password provided
     try {
@@ -88,19 +90,15 @@ export default function SignInForm() {
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
-        // If the status is not complete, check why. User may need to
-        // complete further steps.
-        logger.error(JSON.stringify(signInAttempt, null, 2));
+        // A second factor or a forced new password: no screen here for either.
+        logger.error('Sign-in did not complete', { status: signInAttempt.status });
+        setErrorCode(tErrors('incompleteSignIn'));
       }
     } catch (err) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
-      logger.error(JSON.stringify(err, null, 2));
-      setErrorCode(
-        passwordErrorMessages[
-          JSON.stringify(err.errors[0].code, null, 2).replace(/['"]+/g, '')
-        ] || JSON.stringify(err, null, 2)
-      );
+      logger.error('Sign-in failed', { code: authErrorCode(err) ?? err?.name });
+      setErrorCode(authErrorMessage(err, passwordErrorMessages, tErrors));
     }
     setLoading(false);
   };
@@ -132,33 +130,11 @@ export default function SignInForm() {
       </form> */}
       <div className='flex flex-col h-dvh'>
         {/* Errors modal */}
-        <dialog
-          id='errors'
-          className={`modal ${errorCode ? 'modal-open' : ''}`}
-        >
-          <div className='modal-box bg-[#fde6e6] p-3'>
-            <div className='flex justify-start items-center gap-3 w-full'>
-              <div className=''>
-                <FcHighPriority className='text-red-400 text-4xl' />
-              </div>
-              <div className='w-full'>
-                <h3 className='font-bold text-lg flex justify-between'>
-                  ¡Atención!
-                  <form method='dialog'>
-                    {/* if there is a button in form, it will close the modal */}
-                    <button
-                      className='btn btn-ghost btn-circle btn-sm'
-                      onClick={() => setErrorCode('')}
-                    >
-                      <IoClose className='text-red-400 text-2xl' />
-                    </button>
-                  </form>
-                </h3>
-                <p className='py-2'>{errorCode}</p>
-              </div>
-            </div>
-          </div>
-        </dialog>
+        <FormErrorModal
+          attentionLabel={tErrors('attention')}
+          message={errorCode}
+          onClose={() => setErrorCode('')}
+        />
 
         {/* Forgot password */}
         {forgotPassword && (

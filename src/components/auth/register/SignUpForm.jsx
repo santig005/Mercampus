@@ -11,12 +11,13 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TbChevronLeft } from 'react-icons/tb';
 import { FcCheckmark } from 'react-icons/fc';
 import { FcHighPriority } from 'react-icons/fc';
-import { IoClose } from 'react-icons/io5';
+import FormErrorModal from '@/components/modals/FormErrorModal';
 import Link from 'next/link';
 import { IoIosWarning } from 'react-icons/io';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
+import { authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 
 // T-81 (auth zone): heading, subtitle, field labels, the password-strength
 // checklist, the password-mismatch message and the cross-link to
@@ -28,6 +29,7 @@ import { APP_HOME } from '@/lib/app-home';
 // ROADMAP.md T-81, not fixed here.
 export default function SignUpForm() {
   const t = useTranslations('SignUpForm');
+  const tErrors = useTranslations('AuthErrors');
   const locale = useLocale();
   const { isLoaded, signUp, setActive } = useSignUp();
   const [userName, setUserName] = useState('');
@@ -88,6 +90,7 @@ export default function SignUpForm() {
     e.preventDefault();
     if (!isLoaded || loading) return;
     setLoading(true);
+    setErrorCode('');
 
     // Start the sign-up process using the email and password provided
     try {
@@ -114,11 +117,8 @@ export default function SignUpForm() {
     } catch (err) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
-      setErrorCode(
-        passwordErrorMessages[
-          JSON.stringify(err.errors[0].code, null, 2).replace(/['"]+/g, '')
-        ] || JSON.stringify(err, null, 2)
-      );
+      logger.warn('Sign-up failed', { code: authErrorCode(err) ?? err?.name });
+      setErrorCode(authErrorMessage(err, passwordErrorMessages, tErrors));
     }
     setLoading(false);
   };
@@ -163,6 +163,7 @@ export default function SignUpForm() {
     try {
       if (!isLoaded || loading) return;
       setLoading(true);
+      setErrorCode('');
 
       // Use the code the user provided to attempt verification
       const completeSignUp = await signUp.attemptEmailAddressVerification({
@@ -178,20 +179,15 @@ export default function SignUpForm() {
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
-        // If the status is not complete, check why. User may need to
-        // complete further steps.
-        logger.error(JSON.stringify(completeSignUp, null, 2));
+        // The instance asks for something this form does not collect.
+        logger.error('Sign-up did not complete', { status: completeSignUp.status });
+        setErrorCode(tErrors('incompleteSignUp'));
       }
     } catch (err) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
-      logger.error('Error:', JSON.stringify(err, null, 2));
-      logger.debug(err);
-      setErrorCode(
-        passwordErrorMessages[
-          JSON.stringify(err.errors[0].code, null, 2).replace(/['"]+/g, '')
-        ] || JSON.stringify(err, null, 2)
-      );
+      logger.error('Sign-up code failed', { code: authErrorCode(err) ?? err?.name });
+      setErrorCode(authErrorMessage(err, passwordErrorMessages, tErrors));
     }
     setLoading(false);
   };
@@ -295,33 +291,11 @@ export default function SignUpForm() {
         )}
 
         {/* Errors modal */}
-        <dialog
-          id='errors'
-          className={`modal ${errorCode ? 'modal-open' : ''}`}
-        >
-          <div className='modal-box bg-[#fde6e6] p-3'>
-            <div className='flex justify-start items-center gap-3 w-full'>
-              <div className=''>
-                <FcHighPriority className='text-red-400 text-4xl' />
-              </div>
-              <div className='w-full'>
-                <h3 className='font-bold text-lg flex justify-between'>
-                  ¡Atención!
-                  <form method='dialog'>
-                    {/* if there is a button in form, it will close the modal */}
-                    <button
-                      className='btn btn-ghost btn-circle btn-sm'
-                      onClick={() => setErrorCode('')}
-                    >
-                      <IoClose className='text-red-400 text-2xl' />
-                    </button>
-                  </form>
-                </h3>
-                <p className='py-2'>{errorCode}</p>
-              </div>
-            </div>
-          </div>
-        </dialog>
+        <FormErrorModal
+          attentionLabel={tErrors('attention')}
+          message={errorCode}
+          onClose={() => setErrorCode('')}
+        />
 
         {/* content */}
         <div

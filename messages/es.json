@@ -171,6 +171,13 @@
       "sun": "Domingo"
     }
   },
+  "AuthErrors": {
+    "attention": "¡Atención!",
+    "connection": "No pudimos completar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
+    "unknown": "Algo salió mal y no pudimos completar la solicitud. Espera un momento e inténtalo de nuevo.",
+    "incompleteSignIn": "No pudimos iniciar tu sesión: tu cuenta pide un paso más que todavía no está disponible aquí. Escríbenos a soporte y te ayudamos.",
+    "incompleteSignUp": "No pudimos terminar tu registro: falta un paso que todavía no está disponible aquí. Escríbenos a soporte y te ayudamos."
+  },
   "SignInForm": {
     "backAria": "Volver al inicio",
     "heading": "Inicia Sesión",
