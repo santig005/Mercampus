@@ -104,6 +104,7 @@ const ProductPage = ({ product, section = 'antojos' }) => {
                   }
                 >
                   <div className='rounded-full size-10 overflow-hidden'>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       className='img-full'
                       src={seller.logo}

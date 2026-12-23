@@ -169,6 +169,7 @@ export default function ImageGrid({
             key={index}
             className='relative w-full max-w-32 aspect-square border rounded-md overflow-hidden'
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
               alt={t('imageAlt', { index: index + 1 })}
