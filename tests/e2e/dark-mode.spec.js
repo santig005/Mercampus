@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from './open-menu.js';
+
 // T-73. The switcher lives in the side menu (SideBar), behind the hamburger
 // button - there is no direct route to it.
-const openSidebar = async page => {
-  await page.locator('label[for="my-dibujador"]').first().click();
-};
-
 const themeToggle = page => page.getByLabel('Alternar modo oscuro');
 
 // WCAG contrast between an element's text and the first opaque background
@@ -104,7 +102,7 @@ test.describe('first visit from an OS-dark device (T-179)', () => {
 
   test('the switcher starts on dark and one click goes to light', async ({ page }) => {
     await page.goto('/antojos');
-    await openSidebar(page);
+    await openMenu(page);
     await expect(themeToggle(page)).toBeChecked();
     await themeToggle(page).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -129,7 +127,7 @@ test.describe('dark mode (T-73)', () => {
 
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
 
-    await openSidebar(page);
+    await openMenu(page);
     await expect(themeToggle(page)).toBeVisible();
     await themeToggle(page).click();
 
@@ -143,7 +141,7 @@ test.describe('dark mode (T-73)', () => {
 
   test('the theme persists across reloads without a flash (anti-FOUC script)', async ({ page }) => {
     await page.goto('/antojos');
-    await openSidebar(page);
+    await openMenu(page);
     await themeToggle(page).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
@@ -166,7 +164,7 @@ test.describe('dark mode (T-73)', () => {
 
   test('a second click goes back to light mode', async ({ page }) => {
     await page.goto('/antojos');
-    await openSidebar(page);
+    await openMenu(page);
     await themeToggle(page).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 

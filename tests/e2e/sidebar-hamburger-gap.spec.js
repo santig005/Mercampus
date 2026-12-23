@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from './open-menu.js';
+
 // T-172. Reported by the human with a screenshot: on /antojos, opening the
 // sidebar showed the hamburger button sitting on top of the "Antojitos"
 // pill instead of above it with a gap.
@@ -21,13 +23,10 @@ import { expect, test } from '@playwright/test';
 // name, so a future change that reintroduces the overlap - a taller locale
 // switcher row, a shorter SideBar offset - fails here regardless of which
 // class caused it.
-// Two elements share htmlFor='my-dibujador': this button (Hambtn.jsx) and
-// the drawer's own close overlay (SideBar.jsx, aria-label="close sidebar").
-// The btn-circle class is what tells them apart.
-const HAMBURGER = 'label.btn-circle[for="my-dibujador"]';
+const HAMBURGER = 'button[aria-controls="sidebar-menu"]';
 
 async function measureGap(page) {
-  await page.locator(HAMBURGER).click();
+  await openMenu(page);
   const sidebarFirstItem = page.locator('.drawer-side ul li').first();
   await expect(sidebarFirstItem).toBeVisible();
 

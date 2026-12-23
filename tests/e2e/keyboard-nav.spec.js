@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { menuButton, openMenu } from './open-menu.js';
+
 // T-61. Lighthouse audits the DOM statically (aria, contrast, labels) but
 // doesn't simulate a real user tabbing through a page. These tests do, on
 // the site's two public forms.
@@ -259,5 +261,76 @@ test.describe('cards in a list (T-200)', () => {
     await expect(await newTab).toHaveURL(new RegExp(`/antojos/${PRODUCT_ID}$`));
     await expect(openDialog(page)).toHaveCount(0);
     await expect(page).toHaveURL(/\/antojos$/);
+  });
+});
+
+test.describe('header controls with the keyboard only (T-201)', () => {
+  test('the first Tab stop is the menu button; Enter and Space open and close it', async ({
+    page,
+  }) => {
+    await page.goto('/antojos');
+    const button = menuButton(page);
+    const firstLink = page.getByRole('link', { name: 'Antojitos', exact: true });
+    // Its hydration, and that the closed menu's links are not reachable.
+    await openMenu(page);
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+    await expect(firstLink).toBeHidden();
+
+    // Only the language switcher comes before it.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator(':focus')).toHaveAttribute('href', '/en/antojos');
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    expectVisibleRing(await outlineOf(button));
+
+    for (const key of ['Enter', 'Space']) {
+      await page.keyboard.press(key);
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      await expect(firstLink).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(button).toHaveAttribute('aria-expanded', 'false');
+      await expect(button).toBeFocused();
+      await expect(firstLink).toBeHidden();
+    }
+  });
+
+  test('the university is chosen with the arrows and Enter; Escape leaves it alone', async ({
+    page,
+  }) => {
+    await page.goto('/antojos');
+    await openMenu(page);
+    await page.keyboard.press('Escape');
+
+    const control = page.getByRole('button', { name: /^Universidad:/ });
+    const list = page.getByRole('listbox', { name: 'Universidad:' });
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+    expectVisibleRing(await outlineOf(control));
+    await expect(control).toContainText('Universidad EAFIT');
+
+    await page.keyboard.press('Enter');
+    await expect(list).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await shotAround(page, list, 'test-results/t-201-university-list.png');
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(control).toBeFocused();
+    await expect(control).toContainText('Universidad EAFIT');
+
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(control).toBeFocused();
+    await expect(control).toContainText('Universidad EIA');
+    // The seed has no approved seller there: the listing follows the choice.
+    await expect(page.getByText('Arepa de queso')).toHaveCount(0);
+
+    // Tab goes on from the control even with the list open.
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(list).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Información' })).toBeFocused();
   });
 });

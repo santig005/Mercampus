@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openMenu } from './open-menu.js';
+
 // T-46 v1: /about is the only screen migrated to next-intl so far. This
 // walks it in both locales to prove the scaffolding (routing, middleware,
 // Clerk localization, locale switcher) actually works end to end.
@@ -545,14 +547,10 @@ test.describe('i18n on the auth zone (/auth/login, /auth/register)', () => {
 // page was still English, only fixed by a hard reload. A test that only
 // reads the URL cannot see that mismatch. These assert URL, <html lang>,
 // and rendered copy together, right after an internal (soft) navigation.
-const openSidebar = async page => {
-  await page.locator('label[for="my-dibujador"]').first().click();
-};
-
 test.describe('internal navigation keeps URL, <html lang>, and copy in sync (T-81)', () => {
   test('sidebar Marketplace link from English antojos stays in English', async ({ page }) => {
     await page.goto('/en/antojos');
-    await openSidebar(page);
+    await openMenu(page);
 
     await page.getByRole('link', { name: 'Marketplace', exact: true }).click();
 
@@ -563,7 +561,7 @@ test.describe('internal navigation keeps URL, <html lang>, and copy in sync (T-8
 
   test('sidebar Marketplace link from Spanish antojos stays in Spanish', async ({ page }) => {
     await page.goto('/antojos');
-    await openSidebar(page);
+    await openMenu(page);
 
     await page.getByRole('link', { name: 'Marketplace', exact: true }).click();
 

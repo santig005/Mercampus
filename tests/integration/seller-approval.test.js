@@ -55,8 +55,8 @@ const approvedOf = async id => (await Seller.findById(id).lean()).approved;
 describe('T-105 · seller approval', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    approvalRoute = await import('@/app/api/sellers/admin/[id]/route.js');
-    sellerRoute = await import('@/app/api/sellers/[id]/route.js');
+    approvalRoute = await import('@/app/api/sellers/admin/[id]/route');
+    sellerRoute = await import('@/app/api/sellers/[id]/route');
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
 

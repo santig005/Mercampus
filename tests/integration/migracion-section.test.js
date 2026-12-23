@@ -33,7 +33,7 @@ const findLegacy = () =>
 describe('section migration outside the handler', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productsRoute = await import('@/app/api/products/route.js');
+    productsRoute = await import('@/app/api/products/route');
   }, 120_000);
 
   afterAll(async () => {

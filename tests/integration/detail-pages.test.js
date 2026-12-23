@@ -34,9 +34,9 @@ describe('data of the detail pages (T-31b)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
     routes = {
-      product: await import('@/app/api/products/[id]/route.js'),
-      seller: await import('@/app/api/sellers/[id]/route.js'),
-      sellerProducts: await import('@/app/api/products/seller/[id]/route.js'),
+      product: await import('@/app/api/products/[id]/route'),
+      seller: await import('@/app/api/sellers/[id]/route'),
+      sellerProducts: await import('@/app/api/products/seller/[id]/route'),
     };
     ({ getProductForPage } = await import('@/server/products/getPublicProduct'));
     ({ getSellerForPage } = await import('@/server/sellers/getPublicSeller'));

@@ -36,8 +36,8 @@ const detail = async id =>
 describe('availabilityStatus on the product routes (T-122)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    listRoute = await import('@/app/api/products/route.js');
-    detailRoute = await import('@/app/api/products/[id]/route.js');
+    listRoute = await import('@/app/api/products/route');
+    detailRoute = await import('@/app/api/products/[id]/route');
   }, 120_000);
 
   afterAll(async () => {

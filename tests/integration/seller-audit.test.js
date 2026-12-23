@@ -61,8 +61,8 @@ const recordsFor = id => SellerAudit.find({ sellerId: id }).lean();
 describe('T-155 · seller approval audit trail', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    approvalRoute = await import('@/app/api/sellers/admin/[id]/route.js');
-    historyRoute = await import('@/app/api/sellers/admin/[id]/history/route.js');
+    approvalRoute = await import('@/app/api/sellers/admin/[id]/route');
+    historyRoute = await import('@/app/api/sellers/admin/[id]/history/route');
     ({ Seller } = await import('@/utils/models/sellerSchema'));
     ({ SellerAudit } = await import('@/utils/models/sellerAuditSchema'));
   }, 120_000);

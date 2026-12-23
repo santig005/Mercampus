@@ -66,7 +66,7 @@ const product = (name, price, sellerId, availability) => ({
 describe('GET /api/products · availability filter (T-123)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productsRoute = await import('@/app/api/products/route.js');
+    productsRoute = await import('@/app/api/products/route');
   }, 120_000);
 
   afterAll(async () => {

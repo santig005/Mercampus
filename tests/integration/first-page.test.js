@@ -27,7 +27,7 @@ describe('getFirstPage (T-31)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
     ({ getFirstPage } = await import('@/server/products/getFirstPage'));
-    route = await import('@/app/api/products/route.js');
+    route = await import('@/app/api/products/route');
   }, 120_000);
 
   afterAll(async () => {

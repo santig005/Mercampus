@@ -24,7 +24,7 @@ let ids;
 describe('GET /api/sellers/[id] (T-170)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    route = await import('@/app/api/sellers/[id]/route.js');
+    route = await import('@/app/api/sellers/[id]/route');
     ({ Seller, DEFAULT_SELLER_LOGO } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
 
