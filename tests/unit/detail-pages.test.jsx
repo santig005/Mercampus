@@ -76,9 +76,11 @@ const button = text =>
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  // Neither exists in jsdom.
   HTMLDialogElement.prototype.showModal = function open() {
     this.open = true;
   };
+  Element.prototype.scrollTo = () => {};
   fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no request expected'));
   getSellerProducts.mockReset().mockResolvedValue({ products: [other] });
   errors = vi.spyOn(console, 'error').mockImplementation(() => {});
