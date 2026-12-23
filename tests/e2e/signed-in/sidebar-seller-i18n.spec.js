@@ -9,13 +9,13 @@ import { openMenu } from '../open-menu.js';
 const COPY = {
   es: {
     heading: 'Gestionar',
-    links: ['Panel de ventas', 'Agregar productos', 'Editar mis productos', 'Editar mi perfil', 'Mis horarios'],
+    links: ['Contactos por WhatsApp', 'Agregar productos', 'Editar mis productos', 'Editar mi perfil', 'Mis horarios'],
     signOut: 'Cerrar Sesión',
     becomeSeller: 'Quiero ser vendedor',
   },
   en: {
     heading: 'Manage',
-    links: ['Sales dashboard', 'Add products', 'Edit my products', 'Edit my profile', 'My schedules'],
+    links: ['WhatsApp contacts', 'Add products', 'Edit my products', 'Edit my profile', 'My schedules'],
     signOut: 'Sign Out',
     becomeSeller: 'Become a seller',
   },
