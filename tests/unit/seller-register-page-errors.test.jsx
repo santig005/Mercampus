@@ -4,6 +4,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import en from '../../messages/en.json';
+import es from '../../messages/es.json';
 import RegisterSeller from '@/app/[locale]/antojos/sellers/register/page.jsx';
 
 const pushMock = vi.fn();
@@ -111,6 +113,25 @@ describe('register form shows a rejected submit instead of hiding it (T-134)', (
     expect(dialog.className).toMatch(/modal-open/);
     expect(dialog.textContent).toContain('Datos inválidos');
     expect(dialog.textContent).toContain('El nombre del negocio es obligatorio');
+  });
+
+  it('explains a 409 in the page language, not with the server text (T-197)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: async () => ({ message: 'server text' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await flushSubmit(container);
+
+    const dialog = container.querySelector('#errors');
+    expect(dialog.className).toMatch(/modal-open/);
+    // The mocked useTranslations answers with the key.
+    expect(dialog.textContent).toContain('alreadyRegistered');
+    expect(dialog.textContent).not.toContain('server text');
+    expect(es.SellerRegister.alreadyRegistered).toBeTruthy();
+    expect(en.SellerRegister.alreadyRegistered).toBeTruthy();
   });
 
   it('a retry right after a rejected submit does not double-encode the description', async () => {

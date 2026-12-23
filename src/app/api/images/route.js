@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { z } from 'zod';
 
 import { errorResponse, invalidPayload } from '@/lib/api-response';
+import { MAX_UPLOAD_BYTES } from '@/lib/compressImageForUpload';
 import {
   canDeleteImage,
   findImageFile,
@@ -44,6 +45,15 @@ export async function POST(req) {
       return NextResponse.json(
         { error: 'Missing file parameter' },
         { status: 400 }
+      );
+    }
+
+    // T-197: the same limit ImageGrid shrinks to, so the form never meets it.
+    // Vercel cuts the whole request at 4.5 MB before this runs.
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new AppError(
+        `La imagen no puede pesar más de ${MAX_UPLOAD_BYTES / 1024 / 1024} MB.`,
+        413
       );
     }
 
