@@ -231,6 +231,28 @@ export const verifySellerId = async (sellerId: string) => {
 };
 
 /**
+ * Whether the current session may see a seller the public may not: their owner
+ * or an admin. `false` for everyone else, signed out included - for a public
+ * read that shows more to those two, where "no" is an answer and not an error.
+ *
+ * T-166. Not verifySellerId() behind a try/catch: that one needs a Mongo `User`
+ * even for an admin, and approving a seller does not (PATCH
+ * /api/sellers/admin/[id] asks Clerk alone). An admin without that document
+ * could approve a seller whose products looked empty to them.
+ */
+export const isSellerOwnerOrAdmin = async (sellerId: string): Promise<boolean> => {
+  const { userId: clerkId } = await auth();
+  if (!clerkId) return false;
+
+  await connectDB();
+  const user = await User.findOne({ clerkId }).select('sellerId').lean();
+  if (user?.sellerId?.toString() === sellerId) return true;
+
+  // Clerk last, as in verifySellerId(): it is a roundtrip.
+  return isClerkAdmin(clerkId);
+};
+
+/**
  * Variant for the routes that identify the seller by email instead of by id.
  * No admin exception, same as before.
  */

@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* T-171: Arial resized to Montserrat's metrics, so the swap from fallback to
+   web font does not move the layout. These are the values next/font/google
+   generated (Next's capsize-font-metrics.json). */
+@font-face {
+  font-family: 'Montserrat Fallback';
+  src: local('Arial');
+  size-adjust: 112.83%;
+  ascent-override: 85.79%;
+  descent-override: 22.25%;
+  line-gap-override: 0%;
+}
+
 /* T-86 (audit finding F5): the keyboard focus ring.
    `.btn` used to end in `focus-visible:outline-none` and `.input` in
    `focus-within:outline-0`, which erased daisyUI's own focus outline on every

@@ -3,7 +3,7 @@
 import CategoryGrid from '@/components/CategoryGrid';
 import ProductGrid from '@/components/products/ProductGrid';
 import SearchBox from '@/components/SearchBox';
-import { useSession } from '@clerk/nextjs';
+import { useGreetingName } from '@/utils/hooks/useGreetingName';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -24,8 +24,7 @@ import React from 'react';
 // title and description. The greeting is now the page's <h1>; it was an
 // <h2> with no <h1> above it, so the listing had no page heading at all.
 const AntojosListing = () => {
-  const { session } = useSession();
-  const firstName = session?.publicUserData?.firstName;
+  const firstName = useGreetingName();
   const t = useTranslations('Antojos');
   return (
     <div className='flex flex-col gap-4'>

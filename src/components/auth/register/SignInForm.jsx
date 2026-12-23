@@ -2,7 +2,7 @@
 import { logger } from '@/lib/logger';
 
 import React, { useState } from 'react';
-import { useSignIn } from '@clerk/nextjs';
+import { ClerkLoaded, ClerkLoading, useSignIn } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ProvidersButton from '@/components/auth/ProvidersButton';
 import { TbChevronLeft } from 'react-icons/tb';
@@ -179,53 +179,63 @@ export default function SignInForm() {
         </div>
         <div className='h-full relative bg-[#393939]'>
           <div className='bg-base-100 text-base-content rounded-t-3xl h-full w-full absolute px-6 pt-6 overflow-hidden overflow-y-auto pb-16'>
-            <form onSubmit={handleSubmit}>
-              <div className='flex flex-col gap-7'>
-                <InputFields
-                  title={t('emailLabel')}
-                  type='email'
-                  placeholder='johndoe@gmail.com'
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  required
-                />
-                <InputFields
-                  title={t('passwordLabel')}
-                  type='password'
-                  placeholder='********'
-                  secureText={true}
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                />
-
-                <button
-                  type='submit'
-                  className='btn btn-primary w-full'
-                  disabled={
-                    email.length === 0 || password.length === 0 || loading
-                  }
-                >
-                  {loading ? (
-                    <span className='loading loading-infinity loading-lg'></span>
-                  ) : (
-                    t('submit')
-                  )}
-                </button>
-                <div className='flex justify-center'>
-                  <button
-                    type='button'
-                    className='text-center text-primary'
-                    onClick={() => setForgotPassword(true)}
-                  >
-                    <span className='text-black dark:text-base-content'>
-                      {t('forgotPasswordQuestion')}
-                    </span>{' '}
-                    {t('forgotPasswordCta')}
-                  </button>
-                </div>
+            {/* T-163: the page is server-rendered, the form is not. Submitting
+                it before React is running would be a native GET, with the
+                password in the URL. */}
+            <ClerkLoading>
+              <div className='flex justify-center py-16'>
+                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
               </div>
-            </form>
+            </ClerkLoading>
+            <ClerkLoaded>
+              <form onSubmit={handleSubmit}>
+                <div className='flex flex-col gap-7'>
+                  <InputFields
+                    title={t('emailLabel')}
+                    type='email'
+                    placeholder='johndoe@gmail.com'
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    required
+                  />
+                  <InputFields
+                    title={t('passwordLabel')}
+                    type='password'
+                    placeholder='********'
+                    secureText={true}
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    required
+                  />
+
+                  <button
+                    type='submit'
+                    className='btn btn-primary w-full'
+                    disabled={
+                      email.length === 0 || password.length === 0 || loading
+                    }
+                  >
+                    {loading ? (
+                      <span className='loading loading-infinity loading-lg'></span>
+                    ) : (
+                      t('submit')
+                    )}
+                  </button>
+                  <div className='flex justify-center'>
+                    <button
+                      type='button'
+                      className='text-center text-primary'
+                      onClick={() => setForgotPassword(true)}
+                    >
+                      <span className='text-black dark:text-base-content'>
+                        {t('forgotPasswordQuestion')}
+                      </span>{' '}
+                      {t('forgotPasswordCta')}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </ClerkLoaded>
             {/* <div className='divider my-6'>O también puedes</div>
             <div className='flex flex-col gap-3'>
               <ProvidersButton />

@@ -48,6 +48,12 @@ export const getSellerProducts = async (sellerId, section = '') => {
   return await fetchFromApi(url);
 };
 
+// T-166: the signed-in seller's own products, pending or paused included. No id:
+// the API takes the seller from the session.
+export const getOwnProducts = async () => {
+  return await fetchFromApi('/products/mine');
+};
+
 // T-97: getProductById() lived here and was the edit screen's only caller.
 // That screen resolves its own product on the server now (getProductForEdit),
 // so the function had no references left - checked across src/, tests/ and

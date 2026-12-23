@@ -9,76 +9,61 @@
   },
   "About": {
     "hero": {
-      "badge": "La plataforma #1 para estudiantes",
+      "badge": "Marketplace entre estudiantes",
       "subtitle": "Conecta, compra y vende dentro de tu universidad",
-      "description": "La plataforma donde los estudiantes ofrecen y descubren productos, alimentos, servicios y mucho más.",
+      "description": "La plataforma donde los estudiantes ofrecen y descubren comida y artículos en su universidad.",
       "ctaPrimary": "Únete ahora",
       "ctaSecondary": "Explorar productos",
-      "statStudents": "+100 estudiantes",
-      "statSecure": "100% seguro",
+      "statUniversities": "{count} universidades",
+      "statApproved": "Vendedores aprobados antes de publicarse",
       "imageAlt": "Mercampus - Plataforma universitaria"
     },
     "problem": {
       "heading": "Problema que resolvemos",
-      "subheading": "Los estudiantes universitarios enfrentan desafíos diarios que Mercampus soluciona",
-      "search": { "title": "Búsqueda ineficiente", "quote": "\"No encuentro lo que busco en el campus de manera rápida y organizada.\"" },
-      "time": { "title": "Pérdida de tiempo", "quote": "\"No tengo tiempo para estar ofreciendo mis productos por WhatsApp.\"" },
-      "trust": { "title": "Falta de confianza", "quote": "\"Falta un espacio confiable y organizado para comprar y vender.\"" }
+      "subheading": "Lo que pasa cuando todo se vende por chats sueltos",
+      "search": { "title": "Cuesta encontrar", "text": "No es fácil saber qué se está vendiendo hoy en el campus." },
+      "time": { "title": "Toma tiempo", "text": "Ofrecer productos en grupos de chat obliga a repetir el mismo mensaje." },
+      "trust": { "title": "Falta orden", "text": "Los mensajes se pierden y no queda un catálogo que consultar." }
     },
     "what": {
       "heading": "¿Qué es Mercampus?",
-      "description": "Mercampus centraliza los productos y servicios de estudiantes universitarios en un solo lugar. Desde snacks y postres, hasta servicios como tutorías, búsqueda de roommates y artículos varios.",
-      "mobile": { "title": "Plataforma móvil", "text": "Acceso rápido y fácil desde cualquier dispositivo móvil" },
-      "community": { "title": "Comunidad universitaria", "text": "Conecta solo con estudiantes de tu universidad" },
-      "quality": { "title": "Calidad garantizada", "text": "Perfil de vendedor para que sepas a quién le estás comprando" },
-      "cardOnline": "En línea",
-      "cardApp": "Mercampus App",
-      "cardText": "Descubre productos y servicios cerca de ti"
+      "description": "Mercampus reúne en un sitio web la comida y los artículos que venden estudiantes, organizados por universidad.",
+      "mobile": { "title": "En el navegador", "text": "Funciona en el celular y en el computador, sin instalar nada." },
+      "community": { "title": "Por universidad", "text": "Elige una universidad y mira lo que se ofrece allí." },
+      "quality": { "title": "Vendedores aprobados", "text": "Un administrador aprueba cada vendedor antes de que aparezca en el catálogo." },
+      "cardLabel": "Horarios",
+      "cardTitle": "Abierto o cerrado",
+      "cardText": "Con el horario semanal del vendedor sabes si está abierto antes de escribirle."
     },
     "categories": {
-      "heading": "Categorías principales",
-      "subheading": "Todo lo que necesitas en un solo lugar",
-      "food": { "title": "Alimentos", "text": "Snacks, postres y más" },
-      "services": { "title": "Servicios", "text": "Tutorías y asesorías" },
-      "campusLife": { "title": "Vida universitaria", "text": "Roommates y artículos" },
-      "events": { "title": "Eventos", "text": "Experiencias únicas" }
+      "heading": "Qué puedes encontrar",
+      "subheading": "Dos secciones, cada una con sus categorías",
+      "antojos": "Antojos",
+      "marketplace": "Marketplace"
     },
     "benefits": {
       "heading": "Beneficios",
-      "subheading": "Diseñado para satisfacer las necesidades de todos los estudiantes",
+      "subheading": "Para quien compra y para quien vende",
       "buyersHeading": "Para compradores",
-      "buyer1": { "title": "Acceso rápido desde el celular", "text": "Navega y encuentra lo que buscas en segundos" },
-      "buyer2": { "title": "Filtros y búsqueda optimizada", "text": "Encuentra exactamente lo que necesitas" },
-      "buyer3": { "title": "Contacto directo y confiable", "text": "Comunícate directamente con vendedores verificados" },
+      "buyer1": { "title": "Catálogo desde el celular", "text": "Mira qué hay sin tener que crear una cuenta." },
+      "buyer2": { "title": "Búsqueda y filtros", "text": "Busca por nombre, filtra por categoría o disponibilidad y ordena por precio o novedad." },
+      "buyer3": { "title": "Contacto directo", "text": "Le escribes al vendedor por WhatsApp, sin intermediarios." },
       "sellersHeading": "Para vendedores",
-      "seller1": { "title": "Más visibilidad en el campus", "text": "Llega a más estudiantes de tu universidad" },
-      "seller2": { "title": "Perfil de vendedor con reseñas", "text": "Construye tu reputación en la comunidad" },
-      "seller3": { "title": "Gestión simple de productos y horarios", "text": "Administra tu negocio de manera eficiente" }
+      "seller1": { "title": "Tu lugar en el catálogo", "text": "Tus productos aparecen para quienes buscan en tu universidad." },
+      "seller2": { "title": "Tu página de vendedor", "text": "Tu negocio y tus productos en una página que puedes compartir." },
+      "seller3": { "title": "Productos y horarios", "text": "Edita tus productos, precios y horario desde tu cuenta." }
     },
     "howItWorks": {
       "heading": "Cómo funciona",
-      "subheading": "En solo 3 pasos simples",
-      "step1": { "title": "Regístrate gratis", "text": "Crea tu cuenta en menos de 2 minutos con tu correo universitario" },
-      "step2": { "title": "Publica o busca", "text": "Ofrece tus productos o encuentra lo que necesitas" },
-      "step3": { "title": "Conecta y transacciona", "text": "Realiza la compra o venta de manera segura" }
-    },
-    "community": {
-      "heading": "Comunidad y testimonios",
-      "subheading": "Lo que dicen nuestros usuarios",
-      "testimonial1": { "role": "Estudiante de Ingeniería", "quote": "\"Con Mercampus encontré a mi roommate ideal en 2 días. La plataforma es súper fácil de usar y confiable.\"" },
-      "testimonial2": { "role": "Vendedor de postres", "quote": "\"Pude vender mis postres en toda la U sin usar 10 grupos de WhatsApp. Mercampus me dio la visibilidad que necesitaba.\"" }
-    },
-    "vision": {
-      "heading": "Crecimiento y visión",
-      "quote": "\"Más de 10 millones de estudiantes en LATAM tienen esta necesidad. Mercampus está aquí para transformar la forma en que nos conectamos dentro del campus.\"",
-      "statStudents": "Estudiantes en LATAM",
-      "statUniversities": "Universidades",
-      "statSecure": "Seguro y confiable"
+      "subheading": "Comprar toma tres pasos",
+      "step1": { "title": "Elige tu universidad", "text": "Entra al catálogo; no necesitas cuenta para mirar." },
+      "step2": { "title": "Busca lo que quieres", "text": "Usa el buscador, las categorías y los filtros." },
+      "step3": { "title": "Escribe por WhatsApp", "text": "La entrega y el pago los acuerdas directamente con el vendedor." }
     },
     "finalCta": {
       "heading": "Sé parte de Mercampus",
       "mascotAlt": "Ardilla mascota de Mercampus",
-      "description": "Únete y empieza a conectar hoy con estudiantes de tu universidad",
+      "description": "Crea tu cuenta y pide tu perfil de vendedor. Apareces en el catálogo cuando un administrador lo aprueba.",
       "cta": "Regístrate ahora",
       "instagram": "Síguenos en Instagram"
     },
@@ -127,7 +112,8 @@
     "defaultSeller": "el vendedor",
     "defaultSellerGreeting": "estimado vendedor",
     "whatsappMessage": "Hola {seller}, te vi en Mercampus. Estoy interesado en el producto {product}. Podrías decirme dónde te encuentras?",
-    "recommend": "Recomendar a un amigo"
+    "recommend": "Recomendar a un amigo",
+    "report": "Reportar"
   },
   "ShareButton": {
     "title": "Compartir producto",
@@ -209,6 +195,8 @@
   "SellerRegister": {
     "heading": "Registra tu Negocio",
     "subtitle": "Por favor completa la información de tu negocio",
+    "modalAttention": "¡Atención!",
+    "networkError": "Error de red. Inténtalo de nuevo.",
     "businessNameLabel": "Nombre del Negocio",
     "businessNamePlaceholder": "Nombre del negocio",
     "descriptionLabel": "Descripción",
@@ -389,6 +377,7 @@
     "schedules": "Mis horarios",
     "admin": "Administración",
     "manageSellers": "Gestionar vendedores",
+    "manageReports": "Gestionar reportes",
     "help": "Ayuda",
     "about": "Sobre Mercampus",
     "signIn": "Iniciar Sesión",
@@ -421,7 +410,8 @@
     "instagram": "Instagram",
     "whatsapp": "WhatsApp",
     "whatsappMessage": "Hola {seller}, te vi en Mercampus ",
-    "recommend": "Recomendar a un amigo"
+    "recommend": "Recomendar a un amigo",
+    "report": "Reportar"
   },
   "SellerModal": {
     "close": "Cerrar",
@@ -458,5 +448,27 @@
     "empty": "Este vendedor aún no tiene productos disponibles.",
     "antojosHeading": "🍕 Antojos ({count, plural, one {# producto} other {# productos}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# producto} other {# productos}})"
+  },
+  "ReportDialog": {
+    "title": "Reportar",
+    "description": "Cuéntanos qué está mal. Tu reporte queda registrado para que el equipo lo revise.",
+    "reasonLabel": "Motivo",
+    "reasonPlaceholder": "Selecciona un motivo",
+    "reasons": {
+      "misleading_info": "Información engañosa o incorrecta",
+      "wrong_price": "Precio incorrecto",
+      "unsafe_or_prohibited": "Producto inseguro o prohibido",
+      "offensive_content": "Contenido ofensivo",
+      "other": "Otro"
+    },
+    "detailsLabel": "Detalles (opcional)",
+    "cancel": "Cancelar",
+    "submit": "Enviar reporte",
+    "submitting": "Enviando...",
+    "successTitle": "¡Reporte enviado!",
+    "successBody": "Gracias por avisarnos. El equipo lo va a revisar.",
+    "genericError": "No se pudo enviar el reporte. Intenta de nuevo.",
+    "tooManyRequests": "Demasiados reportes. Espera un momento antes de volver a intentarlo.",
+    "close": "Cerrar"
   }
 }

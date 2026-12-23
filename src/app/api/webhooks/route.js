@@ -4,6 +4,8 @@ import { WebhookEvent } from "@clerk/nextjs/server";
 import { createOrUpdateUser, deleteUser } from "@/utils/lib/createUser";
 import { logger } from '@/lib/logger';
 
+// T-154: deliberately NOT rate limited. This is Svix-signed traffic from
+// Clerk's servers; limiting it by IP would drop legitimate events in a burst.
 export async function POST(req) {
   // You can find this in the Clerk Dashboard -> Webhooks -> choose the endpoint
   const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
@@ -37,6 +39,12 @@ export async function POST(req) {
   let evt;
 
   // Verify the payload with the headers
+  //
+  // T-141 audit: these three catches don't go through errorResponse() - it
+  // returns NextResponse.json(), and Svix (Clerk's webhook sender) expects a
+  // plain status code, not a JSON body with an `error`/`message` key. Each
+  // already answers a fixed, generic string, so there is no error.message
+  // leak either.
   try {
     evt = wh.verify(body, {
       "svix-id": svix_id,

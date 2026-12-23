@@ -87,7 +87,9 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos' })
   const [products, setProducts] = useState([]);
   const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(true);
-  const [loading, setLoading] = useState(false);
+  // T-163: true from the start. The server renders this list before anything
+  // was fetched, and `false` would say "no products" for a moment.
+  const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   // Local state, not a query param: SearchBox rebuilds the URL from scratch
   // on every keystroke (see SearchBox.jsx) and would wipe out any param it

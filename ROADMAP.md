@@ -74,11 +74,6 @@ data or real access, and the human has asked for them to wait:
 - **T-117** (orphan images) - deletes against production media. T-116 is
   done, so its lookup (`findImageFile`) is there to build on.
 - **T-118** (ImageKit per environment) - waits on T-63 and a dashboard key.
-- **T-136** (`GET /api/users/[id]` / `GET /api/sellers/[id]` have no
-  authorization) - the fix itself is agent-sized (same shape as T-10), but
-  it touches the same identity/ownership surface as the admin-role work
-  above, and confirming nothing under `src/` still depends on the current
-  unauthenticated shape needs a full reference search before gating it.
 
 Everything below still assumes **rule 1**: branch from `agent/develop`, PR
 into `agent/develop`, never push to `main` or `develop`.
@@ -105,10 +100,11 @@ shipped and were still listed here, which got T-127 proposed again as if it
 were open. T-142 left in #375 and T-159 in #376. Rows go when their task
 ships.
 
-| Task | Why it is safe | How you know it worked |
-|---|---|---|
-| **T-151** · No structured data (JSON-LD) anywhere | Additive markup; nothing existing changes shape. T-69's Open Graph work is the precedent. | Google's Rich Results Test, plus a snapshot test of the emitted JSON — not a grep for the string. |
-| **T-140** · No written boundary between `utils/`+`services/` and `server/`+`lib/` | Doc-only change to `CLAUDE.md`. No code touched. | The new lines describe what is actually true today, cross-checked against this task's own findings. |
+**Refreshed 2026-11-04** - T-151's row removed: the `Product` + `Offer`
+markup (the part this entry's own 2026-09-23 reframe says matters) shipped.
+Its entry stays `[~]` for the optional seller/`BreadcrumbList` scope that was
+left undone on purpose - not safe-to-take-alone work, since picking it up
+means a new `T-151b`, per rule 2.
 
 ### Fine for an agent, but read the caveat in the entry first
 
@@ -128,11 +124,6 @@ already warns about, and getting it wrong wastes a PR:
 - **T-124** · Photos over 4.5 MB. Option (a), shrinking in the browser, is
   agent-sized; verifying it needs a real large file in a browser, and option
   (b) must not be taken without checking what the upload signature binds.
-- **T-141** · Two error-response shapes coexist in `src/app/api/`. Migrating
-  a route to `errorResponse()` is mechanical and well precedented, but do it
-  in small batches (like T-80's `console.log` cleanup) — a bad migration in
-  one route should not block the rest, and each route's tests need to keep
-  asserting the same status codes after the shape changes.
 - **T-44** · Seller panel. Unblocked (T-40 is done), but it is new UI, and
   CLAUDE.md rule 3 means a real screenshot, not a test that greps for a class
   name. If you cannot render it in your session, say so in the PR instead of
@@ -148,7 +139,9 @@ already warns about, and getting it wrong wastes a PR:
 ### Needs the human before an agent can start
 
 - **T-35** · choosing the image provider (T-109 carves out the safe half).
-- **T-60** · Observability - needs a Sentry account and a DSN.
+- **T-60b** · Turning Sentry on - needs a Sentry account and a DSN. T-60
+  (the code side) is done and inert until this runs; see
+  `docs/observability.md`.
 - **T-112** · a preview calling production's API - **confirmed** 2026-09-14;
   choosing between removing the self-fetch and pointing previews at
   themselves is the human's call.
@@ -175,7 +168,8 @@ already warns about, and getting it wrong wastes a PR:
   entry has the rewritten arithmetic). Still costs money, so still yours.
 - **T-152** · what the homepage actually says - the copy is a product
   decision. **Promoted:** it is the first screen anyone opening the link sees.
-- **T-154** · rate limiting - needs a call on a new dependency.
+- ~~**T-154** · rate limiting~~ - done 2026-11-04: the human chose the
+  existing MongoDB as the store, so no new dependency.
 - **T-156** · account and data deletion - irreversible, external service,
   and a legal question (Ley 1581) behind it. Still applies to data already
   collected, premise or no premise.
@@ -189,9 +183,12 @@ already warns about, and getting it wrong wastes a PR:
 
 **Demoted 2026-09-23, do not treat as available work** without re-reading the
 premise note above: **T-143**, **T-145**, **T-146**, **T-147**, **T-148**,
-**T-149**, **T-151** (partially), **T-153**. They stay fully specified on
-purpose - the analysis in them is still correct, and the premise could change
-back.
+**T-151** (partially), **T-153**. They stay fully specified on purpose - the
+analysis in them is still correct, and the premise could change back.
+**T-149 was in this list; code for it exists as of 2026-11-04 (PR #410,
+`[~]` - not merged, see its entry for why)** - removed from this list rather
+than left stale, since it is no longer "available work" in the sense this
+index means even though it isn't `[x]` yet either.
 
 ---
 
@@ -1994,10 +1991,75 @@ touch those routes.
 
 ## Phase 6 — Operations
 
-### [ ] T-60 · Observability
+### [x] T-60 · Observability
 **Done when:** Sentry for client and server errors, structured logs, and
 an alert when the deploy's error rate crosses a threshold.
+**Done (code side; the account/dashboard side is T-60b):** `@sentry/nextjs`
+(the one new dependency this PR adds), wired per Sentry's current manual
+setup for the app router - `src/instrumentation.ts` (`register()` +
+`onRequestError`), `src/instrumentation-client.ts`, and
+`src/app/global-error.jsx` (fallback for an error that escapes the root
+layout; this app had none before). `next.config.mjs` wraps the config with
+`withSentryConfig`, but only when `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/
+`SENTRY_PROJECT` are all set - partial config builds exactly like no config.
+**Off by default:** with `SENTRY_DSN`/`NEXT_PUBLIC_SENTRY_DSN` unset (every
+environment today), neither `Sentry.init()` call ever runs - no client, no
+network call, confirmed by `npm run build` with none of the five Sentry env
+vars set and no new warnings. The three new env vars are registered as
+optional in `.env.example` and in T-113's drift test
+(`tests/unit/env-publico.test.js`): `SENTRY_ORG`/`SENTRY_PROJECT`/
+`SENTRY_AUTH_TOKEN` are read only by `next.config.mjs` (outside `src/`, same
+situation as `NEXT_PUBLIC_URL`), and `NEXT_RUNTIME` (set by Next itself
+before `register()` runs) joined `NODE_ENV`/`VITEST` in the "set by the
+runtime" exclusion list.
+**Privacy (CLAUDE.md rule 6):** `sendDefaultPii: false` plus a shared
+`beforeSend` (`src/lib/sentry.ts`, `scrubSentryEvent`) that drops the
+request body, cookies, the `Authorization`/`Cookie` headers, and the user's
+email/phone before an event ever leaves the process. Unit-tested
+(`tests/unit/sentry-scrub.test.js`) independently of the Sentry SDK.
+**Logger bridge:** `src/lib/logger.ts`'s `logger.error` now also calls
+`Sentry.captureException` (when the context is an `Error`) or
+`Sentry.captureMessage` (otherwise); `logger.warn` adds a breadcrumb. Gated
+on `Sentry.getClient()` - a plain read, not a network call - so this is a
+no-op with no DSN configured. The logger's public API didn't change, and it
+stays silent under test for the same reason it always did (`LOG_LEVEL`
+unset + `NODE_ENV=test`/`VITEST` → `silent`); the bridge itself is unit
+tested with `@sentry/nextjs` mocked
+(`tests/unit/logger-sentry-bridge.test.js`), independent of that.
+**Structured logs:** in production, one JSON line per log
+(`level`/`message`/`context`/`timestamp`) for Vercel's log search; the
+existing readable `[level] message` form is unchanged in development and
+test. Covered in `tests/unit/logger.test.js`.
+**Noticed, not fixed (rule 9):** no Content-Security-Policy exists anywhere
+in this repo (`next.config.mjs`, `src/middleware.js`, no `headers()` call
+sets one) - there's nothing here for Sentry's ingest host to be blocked by,
+so nothing to adjust. Worth a line in `docs/observability.md`'s next
+revision if a CSP is ever added.
+**Outside the repo:** everything in T-60b below - the Sentry account, the
+five Vercel env vars, the alert rule. None of it is required for this PR to
+be safe to deploy: with no DSN set, the code added here is inert.
+See `docs/observability.md` for the exact steps.
 **Model:** `sonnet` · **Nightly:** yes
+
+### [ ] T-60b · Turn Sentry on: account, env vars, alert
+**Why:** T-60 built the code side so that turning Sentry on is an account
+and a dashboard, not a PR - this is that account and dashboard, and it
+needs a human (CLAUDE.md: don't create external accounts from an agent).
+**Done when**, per `docs/observability.md`:
+1. Create a Sentry project (platform Next.js).
+2. In Vercel, set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` (same DSN -
+   it isn't a secret) on Production (and Preview, if preview deploys should
+   report too - see the doc for the one-line `environment` tag to add if
+   so), and `SENTRY_ORG`/`SENTRY_PROJECT`/`SENTRY_AUTH_TOKEN` (the last one
+   an Internal Integration token, marked **Sensitive**) on Production, for
+   source-map upload.
+3. Create an alert rule in the Sentry project: "an issue is first seen" (and
+   optionally a rate-based rule for a recurring one) notifying email or
+   Slack.
+4. Confirm it end-to-end with a real test event (exact command in the doc),
+   see it land in Sentry and the alert fire, then resolve the test issue.
+**Model:** `sonnet` · **Nightly:** no (needs the human: an external account
+and a dashboard, not something this repo can verify or roll back)
 
 ### [x] T-61 · Performance and accessibility budget
 **Why:** Lighthouse CI on every PR with thresholds that break the build;
@@ -6208,7 +6270,7 @@ gates the path, now as defence in depth.
   look at the panel after the next promotion is the real check.
 **Model:** `opus` (authorization) · **Nightly:** no
 
-### [ ] T-134 · The seller register form hides its errors and corrupts its own state
+### [x] T-134 · The seller register form hides its errors and corrupts its own state
 **Why:** found during T-81's seller onboarding zone (rule 9), measured by
 reading the code, not reproduced in a browser.
 [`src/app/[locale]/antojos/sellers/register/page.jsx`](src/app/[locale]/antojos/sellers/register/page.jsx):
@@ -6233,6 +6295,46 @@ modal and `fields` handling rather than a third copy), the submit builds its
 payload without mutating state, and `useCheckSeller` sends `"None"` to
 `/register` from both branches. Each proven by a test that fails before
 the change.
+**Done, pending the human's merge:** the shared dialog lives in
+`src/components/modals/FormErrorModal.jsx` (no data access, takes only
+props), now used by both `/antojos/product/add` and `/antojos/sellers/
+register`. The register submit builds its payload in
+`src/lib/seller-register-payload.js` instead of mutating `sellerData`
+(`buildSellerRegisterPayload`); `useCheckSeller`'s `sellerNotApproved`/
+`sellerApproved` branches now require `seller && seller !== "None"` before
+reading `.approved`, same as the file's own `userNotSeller` branch already
+did (`src/context/SellerContext.jsx` - renamed from `.js`, see below).
+Each of the three bugs has a test that fails on the pre-fix code and
+passes after (`tests/unit/seller-register-page-errors.test.jsx`,
+`tests/unit/seller-context-check-seller.test.jsx`,
+`tests/unit/seller-register-payload.test.js`), plus a direct test of the
+extracted modal (`tests/unit/form-error-modal.test.jsx`).
+**Test infra note:** this is the first component/hook test in the repo, so
+`vitest.config.mjs` grew an `oxc: { jsx: 'automatic' }` override (Vite reads
+tsconfig's `"jsx": "preserve"`, meant for Next's own compiler, and otherwise
+leaves every `.jsx` file unparsed under Vitest - confirmed by reproducing it
+against `FormErrorModal.jsx` before this change existed), a `@public` resolve
+alias (`InputFields.jsx` imports `@public/images/...`), and `jsdom` as the
+one new dependency (devDependency, justified by rule 3: a real DOM is what
+makes these tests assert on the actual render instead of a class-name
+string, T-100's exact failure mode). `src/context/SellerContext.js` is
+renamed to `.jsx` - no import needed an extension change - because it has
+real JSX in it and Vite's oxc transform otherwise skips plain `.js` files
+entirely; this is a filename-only change, not a logic change, so it does
+not touch the diff rule 1 above pins to "those two branches".
+**Verified 2026-11-24, in an interactive session with real Clerk test
+credentials:** `npm run test:e2e -- --project=setup --project=signed-in
+tests/e2e/signed-in/seller-register-errors.spec.js` (the wrapper, not a bare
+`npx playwright test` - it sets `E2E_CLERK_EMAIL`), 3/3 passing including the
+contrast-ratio assertion. The resulting screenshots are committed at
+`docs/audits/t-134/register-error-state__{light,dark}.png` and were looked at
+by eye - legible in both themes, same `alert-error` token as T-127.
+**Correction to the plan above:** the original "download `capturas-e2e` and
+look at the PNGs" plan was never going to work - `.github/workflows/ci.yml`'s
+`e2e` job only uploads `test-results/` as that artifact, and this spec wrote
+to `docs/audits/t-134/` (same convention as T-127), which CI never commits or
+uploads. The screenshots had to be generated by running the spec locally,
+same as T-127's own images, and committed directly.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [ ] T-135 · Seller forms lose everything on any full navigation - keep a draft
@@ -6262,7 +6364,7 @@ than the server's data, and each is proven in a real browser. Then decide
 whether `LocaleSwitcher` comes back on these routes (see T-81).
 **Model:** `opus` · **Nightly:** no (needs the human on the ImageKit trade-off)
 
-### [ ] T-136 · `GET /api/users/[id]` and `GET /api/sellers/[id]` have no authorization at all
+### [x] T-136 · `GET /api/users/[id]` and `GET /api/sellers/[id]` have no authorization at all
 **Why:** flagged as "found, not fixed" during T-12 (see the note left in
 that entry) and never given its own ticket since. Measured by reading the
 handlers directly, not from the ROADMAP note alone:
@@ -6298,6 +6400,15 @@ following the same pattern as `autorizacion.test.js` (401 with no session,
 403 for someone else's id, 200 for the owner or an admin).
 **Model:** `opus` — same class of bug as T-10/T-10b, no corners cut
 **Nightly:** no
+**Done (2026-12-22, PR #419, approved by the human):**
+- `GET /api/users/[id]` is deleted. Its only client went away in T-12d, and
+  nothing in `src/`, `tests/` or `scripts/` called it. Production logs were not
+  checked for outside callers.
+- `GET /api/sellers/[id]` stays public. **"Both routes require a session" was
+  deliberately not followed**: signed-out buyers load the seller page and modal
+  from it. It answers with an allow-list instead (`PUBLIC_SELLER_FIELDS` in
+  `src/lib/public-visibility.ts`), without `userId` or moderation state.
+- The same fields still leave through four other routes: T-184.
 
 ### [ ] T-137 · The `agent/develop → develop` promotion has stalled, and the automation waiting behind it has never gone live
 **Why:** measured directly, not assumed — `git log --oneline develop..agent/develop`
@@ -6386,7 +6497,7 @@ pace is fine and this gets closed as "working as intended."
 **Model:** `opusplan` — needs a decision on pace and scope, not code
 **Nightly:** no
 
-### [ ] T-140 · `utils/`+`services/` and `server/`+`lib/` have no written boundary beyond the README's "old vs. new"
+### [x] T-140 · `utils/`+`services/` and `server/`+`lib/` have no written boundary beyond the README's "old vs. new"
 **Why:** confirmed by reading both sides, not assumed from the folder
 names — `src/services/browserApi.js` (client → own API over a relative URL,
 Clerk's cookie carries identity) and `src/server/*` (9 `.ts` files, direct
@@ -6412,10 +6523,23 @@ codebase is small enough to grep; that stops being true as it grows.
 surviving old folder explaining what it is for *today* (not just "legacy"),
 so the next agent does not have to reconstruct the reasoning from git
 history the way this task's investigation had to.
+**Done (2026-11-04):** `CLAUDE.md`'s "Estructura objetivo" gained one line
+each for `services/`, `utils/lib/`, `utils/models/`, and `context/`, every
+claim checked with a reference grep (not copied from this entry) — counts
+in the PR. Also fixed the existing `models/` line, which read as if the
+move from `utils/models/` had already happened; it hasn't (`src/models/`
+doesn't exist). `utils/models/` itself: confirmed 32 current importers
+across `src/app/api/`, `src/server/`, `src/lib/`, `src/utils/`, and
+`scripts/`; T-05 named T-30 as the task that would move it, but T-30's own
+"Done when" never mentions the move — so it is target, not assigned, and
+`CLAUDE.md` now says that plainly instead of implying progress. README's
+"Project structure" carried the same "pre-refactor equivalent"/"being
+phased out" framing for `services/` and `utils/lib/auth.ts`; aligned in
+the same PR.
 **Model:** `sonnet` — this is documentation, not a code change
 **Nightly:** yes
 
-### [ ] T-141 · Two generations of error handling still coexist in `src/app/api/`
+### [x] T-141 · Two generations of error handling still coexist in `src/app/api/`
 **Why:** measured with a grep across every route's `catch` block, not from
 memory. Migrated to `errorResponse()`/`AppError` from `src/lib/api-response.ts`
 (consistent shape, never leaks a driver's raw message on a 500 — see T-97's
@@ -6442,6 +6566,23 @@ way `sellers/admin/route.js`'s GET already explains why it skips an
 in-handler auth check). One PR per batch of routes, same pattern T-80 used
 for the `console.log` cleanup, small enough that a bad migration in one
 route does not block the rest.
+**Batch 1 done (PR #413):** `schedules/[id]/route.js` GET and `schedules/route.js`
+GET migrated to `errorResponse()`, same `bodyKey: 'message'` their neighbouring
+404s in the same files already use. `products/seller/[id]/route.js` turned out
+to already be on `errorResponse()` — this entry's own list above was stale,
+not the code; no change needed there.
+**Batch 2 done (PR #414):** every `catch` under `src/app/api/` is now
+accounted for — migrated to `errorResponse()` or left with a one-line reason.
+Migrated: `users/[id]/route.js` GET, `sellers/[id]/route.js` PUT (its GET was
+already migrated by T-170, found while re-checking this entry's stale list),
+`sellers/route.js` GET and POST, `products/route.js` POST,
+`sellers/availability/route.js` GET (Vercel Cron only, no frontend caller).
+Left with a comment instead: `pqrs/route.js` POST and `webhooks/route.js`'s
+three catches — none echoes `error.message`, and `webhooks/route.js` answers
+Svix (Clerk's webhook sender) with a plain status, not a JSON `errorResponse()`
+body. Already compliant before this task, found while auditing: `images/route.js`,
+`sellers/admin/*` (all three), `schedules/*`, `products/[id]/route.js`,
+`products/seller/[id]/route.js`.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [x] T-142 · `sellerSchema2.ts` — the `2` names a `v1` that no longer exists
@@ -6702,7 +6843,7 @@ community that is not transacting.
 **Model:** `sonnet` · **Nightly:** no (the "does this gate anything?" call is
 the human's)
 
-### [ ] T-149 · No way to report a product or a seller
+### [~] T-149 · No way to report a product or a seller
 **Why:** T-52 (listing moderation) is about the admin's side of moderation, but
 there is no input to moderate from: a buyer who finds a misleading listing, a
 wrong price or something that should not be sold has exactly one channel, the
@@ -6721,6 +6862,99 @@ Phase 5 and Phase 8): T-52 without T-149 is a classifier with no human appeal
 path, which
 is a worse demo than either alone.
 **Model:** `sonnet` · **Nightly:** yes
+**`[~]` 2026-11-04 - code complete, not merged: the public dialog's
+screenshots exist (CI's `e2e` job produced them) but could not be looked at
+from this sandbox.** Dependency: required T-154 (rate limiting), already
+`[x]` on `agent/develop`.
+- `src/utils/models/reportSchema.ts` (`Report`, collection `reports`):
+  `targetType` (`product`/`seller`), `targetId`, `reporterClerkId` (from the
+  session, null when anonymous - never from the body), `reason` (fixed
+  English enum, see `src/utils/resources/reports.ts`), optional `details`
+  (trimmed, ≤500), `status` (`'open'` only, for now), `createdAt`. Index
+  `{ status: 1, createdAt: -1 }`. New collection only, nothing existing
+  changes shape.
+- `POST /api/reports` (`src/app/api/reports/route.js`): Zod-validated
+  (`src/lib/validators/report.ts`), 404 if the target doesn't exist, 400 on
+  an invalid reason/targetType/id or details over the limit. Anonymous
+  reporting is allowed on purpose (unlike every other write in this app) -
+  identity, when there is one, comes from the session, never the body, so a
+  forged `reporterClerkId` or `status` in the request is dropped before it
+  reaches the database. Rate limited with T-154's helper: two buckets
+  (`reportAuthenticated`: 10/10min, `reportAnonymous`: 3/10min - stricter,
+  since an anonymous caller is only an IP).
+- UI: a "Reportar" button + dialog
+  (`src/components/reports/ReportDialog.jsx`, native `<dialog>` -
+  `showModal`/`close` handle the focus trap and Escape on their own) on the
+  canonical product detail page (`ProductPage.jsx`, shared by
+  `/antojos/[id]` and `/marketplace/[id]`) and the seller page
+  (`SellerPage.jsx`). **Scope note:** not added to `ProductModal.jsx` /
+  `SellerModal.jsx` (the listing's `?producto=`/`?vendedor=` overlay,
+  already a documented twin of these two pages since T-167/T-175) - kept to
+  the two canonical, directly-linkable, SEO-covered pages to keep this PR
+  small; adding it to the modal pair is a reasonable T-149b if a reviewer
+  wants it.
+- Admin: `GET /api/reports/admin` + `/admin/reports`
+  (`src/app/admin/reports/page.jsx`), same double gate as
+  `/api/sellers/admin` (T-133: middleware's `/api/(.*)/admin(.*)` matcher,
+  then `getClerkUserId()` + `isClerkAdmin()` in the handler) and the same
+  plain-Spanish, no-next-intl convention as `/admin/sellers` (middleware.js's
+  note on why `/admin` stays out of that migration). Read-only, lists only
+  `status: 'open'`, newest first - resolving/dismissing is T-52's job, not
+  this one's.
+- Tests: `tests/integration/reports.test.js` (valid report, forged
+  `reporterClerkId`/`status` ignored, anonymous allowed, 400 on a bad
+  reason/targetType/id, 404 on a well-formed id that matches nothing, 429 on
+  both rate-limit buckets, and the admin route's 401/403/200), a new
+  `reportAuthenticated` case added to `rate-limit.test.js`'s "every limited
+  handler is wired" list, and `tests/unit/report-dialog.test.jsx` (the
+  dialog's labelling, the submit button staying disabled with no reason
+  picked, the success/429/generic-error states).
+- **New dev dependencies:** `@testing-library/react` + `jsdom` - this
+  project had no component-test harness; they're the minimal pair to add
+  one (declined `@testing-library/jest-dom`, using vitest's own matchers
+  instead - one dependency fewer). `vitest.config.mjs` gained `*.test.jsx` to
+  its `include` (env set per-file via a `// @vitest-environment jsdom`
+  docblock, so `environment: 'node'` stays the default everywhere else) and
+  an `oxc.jsx.runtime: 'automatic'` override - without it, Vite's transform
+  auto-discovers `tsconfig.json`'s `"jsx": "preserve"` (meant for Next's own
+  SWC compiler) and fails to parse any `.jsx` file a test imports.
+  `tsconfig.json` itself is untouched.
+- **Sandbox note:** `npm run test` could not run the integration suite here -
+  no network access to download mongodb-memory-server's mongod binary (a
+  pre-existing sandbox limitation, reproduced on every integration test
+  file, not specific to this change). Verified instead: lint, typecheck,
+  `knip` (deadcode), the full unit suite including the new component test
+  (421 + 7 passing), and `npm run build`, all green. CI's `quality` check
+  runs the same `npm run verify` with real network access.
+- **Admin list visually unverified - needs a human with an admin account**
+  (T-95: the agent must not create one), same constraint T-155 documented.
+- **Public dialog screenshots also unverified, for a different reason, and
+  this is why the PR is not merged.** CI's `e2e` job produced them
+  (`report-dialog-product-{light,dark}.png`,
+  `report-dialog-seller-{light,dark}.png`, uploaded as the `capturas-e2e`
+  artifact) and all 9 of `tests/e2e/report-dialog.spec.js`'s assertions
+  passed. But this agent could not download that artifact: GitHub serves
+  artifact downloads from a redirect to Azure Blob Storage
+  (`productionresultssa2.blob.core.windows.net`), and this sandbox's egress
+  proxy denies that host (403, policy denial - confirmed in
+  `/root/.ccr/__agentproxy/status`'s `recentRelayFailures`). Per CLAUDE.md
+  rule 3 (a passing test is not the same as a human - or an agent - having
+  looked at the render; see T-100), that leaves this PR's own screenshots
+  unverified too, so it stays open rather than merged. Whoever picks this
+  back up: download `capturas-e2e` from the latest run on this branch
+  (https://github.com/santig005/Mercampus/actions?query=branch%3Aagent%2Ft-149-report-listing)
+  from an environment that can reach Azure Blob Storage, look at the four
+  PNGs in both themes, then merge once `quality` is still green.
+- **2026-11-24 update:** the human merged `agent/develop` into this branch
+  (picking up T-60, T-151, T-141) in 8c0fd75, which left `package-lock.json`
+  missing the `jsdom`/`@testing-library/react` entries this task's
+  dev-dependency bump added - `npm ci` failed on every transitive dependency
+  jsdom pulls in, taking `quality` and `e2e` down with it. Fixed in 7a8e08f
+  (`npm install`, 681 pure additions to the lock file, nothing else
+  touched); `quality`/`e2e`/`lighthouse` are green again on that commit.
+  Screenshots still unobtainable from this sandbox, same blocker as above
+  (tried again on the new run, same 403) - the PR stays open.
+- **Outside the repo:** none (the collection is created on first insert).
 
 ### [ ] T-150 · The brand's domain is dead and the site lives on a `vercel.app` subdomain — decide the domain
 > **This is the root cause of the SEO problem, and the only entry in the SEO
@@ -6787,7 +7021,90 @@ Clerk production instance follow as a bonus; if not, close this entry as
 bending around an open question that is no longer open.
 **Model:** `opusplan` · **Nightly:** no (costs money)
 
-### [ ] T-151 · No structured data anywhere — a marketplace with no `Product` markup
+### [~] T-151 · No structured data anywhere — a marketplace with no `Product` markup
+> **Done (2026-11-04), but found blocked on the thing that actually
+> matters - read this before treating it as finished.**
+> `buildProductJsonLd()` (`src/lib/structured-data.ts`) emits `Product` +
+> `Offer` (name, description, image(s), canonical `url` via
+> `src/lib/sitemap.ts`'s `productPath` - the same builder the sitemap uses,
+> no second copy of that logic - price, `priceCurrency: 'COP'`), rendered as
+> a `<script type="application/ld+json">` on both `/antojos/<id>` and
+> `/marketplace/<id>` (`src/app/[locale]/antojos/[id]/page.jsx` and
+> `.../marketplace/[id]/page.jsx`). `getProductForMetadata` now also selects
+> `section` and the full `images` array, not just the first image the Open
+> Graph tags use. The markup is correct and unit-tested
+> (`tests/unit/structured-data.test.js`, snapshot of the full object).
+>
+> **Not actually crawler-visible yet - this PR's own e2e caught it.**
+> `src/app/layout.jsx` wraps every page body in `<ClerkLoaded>`, which
+> renders nothing server-side (see **T-163**, already open, `opus`/
+> human-required - cross-cutting, not attempted here). Unlike the
+> `Organization` script (T-152c, which lives in `<head>`, outside that
+> wrapper, for exactly this reason), the `Product` script sits inside the
+> page body and is therefore absent from the raw HTML a crawler or
+> validator reads without running JavaScript - the same symptom T-163's
+> entry documents for `<h1>`, down to "Google's Rich Results Test did not
+> detect markup that was under this wrapper". It does render correctly in
+> the hydrated DOM once Clerk's script loads in a real browser
+> (`tests/e2e/product-jsonld.spec.js`'s first test, which passes) - so the
+> code is right and will start earning its SEO/rich-link payoff the moment
+> T-163 ships, with no further change needed here. Left `[~]`, not `[x]`,
+> because until then this does not yet do what the entry's reframe (below)
+> says is the point.
+>
+> **`offers.availability` is deliberately omitted, not forgotten.** The
+> page's own badge (`AvailabilityBadge` / `productAvailability()` in
+> `src/lib/store-availability.ts`) answers "is the seller's store open right
+> now" - a value that changes by the minute with the Bogotá clock - not "is
+> this item in stock". T-145 (the real sold-out flag) does not exist. Mapping
+> "closed now, reopens Tuesday" to schema.org's `OutOfStock` would tell
+> Google a sellable product is sold out, which is exactly the manual-action
+> risk this entry's own "Careful" note warns about. Revisit once T-145 ships
+> a real stock state.
+>
+> Seller pages and the listing's `BreadcrumbList` were **not built** - this
+> entry's own 2026-09-23 reframe (below) says the root `Organization` plus
+> one `Product` page is what matters, and both of those are now done.
+> Left `[~]` rather than `[x]` only because of that.
+>
+> **Security:** `serializeJsonLd` now escapes `<`, `>`, `&`, U+2028 and
+> U+2029 (was `<` only), so a product name or description containing
+> `</script>` cannot close the tag it's rendered into, and a quote inside the
+> name can't exploit `>`/`&`-sensitive parsing either. Covered by
+> `tests/unit/structured-data.test.js`, including a test that builds the
+> markup from a hostile product *name* end to end, not just a hand-built
+> object passed straight to the escaper.
+>
+> **Verified:** `npm run verify` - lint, deadcode, typecheck and `build` all
+> pass; `test` fails in this sandbox only because
+> `mongodb-memory-server` cannot download its `mongod` binary here (blocked
+> network, pre-existing, unrelated to this change) - every integration suite
+> that needs it fails the same way on `agent/develop` before this PR. The new
+> unit tests (`tests/unit/structured-data.test.js`) all pass: 30/30, snapshot
+> of the full emitted object plus the missing-`image` and
+> missing-`availability` cases. New e2e
+> (`tests/e2e/product-jsonld.spec.js`), for one antojos and one marketplace
+> seeded product, in CI's `e2e` job (real Clerk keys, not available here):
+> one test navigates with a real browser and finds the script in the
+> hydrated DOM (passes); a second, matching the raw-HTML/no-JS check
+> `home.spec.js` uses for `Organization`, is `test.fixme()`d with the T-163
+> reason inline - it is written and ready, just blocked, so deleting that
+> one line is the entire reactivation once T-163 ships.
+>
+> **Not checked against Google's Rich Results Test, and it would not find
+> anything yet.** T-163's entry already measured this exact tool against
+> the same `<ClerkLoaded>` wrapper for `Organization` and got nothing back.
+> Pointing it at this PR's preview now would just re-confirm T-163, not
+> this task - worth doing once T-163 ships, not before.
+>
+> **Noticed, not fixed (rule 9):** `productSchema.ts` has a `stock: {
+> type: Boolean, default: true }` field, also present in
+> `src/lib/validators/product.ts`'s Zod schema as `stock: z.boolean().optional()`.
+> `grep -rn "stock" src/` (case-insensitive) finds it nowhere else - not read,
+> not written, not displayed, not filtered on. It predates this PR and is not
+> the T-145 sold-out flag T-145's own entry says does not exist yet
+> ("no product carries a quantity"). Looks like dead schema weight, not
+> touched here per rule 5 (confirm, don't guess) and rule 2 (one task per PR).
 **Why:** confirmed by grep across `src/`: zero occurrences of
 `application/ld+json`, `schema.org` or any JSON-LD. T-69 gave product and
 seller pages real Open Graph tags (which is what makes a shared WhatsApp link
@@ -7016,7 +7333,7 @@ follow). Coordinate with T-81, which owns the middleware matcher.
 **Model:** `opusplan` — routing design that touches the middleware
 **Nightly:** no
 
-### [ ] T-154 · No rate limiting anywhere on the public API
+### [x] T-154 · No rate limiting anywhere on the public API
 **Why:** confirmed by grep across `src/`: no rate limiting, no throttling, no
 Upstash, nothing. The exposed surface includes `POST /api/pqrs` (a public form
 that writes a document), the image routes (which cost real money and storage on
@@ -7036,8 +7353,50 @@ preguntar" applies - one dependency, justified, and not chosen by an agent
 alone.
 **Model:** `opus` — abuse surface, and the failure mode matters
 **Nightly:** no (needs a call on the dependency)
+**The decision (the human, 2026-11-04): the existing MongoDB, no new
+dependency, no new account.** An in-memory counter does not survive Vercel's
+serverless functions (the trap the old `sellers/admin` `Map` hit, T-12);
+Upstash/Redis would add a dependency plus an account to manage; Mongo is
+already a hard dependency of every route being limited.
+**Done 2026-11-04.**
+- `src/utils/models/rateLimitSchema.ts`: one document per fixed window,
+  `key = <scope>:<identity>:<windowStart>`, unique index on `key`, TTL index
+  on `expiresAt` (= window end) so Mongo deletes old windows. Incremented with
+  one atomic `findOneAndUpdate` + `$inc`/`$setOnInsert`/`upsert`; the E11000
+  race of two concurrent first upserts is retried once.
+- `src/server/rate-limit/rateLimit.ts` (`src/server/` because it queries
+  Mongo; not `src/middleware.js` because that runs on the Edge runtime, where
+  Mongoose does not work): `enforceRateLimit(req, scope)` at the top of each
+  handler. Identity: Clerk user id with a session (`getClerkUserId`), else the
+  first `x-forwarded-for` entry, else `x-real-ip`, else a shared `unknown`
+  bucket. IPs are stored sha256-hashed and never logged.
+- 429 via `tooManyRequests()` in `src/lib/api-response.ts`, with
+  `Retry-After` (seconds to window end) and the route's usual
+  `{ error }`/`{ message }` body.
+- **Fails open** if the counter throws, with a `logger.warn` that carries no
+  identity: the counter lives in the same Mongo the route needs, so when the
+  store is down the route can't work anyway; failing closed would only turn a
+  DB blip into a 429. (Exception worth knowing: `POST /api/images` doesn't
+  otherwise touch Mongo, so with Mongo down uploads go through unlimited.)
+- Limits (`RATE_LIMITS`, one place), per identity per window: `pqrs` 5 / 10
+  min · `images` (POST+DELETE /api/images, shared) 30 / 10 min ·
+  `sellerRegistration` (POST /api/sellers) 5 / hour · `sellerUpdate`
+  (PUT /api/sellers/[id]) 30 / 10 min · `productWrite` (POST /api/products,
+  PUT+DELETE /api/products/[id], shared) 60 / 10 min · `scheduleWrite`
+  (POST /api/schedules) 30 / 10 min. Every call counts, including ones later
+  rejected as 400/401/403.
+- **Not limited, on purpose:** `POST /api/webhooks` (Svix-signed Clerk
+  traffic; limiting by IP would drop legitimate events) · `PATCH
+  /api/sellers/admin/[id]` (admin-only, gated by the middleware's Clerk role
+  check) · every read-only GET (out of scope for this entry).
+- Existing data: a new collection (`ratelimits`) and its two indexes, nothing
+  else changes shape, so no migration. Indexes are built by Mongoose
+  `autoIndex` when the model compiles, like every other model here.
+- **Outside the repo:** none required. Optional check after promotion: in
+  Atlas, `mercampus_products.ratelimits` shows the `key_1` (unique) and
+  `expiresAt_1` (TTL) indexes once the first limited request has run.
 
-### [ ] T-155 · Approving or rejecting a seller leaves no trace of who did it
+### [x] T-155 · Approving or rejecting a seller leaves no trace of who did it
 **Why:** T-105 made approval actually write, and T-114 is about the approval
 surface, but neither records **who** approved or rejected a seller, **when**, or
 **why**. `PATCH /api/sellers/admin/[id]` flips a field on the `Seller`
@@ -7051,6 +7410,32 @@ records. Reasons are optional for approval and worth requiring for rejection -
 a rejected student asking "why?" is the case that motivates this.
 **Related:** T-105, T-114, T-52 (moderation will want the same log).
 **Model:** `sonnet` · **Nightly:** yes
+**Done 2026-11-04.** Records only: who may approve/reject, the admin checks,
+`publicMetadata`, `User.role` and the middleware are untouched.
+- `src/utils/models/sellerAuditSchema.ts` (`SellerAudit`, collection
+  `seller_audit_logs`): `actorClerkId`, `action` (`approve`/`reject` - the only
+  state change the PATCH supports), `sellerId`, `previousState`/`newState`
+  (`{ approved }`), optional `reason` (≤500), `createdAt`. Index
+  `{ sellerId: 1, createdAt: -1 }`. Append-only: pre-hooks throw on every
+  update/replace/delete query, `doc.deleteOne/updateOne`, `save()` of a stored
+  doc, and non-insert `bulkWrite`. Registered in `connectDB`.
+- `PATCH /api/sellers/admin/[id]`: `findByIdAndUpdate(..., { new: false })` so
+  the same atomic op yields the previous state; the record is written only
+  after it succeeds, actor = `getClerkUserId()` of the session (never the
+  body). No transaction: a failed audit write is `logger.error`'d (ids only)
+  and the change still answers 200 - see the PR for why.
+- `approveSellerSchema`: `reason` trimmed, ≤500; **required when
+  `approved: false`** (400, nothing written). Contract change - the only caller,
+  `/admin/sellers`, now opens a reason dialog before rejecting.
+- `GET /api/sellers/admin/[id]/history` (same `getClerkUserId` +
+  `isClerkAdmin` check as the other admin routes) feeds a "Historial" dialog
+  per seller on `/admin/sellers`; empty state for sellers with no records
+  (every seller from before T-155 - no migration, new collection only).
+- Tests: `tests/integration/seller-audit.test.js`.
+- **Admin UI visually unverified - needs a human with an admin account**
+  (T-95: the agent must not create one). Check the reason dialog and the
+  history dialog in both themes before promoting.
+- **Outside the repo:** none (the collection is created on first insert).
 
 ### [ ] T-156 · No way to delete an account and its data
 **Why:** the app stores personal data of real people - name, email, and
@@ -7704,6 +8089,175 @@ keep working.
   not UI copy.
 **Outside the repo:** nothing.
 **Model:** `sonnet` · **Nightly:** yes
+
+### [ ] T-177 · Patch the production dependency CVEs that `npm audit fix` can take care of without a major bump
+**Why:** `npm audit --omit=dev` on 2026-11-24 reports 18 vulnerabilities in
+production dependencies - 4 critical, 11 high, 3 moderate - across `axios`,
+`follow-redirects`, `form-data`, `js-cookie`, `lodash`, `mongoose`, `next`
+(via its bundled `postcss`), `source-map-js`, `uuid` (via `imagekit`), `yaml`,
+`zod`, and `@clerk/*`. Most of these have a same-major, non-breaking fix
+available through plain `npm audit fix`. Two packages genuinely need a
+deliberate major-version jump instead and are deliberately **out of scope
+here** - see T-178.
+**Worth knowing before starting, so the two tasks don't get conflated:**
+- The `mongoose` critical (`GHSA-pcrw-h46h-c93h`, `sanitizeFilter` not applied
+  on `countDocuments`) does not have a live exploitation path in this repo
+  today - `sanitizeFilter` is never enabled anywhere under `src/`, and no
+  route passes `req.body`/`req.query` straight into a Mongoose query
+  (confirmed by grep, not assumed). Patch it anyway - this is the kind of gap
+  that stops mattering only as long as nobody adds `sanitizeFilter` later
+  believing it already protects `countDocuments`.
+- The `@clerk/*` critical (`GHSA-vqx2-fgx2-5wq9`, `createRouteMatcher`
+  middleware bypass) does not compromise a session or let anyone impersonate
+  a user - it can let a crafted request skip the *middleware's* route-gating
+  decision and reach a handler directly. Routes that also check
+  `getClerkUserId()`/`isClerkAdmin()` inside the handler itself (T-12, T-104,
+  T-133) are unaffected by design; this is exactly why rule "autorización
+  explícita" in CLAUDE.md exists. T-136 (`GET /api/users/[id]` and
+  `GET /api/sellers/[id]`, still open) is where this bypass would actually
+  bite.
+- `npm audit fix`'s suggestion for the `uuid`/`imagekit` moderate finding is
+  **not trustworthy as-is**: it proposes installing `imagekit@1.5.0`, which
+  is *older* than the `^6.0.0` this repo already pins - a downgrade, not a
+  fix. Leave that one alone here; it needs someone to actually check whether
+  a current `imagekit` release has dropped the vulnerable `uuid`, not a blind
+  `--force`.
+**Done when:** `npm audit fix` (no `--force`) is run, `npm run verify` passes,
+and a fresh `npm audit --omit=dev` shows the vulnerability count dropped by
+exactly the packages that had a same-major fix (expect `axios`,
+`follow-redirects`, `form-data`, `lodash`, `mongoose`, `source-map-js`,
+`yaml`, `zod` resolved; `@clerk/*` has "No fix available" per the advisory
+itself and stays). The PR states plainly which advisories remain open and
+why (the `next`/`postcss`/`sharp` major-version ones → T-178; `uuid`/
+`imagekit` → needs manual research, not blind `--force`; `@clerk/*` → no fix
+published yet upstream).
+**Model:** `sonnet` · **Nightly:** yes
+
+### [ ] T-178 · Next.js 14→16, and `sharp`: the dependency bumps `npm audit fix` won't do safely alone
+**Why:** three findings from the same 2026-11-24 audit (see T-177) only patch
+through a major-version jump, which `npm audit fix --force` would apply
+blindly without anyone reading what changed:
+- **`next` `^14.2.24` → `16.4.6`.** This is the one with confirmed, actual
+  exposure, not just a theoretical CVE: `next/image` is used in 3 files under
+  `src/`, and the installed `14.2.32` falls inside the vulnerable range of
+  both `GHSA-2xp9-vwfh-vxw4` (unauthenticated RCE via AVIF image
+  optimization - fixed in `15.5.24`/`16.3.3`) and `GHSA-p293-qw3h-jr36`
+  (unauthenticated RCE on Windows-hosted servers, no workaround - fixed in
+  the same versions). Production on Vercel runs Linux, so the Windows one is
+  not a production risk today, but `npm run build`/`npm run dev` on a
+  Windows machine is exactly the Windows-hosted case. Two majors is a real
+  migration (App Router and Image Optimizer defaults moved between 14 and
+  16), not a version-number edit - read the changelogs, don't just bump and
+  hope `npm run verify` catches everything.
+- **`sharp` `^0.33.5` → `0.35.5`** (`libvips`/`libheif` CVEs bundled in the
+  older build). Marked breaking by npm; also pulled in transitively by
+  Next's own image optimizer, so this one is coupled to the `next` bump
+  above rather than independent.
+**Done when:** `next` and `sharp` are bumped together (they're coupled, per
+above), `npm run verify` is green, and image upload + display is smoke-tested
+by hand in a real browser (rule 3 - this touches rendered images, a passing
+test suite is not evidence here). `npm run backup:images` runs first if the
+work gets anywhere near ImageKit's side of image handling (CLAUDE.md, T-121).
+**Model:** `opus` · **Nightly:** no - two major framework version bumps need
+a human watching the diff, not a scheduled run applying `--force` unattended.
+
+### [x] T-179 · An OS-dark first visit rendered half-dark
+**Why:** found on 2026-12-22 while reviewing production with an emulated dark
+OS. Anyone whose device is in dark mode and who had never used the switcher got
+a broken page: "Calma tus antojos" measured **1.16:1** against its background,
+the landing hero was split between light and dark, and the login links were
+black on dark brown.
+**Cause:** two sources of truth. daisyUI paints its dark theme by itself under
+`prefers-color-scheme: dark` when `data-theme` is missing, while the `dark:`
+variants (T-73) and the switcher only look at `data-theme`. The inline script in
+`layout.jsx` set that attribute only for a saved choice or `?theme=`.
+**Why nothing caught it:** Playwright emulates a light OS by default, and the
+dark Lighthouse run and the audits force the theme explicitly. The one state
+real visitors arrive in was the one never rendered.
+**Done (2026-12-22):**
+- The script always sets `data-theme`: `?theme=`, then the saved choice, then
+  the OS. Blocked `localStorage` no longer skips the OS check. The OS value is
+  not saved, so it is never mistaken for a choice.
+- `darkTheme: false` in `tailwind.config.js` turns daisyUI's own detection off.
+- `body` and the loading screen get `dark:bg-base-200`. They were near-white,
+  which showed as corners under the navbar and a white flash on every load.
+**Visible change:** an OS-dark visitor now gets the full dark theme on the first
+visit instead of the broken mix. The switcher still overrides it.
+**Verified:** 8 new tests in `tests/e2e/dark-mode.spec.js` with a dark OS
+emulated, measuring real contrast. The 7 written first were run against
+production before the fix: 6 failed. Before/after in `docs/audits/t-179/`.
+**Noticed, not fixed:** the red "No disponible" badge is hard to read in the
+dark theme. A theme change made in the OS mid-visit applies on the next load.
+**Model:** `opus` · **Nightly:** no
+
+### [x] T-180 · Category icons weighed about 1 MB per listing visit
+**Why:** measured in production on 2026-12-22: 9 icons shown at 32px added up to
+1043 KB on mobile `/antojos`, more than every product photo on the page (814 KB).
+**Done (2026-12-22, PR #417):** re-encoded in place at 96px, same names and
+formats. The folder went from 1,574,375 to 58,694 bytes.
+`tests/unit/category-icon-weight.test.js` fails on any icon over 16 KB. Rendered
+in the app in both themes (`docs/audits/t-181/`).
+**Model:** `sonnet` · **Nightly:** no
+
+### [x] T-181 · Marketplace had no filter chip for most of its categories
+**Why:** products can be saved under 10 marketplace categories and only 4 had a
+chip. A laptop listed under "Tecnología" could not be filtered to.
+**Done (2026-12-22, PR #420):** the chips are built from the allowed list, so the
+two cannot drift, and `tests/unit/category-chips.test.js` checks both sections.
+A category without an icon gets a text-only chip. Renders in `docs/audits/t-181/`.
+**Model:** `sonnet` · **Nightly:** no
+
+### [x] T-182 · The landing page claimed things that are not true
+**Why:** invented testimonials, "50+ universidades" (there are 4), "10M+",
+"100% seguro", reviews, roommates and tutoring. None of it exists in the code,
+and under the portfolio premise that costs credibility.
+**Done (2026-12-22, PR #418):** every claim was checked against the code and
+replaced or removed; the PR has the table. The university count comes from
+`universities.js` and the categories from the real chip lists. The testimonials
+and the "vision" block are gone, with the human's approval. Rendered in both
+themes and locales, desktop and phone (`docs/audits/t-182/`).
+**Model:** `sonnet` · **Nightly:** no
+
+### [x] T-183 · Architecture documentation with diagrams
+**Why:** the repo had no diagram of any kind.
+**Done (2026-12-22, PR #422):** `docs/architecture/` has 9 Mermaid diagrams (C4
+levels, data model, flows, delivery pipeline), five decision records and a
+known-gaps table. The README's stale statements were corrected. Mermaid over
+Archi because GitHub renders it and it diffs in a PR. All 9 were checked on
+GitHub itself, light and dark.
+**Keep in mind:** the context diagram is also embedded in `README.md`; change both.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-184 · Four public routes still return a seller's internal fields
+**Why:** found in T-136. `GET /api/products`, `GET /api/products/[id]`,
+`GET /api/products/seller/[id]` and `GET /api/sellers` embed the whole seller
+document (`userId`, moderation state, timestamps) and full schedule documents.
+**Done when:** all four answer with `PUBLIC_SELLER_FIELDS`, with integration
+tests for the absent and the present fields.
+**Careful:** the server needs `availabilityOverrideUntil` to compute
+`availabilityStatus`, so trim after that step, not in the query. T-166 touches
+one of the same routes; do it first or together.
+**Model:** `opus` · **Nightly:** no
+
+### [ ] T-185 · Small visual leftovers from the 2026-12-22 review
+**Why:** seen while rendering T-179 to T-182, none fixed there. One PR each:
+- The red "No disponible" badge is hard to read in the dark theme.
+- `public/images/category/snacks.webp` carries a stock-photo watermark. It needs
+  a replacement with a clear licence.
+- `public/images/hero/hero-image.png` is 4.4 MB in the repo.
+- The landing footer says "© 2025".
+**Done when:** each is fixed with a before/after screenshot in both themes.
+**Model:** `sonnet` · **Nightly:** no
+
+### [ ] T-186 · `CLAUDE.md` states things the code no longer does
+**Why:** found by T-183 while checking the docs against the code. It says a
+preview still writes to production through `src/services/api.js` (deleted in
+T-112b, as the same file says further down), and that mutations use Server
+Actions (there are none; T-32 is open). The "fresh session" section here
+repeats the first one.
+**Done when:** each statement matches the code. Needs the human: it is the file
+every agent obeys.
+**Model:** `opus` · **Nightly:** no
 
 ---
 

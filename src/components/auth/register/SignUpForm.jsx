@@ -2,7 +2,7 @@
 import { logger } from '@/lib/logger';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useSignUp } from '@clerk/nextjs';
+import { ClerkLoaded, ClerkLoading, useSignUp } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ProvidersButton from '@/components/auth/ProvidersButton';
 import InputFields from '@/components/auth/register/InputFields';
@@ -343,141 +343,151 @@ export default function SignUpForm() {
         </div>
         <div className='h-full relative bg-[#393939]'>
           <div className='bg-base-100 text-base-content rounded-t-3xl h-max w-full absolute px-6 pt-6 overflow-hidden overflow-y-auto pb-16'>
-            <form onSubmit={handleSubmit}>
-              <div className='flex flex-col gap-7'>
-                <InputFields
-                  title={t('fullNameLabel')}
-                  type='text'
-                  placeholder='John Doe'
-                  value={userName}
-                  onChange={e => setUserName(e.target.value)}
-                  required
-                />
-                <InputFields
-                  title={t('emailLabel')}
-                  type='email'
-                  placeholder='johndoe@gmail.com'
-                  value={emailAddress}
-                  onChange={e => setEmailAddress(e.target.value)}
-                  required
-                />
-                <div className='flex flex-col gap-2' ref={parent}>
+            {/* T-163: the page is server-rendered, the form is not. Submitting
+                it before React is running would be a native GET, with the
+                password in the URL. */}
+            <ClerkLoading>
+              <div className='flex justify-center py-16'>
+                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
+              </div>
+            </ClerkLoading>
+            <ClerkLoaded>
+              <form onSubmit={handleSubmit}>
+                <div className='flex flex-col gap-7'>
                   <InputFields
-                    title={t('passwordLabel')}
-                    type='password'
-                    placeholder='********'
-                    value={password}
-                    secureText={true}
-                    onChange={e => checkPasswordSecurity(e.target.value)}
-                    className={`border ${
-                      isPasswordMatch.match && password.length > 0
-                        ? isPasswordMatch.onTrue
-                        : isPasswordMatch.onFalse
-                    }`}
+                    title={t('fullNameLabel')}
+                    type='text'
+                    placeholder='John Doe'
+                    value={userName}
+                    onChange={e => setUserName(e.target.value)}
                     required
                   />
-                  {password.length > 0 && (
-                    <ul className=''>
-                      <li
-                        className={`flex items-center gap-1 ${
-                          passwordSecurity.length
-                            ? 'text-green-400'
-                            : 'text-red-400'
-                        }`}
-                      >
-                        {passwordSecurity.length ? (
-                          <FcCheckmark />
-                        ) : (
-                          <FcHighPriority />
-                        )}{' '}
-                        {t('passwordReqLength')}
-                      </li>
-                      <li
-                        className={`flex items-center gap-1 ${
-                          passwordSecurity.number
-                            ? 'text-green-400'
-                            : 'text-red-400'
-                        }`}
-                      >
-                        {passwordSecurity.number ? (
-                          <FcCheckmark />
-                        ) : (
-                          <FcHighPriority />
-                        )}{' '}
-                        {t('passwordReqNumber')}
-                      </li>
-                      <li
-                        className={`flex items-center gap-1 ${
-                          passwordSecurity.uppercase
-                            ? 'text-green-400'
-                            : 'text-red-400'
-                        }`}
-                      >
-                        {passwordSecurity.uppercase ? (
-                          <FcCheckmark />
-                        ) : (
-                          <FcHighPriority />
-                        )}{' '}
-                        {t('passwordReqUppercase')}
-                      </li>
-                      {/* <li
-                        className={`flex items-center gap-1 ${
-                          passwordSecurity.specialCharacter
-                            ? 'text-green-400'
-                            : 'text-red-400'
-                        }`}
-                      >
-                        {passwordSecurity.specialCharacter ? (
-                          <FcCheckmark />
-                        ) : (
-                          <FcHighPriority />
-                        )}{' '}
-                        Al menos un carácter especial (@$!%*?&)
-                      </li> */}
-                    </ul>
-                  )}
-                </div>
-                {/* <p></p> */}
-
-                <div className='flex flex-col gap-2' ref={parent}>
                   <InputFields
-                    title={t('confirmPasswordLabel')}
-                    type='password'
-                    placeholder='********'
-                    value={confirmPassword}
-                    secureText={true}
-                    onChange={e => verifyPassword(e.target.value)}
-                    className={`border ${
-                      isPasswordMatch.match && confirmPassword.length > 0
-                        ? isPasswordMatch.onTrue
-                        : isPasswordMatch.onFalse
-                    }`}
+                    title={t('emailLabel')}
+                    type='email'
+                    placeholder='johndoe@gmail.com'
+                    value={emailAddress}
+                    onChange={e => setEmailAddress(e.target.value)}
+                    required
                   />
-                  {!isPasswordMatch.match && confirmPassword.length > 0 && (
-                    <p className='text-red-400'>{t('passwordMismatch')}</p>
-                  )}
-                </div>
+                  <div className='flex flex-col gap-2' ref={parent}>
+                    <InputFields
+                      title={t('passwordLabel')}
+                      type='password'
+                      placeholder='********'
+                      value={password}
+                      secureText={true}
+                      onChange={e => checkPasswordSecurity(e.target.value)}
+                      className={`border ${
+                        isPasswordMatch.match && password.length > 0
+                          ? isPasswordMatch.onTrue
+                          : isPasswordMatch.onFalse
+                      }`}
+                      required
+                    />
+                    {password.length > 0 && (
+                      <ul className=''>
+                        <li
+                          className={`flex items-center gap-1 ${
+                            passwordSecurity.length
+                              ? 'text-green-400'
+                              : 'text-red-400'
+                          }`}
+                        >
+                          {passwordSecurity.length ? (
+                            <FcCheckmark />
+                          ) : (
+                            <FcHighPriority />
+                          )}{' '}
+                          {t('passwordReqLength')}
+                        </li>
+                        <li
+                          className={`flex items-center gap-1 ${
+                            passwordSecurity.number
+                              ? 'text-green-400'
+                              : 'text-red-400'
+                          }`}
+                        >
+                          {passwordSecurity.number ? (
+                            <FcCheckmark />
+                          ) : (
+                            <FcHighPriority />
+                          )}{' '}
+                          {t('passwordReqNumber')}
+                        </li>
+                        <li
+                          className={`flex items-center gap-1 ${
+                            passwordSecurity.uppercase
+                              ? 'text-green-400'
+                              : 'text-red-400'
+                          }`}
+                        >
+                          {passwordSecurity.uppercase ? (
+                            <FcCheckmark />
+                          ) : (
+                            <FcHighPriority />
+                          )}{' '}
+                          {t('passwordReqUppercase')}
+                        </li>
+                        {/* <li
+                          className={`flex items-center gap-1 ${
+                            passwordSecurity.specialCharacter
+                              ? 'text-green-400'
+                              : 'text-red-400'
+                          }`}
+                        >
+                          {passwordSecurity.specialCharacter ? (
+                            <FcCheckmark />
+                          ) : (
+                            <FcHighPriority />
+                          )}{' '}
+                          Al menos un carácter especial (@$!%*?&)
+                        </li> */}
+                      </ul>
+                    )}
+                  </div>
+                  {/* <p></p> */}
 
-                <button
-                  type='submit'
-                  className='btn btn-primary'
-                  disabled={
-                    !passwordSecurity.length ||
-                    !passwordSecurity.number ||
-                    // !passwordSecurity.specialCharacter ||
-                    !passwordSecurity.uppercase ||
-                    !isPasswordMatch.match ||
-                    loading
-                  }
-                >
-                  {loading ? (
-                    <span className='loading loading-infinity loading-lg'></span>
-                  ) : (
-                    t('submit')
-                  )}
-                </button>
-              </div>
-            </form>
+                  <div className='flex flex-col gap-2' ref={parent}>
+                    <InputFields
+                      title={t('confirmPasswordLabel')}
+                      type='password'
+                      placeholder='********'
+                      value={confirmPassword}
+                      secureText={true}
+                      onChange={e => verifyPassword(e.target.value)}
+                      className={`border ${
+                        isPasswordMatch.match && confirmPassword.length > 0
+                          ? isPasswordMatch.onTrue
+                          : isPasswordMatch.onFalse
+                      }`}
+                    />
+                    {!isPasswordMatch.match && confirmPassword.length > 0 && (
+                      <p className='text-red-400'>{t('passwordMismatch')}</p>
+                    )}
+                  </div>
+
+                  <button
+                    type='submit'
+                    className='btn btn-primary'
+                    disabled={
+                      !passwordSecurity.length ||
+                      !passwordSecurity.number ||
+                      // !passwordSecurity.specialCharacter ||
+                      !passwordSecurity.uppercase ||
+                      !isPasswordMatch.match ||
+                      loading
+                    }
+                  >
+                    {loading ? (
+                      <span className='loading loading-infinity loading-lg'></span>
+                    ) : (
+                      t('submit')
+                    )}
+                  </button>
+                </div>
+              </form>
+            </ClerkLoaded>
             {/* <div className='divider'>O también puedes</div>
             <div className='flex flex-col gap-3'>
               <ProvidersButton />
