@@ -1,11 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { FaHamburger, FaBook, FaHome, FaTicketAlt, FaInstagram, FaArrowRight, FaUsers, FaShieldAlt, FaRocket, FaSearch, FaClock, FaMobile, FaStar, FaCheckCircle } from 'react-icons/fa';
+import { FaHamburger, FaShoppingBag, FaInstagram, FaArrowRight, FaUsers, FaShieldAlt, FaRocket, FaSearch, FaClock, FaMobile, FaUniversity, FaCheckCircle } from 'react-icons/fa';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
+import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
+import { categoriesList } from '@/utils/categoriesList';
+import { marketplaceCategoriesList } from '@/utils/marketplaceCategoriesList';
+import { universities } from '@/utils/resources/universities';
+
+// T-182: the cards list the same chips each listing offers as filters, so the
+// landing cannot promise a category the site does not have. 'Todos' and
+// 'Otros' are not categories worth naming.
+const chipNames = list =>
+  list.map(category => category.name).filter(name => name !== 'Todos' && name !== 'Otros');
+
+const SECTIONS = [
+  { key: 'antojos', Icon: FaHamburger, categories: chipNames(categoriesList) },
+  { key: 'marketplace', Icon: FaShoppingBag, categories: chipNames(marketplaceCategoriesList) },
+];
 
 const InfoPage = () => {
   const t = useTranslations('About');
@@ -21,6 +36,7 @@ const InfoPage = () => {
   // LOCALIZED_ROUTES entry, so this call site needed the same fix the
   // listing-zone nav follow-up made for /antojos and /marketplace.
   const registerHref = localizedHref('/auth/register', locale);
+  const categoryLabel = useCategoryLabel();
 
   return (
     <div className="bg-base-100 text-gray-800 dark:text-base-content min-h-screen !w-full">
@@ -99,18 +115,20 @@ const InfoPage = () => {
               </motion.div>
 
               <motion.div
-                className="flex items-center gap-8 pt-4"
+                className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 1.2 }}
               >
                 <div className="flex items-center gap-2">
-                  <FaUsers className="text-orange-500 text-xl" />
-                  <span className="text-gray-600 dark:text-base-content/70">{t('hero.statStudents')}</span>
+                  <FaUniversity className="text-orange-500 text-xl" />
+                  <span className="text-gray-600 dark:text-base-content/70">
+                    {t('hero.statUniversities', { count: universities.length })}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <FaShieldAlt className="text-orange-500 text-xl" />
-                  <span className="text-gray-600 dark:text-base-content/70">{t('hero.statSecure')}</span>
+                  <FaCheckCircle className="text-orange-500 text-xl" />
+                  <span className="text-gray-600 dark:text-base-content/70">{t('hero.statApproved')}</span>
                 </div>
               </motion.div>
             </motion.div>
@@ -172,7 +190,7 @@ const InfoPage = () => {
                 <FaSearch className="w-8 h-8 text-orange-600" />
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-base-content mb-4">{t('problem.search.title')}</h3>
-              <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.search.quote')}</p>
+              <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.search.text')}</p>
             </motion.div>
 
             <motion.div
@@ -191,7 +209,7 @@ const InfoPage = () => {
                 <FaClock className="w-8 h-8 text-orange-600" />
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-base-content mb-4">{t('problem.time.title')}</h3>
-              <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.time.quote')}</p>
+              <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.time.text')}</p>
             </motion.div>
 
             <motion.div
@@ -210,7 +228,7 @@ const InfoPage = () => {
                 <FaShieldAlt className="w-8 h-8 text-orange-600" />
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-base-content mb-4">{t('problem.trust.title')}</h3>
-              <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.trust.quote')}</p>
+              <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('problem.trust.text')}</p>
             </motion.div>
           </div>
         </div>
@@ -290,7 +308,7 @@ const InfoPage = () => {
                   className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0"
 
                 >
-                  <FaStar className="w-6 h-6 text-orange-600" />
+                  <FaCheckCircle className="w-6 h-6 text-orange-600" />
                 </div>
                 <div>
                   <h3
@@ -329,13 +347,13 @@ const InfoPage = () => {
                       className="w-3 h-3 bg-green-500 rounded-full"
 
                     ></div>
-                    <span className="text-sm text-gray-600 dark:text-base-content/70">{t('what.cardOnline')}</span>
+                    <span className="text-sm text-gray-600 dark:text-base-content/70">{t('what.cardLabel')}</span>
                   </div>
                   <h4
                     className="text-lg font-semibold text-gray-900 dark:text-base-content"
 
                   >
-                    {t('what.cardApp')}
+                    {t('what.cardTitle')}
                   </h4>
                   <p className="text-gray-600 dark:text-base-content/70 text-sm">{t('what.cardText')}</p>
                 </div>
@@ -357,122 +375,36 @@ const InfoPage = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <motion.div
-              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 text-center"
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{
-                scale: 1.05,
-                rotateY: 5,
-                transition: { duration: 0.3 }
-              }}
-            >
-              <div
-                className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-orange-200 transition-colors duration-300"
-
-                transition={{ duration: 0.3}}
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {SECTIONS.map(({ key, Icon, categories }, index) => (
+              <motion.div
+                key={key}
+                className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 text-center"
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 * (index + 1) }}
+                viewport={{ once: true }}
+                whileHover={{
+                  scale: 1.05,
+                  rotateY: 5,
+                  transition: { duration: 0.3 }
+                }}
               >
-                <FaHamburger className="w-8 h-8 text-orange-600" />
-              </div>
-              <motion.h3
-                className="text-lg font-semibold text-gray-900 dark:text-base-content mb-2"
-                whileHover={{ color: "#ea580c" }}
-                transition={{ duration: 0.2 }}
-              >
-                {t('categories.food.title')}
-              </motion.h3>
-              <p className="text-sm text-gray-600 dark:text-base-content/70">{t('categories.food.text')}</p>
-            </motion.div>
-
-            <motion.div
-              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 text-center"
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-              whileHover={{
-                scale: 1.05,
-                rotateY: 5,
-                transition: { duration: 0.3 }
-              }}
-            >
-              <div
-                className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-orange-200 transition-colors duration-300"
-
-                transition={{ duration: 0.3 }}
-              >
-                <FaBook className="w-8 h-8 text-orange-600" />
-              </div>
-              <motion.h3
-                className="text-lg font-semibold text-gray-900 dark:text-base-content mb-2"
-                whileHover={{ color: "#ea580c" }}
-                transition={{ duration: 0.2 }}
-              >
-                {t('categories.services.title')}
-              </motion.h3>
-              <p className="text-sm text-gray-600 dark:text-base-content/70">{t('categories.services.text')}</p>
-            </motion.div>
-
-            <motion.div
-              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 text-center"
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              viewport={{ once: true }}
-              whileHover={{
-                scale: 1.05,
-                rotateY: 5,
-                transition: { duration: 0.3 }
-              }}
-            >
-              <div
-                className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-orange-200 transition-colors duration-300"
-
-                transition={{ duration: 0.3 }}
-              >
-                <FaHome className="w-8 h-8 text-orange-600" />
-              </div>
-              <motion.h3
-                className="text-lg font-semibold text-gray-900 dark:text-base-content mb-2"
-                whileHover={{ color: "#ea580c" }}
-                transition={{ duration: 0.2 }}
-              >
-                {t('categories.campusLife.title')}
-              </motion.h3>
-              <p className="text-sm text-gray-600 dark:text-base-content/70">{t('categories.campusLife.text')}</p>
-            </motion.div>
-
-            <motion.div
-              className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl hover:-translate-y-2 text-center"
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              whileHover={{
-                scale: 1.05,
-                rotateY: 5,
-                transition: { duration: 0.3 }
-              }}
-            >
-              <div
-                className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-orange-200 transition-colors duration-300"
-
-                transition={{ duration: 0.3 }}
-              >
-                <FaTicketAlt className="w-8 h-8 text-orange-600" />
-              </div>
-              <motion.h3
-                className="text-lg font-semibold text-gray-900 dark:text-base-content mb-2"
-                whileHover={{ color: "#ea580c" }}
-                transition={{ duration: 0.2 }}
-              >
-                {t('categories.events.title')}
-              </motion.h3>
-              <p className="text-sm text-gray-600 dark:text-base-content/70">{t('categories.events.text')}</p>
-            </motion.div>
+                <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-orange-200 transition-colors duration-300">
+                  <Icon className="w-8 h-8 text-orange-600" />
+                </div>
+                <motion.h3
+                  className="text-lg font-semibold text-gray-900 dark:text-base-content mb-2"
+                  whileHover={{ color: "#ea580c" }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {t(`categories.${key}`)}
+                </motion.h3>
+                <p className="text-sm text-gray-600 dark:text-base-content/70">
+                  {categories.map(categoryLabel).join(', ')}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -623,81 +555,6 @@ const InfoPage = () => {
               </div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-base-content mb-4">{t('howItWorks.step3.title')}</h3>
               <p className="text-gray-600 dark:text-base-content/70 leading-relaxed">{t('howItWorks.step3.text')}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Comunidad y testimonios */}
-      <section className="py-20 lg:py-32 bg-base-200 w-full relative overflow-hidden">
-        {/* Background blur elements */}
-        <div className="absolute top-1/2 left-1/3 w-80 h-80 bg-orange-200/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/3 right-1/4 w-96 h-96 bg-orange-300/15 rounded-full blur-3xl"></div>
-        <div className="mx-auto max-w-6xl px-6 relative">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-base-content mb-6">
-              {t('community.heading')}
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-base-content/70 max-w-3xl mx-auto">
-              {t('community.subheading')}
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                  <FaUsers className="w-6 h-6 text-orange-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-base-content">María G.</h4>
-                  <p className="text-sm text-gray-600 dark:text-base-content/70">{t('community.testimonial1.role')}</p>
-                </div>
-              </div>
-              <p className="text-gray-700 dark:text-base-content leading-relaxed italic">{t('community.testimonial1.quote')}</p>
-            </div>
-
-            <div className="group p-8 bg-base-100 rounded-3xl border border-base-300 hover:border-orange-200 transition-all duration-300 hover:shadow-xl">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                  <FaHamburger className="w-6 h-6 text-orange-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-base-content">Carlos R.</h4>
-                  <p className="text-sm text-gray-600 dark:text-base-content/70">{t('community.testimonial2.role')}</p>
-                </div>
-              </div>
-              <p className="text-gray-700 dark:text-base-content leading-relaxed italic">{t('community.testimonial2.quote')}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Crecimiento y vision */}
-      <section className="py-20 lg:py-32 w-full">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center">
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-base-content mb-8">
-              {t('vision.heading')}
-            </h2>
-            <div className="max-w-4xl mx-auto">
-              <p className="text-xl sm:text-2xl text-gray-600 dark:text-base-content/70 leading-relaxed mb-8">
-                {t('vision.quote')}
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center gap-8 text-center">
-                <div>
-                  <div className="text-3xl font-bold text-orange-600 mb-2">10M+</div>
-                  <div className="text-gray-600 dark:text-base-content/70">{t('vision.statStudents')}</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-orange-600 mb-2">50+</div>
-                  <div className="text-gray-600 dark:text-base-content/70">{t('vision.statUniversities')}</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-orange-600 mb-2">100%</div>
-                  <div className="text-gray-600 dark:text-base-content/70">{t('vision.statSecure')}</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
