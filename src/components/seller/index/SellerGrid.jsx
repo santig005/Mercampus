@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger';
 import { getSellers } from '@/services/sellerService';
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import LoadError from '@/components/general/LoadError';
 import SellerCard from '@/components/seller/index/SellerCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useUniversity } from '@/context/UniversityContext';
@@ -29,6 +30,8 @@ export default function SellerGrid({ section = 'antojos' }) {
   // null until the first answer. T-163: the server renders this grid too, and
   // an empty list would put "no sellers" in its HTML.
   const [sellers, setSellers] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const { university } = useUniversity();
   const t = useTranslations('SellerGrid');
   // T-167c: the layout's modal stack (?vendedor=), instead of its own
@@ -48,15 +51,22 @@ export default function SellerGrid({ section = 'antojos' }) {
       } catch (error) {
         if (stale) return;
         logger.error('Error fetching sellers:', error);
-        setSellers([]);
+        setSellers(null);
+        setFailed(true);
       }
     }
 
     fetchSellers();
     return () => {
       stale = true;
+      // The next request is for another list, or a retry: back to loading.
+      setFailed(false);
     };
-  }, [university, section]);
+  }, [university, section, attempt]);
+
+  if (failed) {
+    return <LoadError message={t('loadError')} onRetry={() => setAttempt(attempt + 1)} />;
+  }
 
   if (!sellers) {
     return (
@@ -85,13 +95,7 @@ export default function SellerGrid({ section = 'antojos' }) {
       ) : (
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
           {sellers.map(seller => (
-            <div
-              key={seller._id}
-              onClick={() => openSeller(seller)}
-              className='cursor-pointer'
-            >
-              <SellerCard seller={seller} />
-            </div>
+            <SellerCard key={seller._id} seller={seller} onOpen={() => openSeller(seller)} />
           ))}
         </div>
       )}
