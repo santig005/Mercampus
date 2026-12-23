@@ -22,9 +22,8 @@ export default function Layout({ children }) {
           todo el sitio (admin/auth incluidos) y no tiene el switcher. Pero
           en oscuro esta superficie puntual necesita su propio tono o el
           lienzo entero de este listado queda blanco brillante detras de
-          tarjetas oscuras. dark:bg-base-200 es seguro aca porque Layout solo
-          lo usan antojos/layout.jsx y marketplace/layout.jsx (ver ese
-          archivo) - no se filtra a paginas no migradas fuera de esas dos. */}
+          tarjetas oscuras. dark:bg-base-200 es seguro aca porque solo llega a
+          las zonas que montan Layout: antojos, marketplace y admin. */}
       <div className='bg-primary dark:bg-base-200 h-[calc(100dvh-64px)] rounded-md overflow-y-scroll overflow-x-hidden pb-4 hide-scrollbar'>
         <div className='container mx-auto'>{children}</div>
       </div>
