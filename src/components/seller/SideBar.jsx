@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { SignOutButton, useUser } from '@clerk/nextjs';
+import { useSignInHref, useSignUpHref } from '@/components/auth/useSignInHref';
 import SidebarBtn from '@/components/header/SidebarBtn';
 import ThemeToggle from '@/components/header/ThemeToggle';
 import { useSeller } from '@/context/SellerContext';
@@ -59,6 +60,8 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
   // src/app/antojos|marketplace layouts; the root NextIntlClientProvider
   // covers all four, so the unmigrated ones resolve to the default (Spanish).
   const t = useTranslations('SideBar');
+  const loginHref = useSignInHref();
+  const registerHref = useSignUpHref();
 
   // T-104: read from Clerk's publicMetadata, not from Mongo's `role` - T-12
   // retired that field as the source of truth for admin. Clerk exposes
@@ -250,14 +253,14 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
             <li className='flex flex-col gap-2'>
               <SidebarBtn
                 text={t('signIn')}
-                goto='/auth/login'
+                goto={loginHref}
                 iconInactive={
                   <FaPersonWalkingDashedLineArrowRight className='size-5' />
                 }
               />
               <SidebarBtn
                 text={t('signUp')}
-                goto='/auth/register'
+                goto={registerHref}
                 iconInactive={<FaPersonWalkingLuggage className='size-5' />}
               />
             </li>

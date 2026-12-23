@@ -8,7 +8,10 @@ import AdminLayout from '@/app/admin/layout.jsx';
 
 const nav = vi.hoisted(() => ({ pathname: '' }));
 
-vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => nav.pathname,
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: 'user_admin' }) }));
 vi.mock('@clerk/nextjs', () => ({
   useAuth: () => ({ userId: 'user_admin' }),

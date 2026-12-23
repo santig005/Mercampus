@@ -1,33 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// T-60: `logger.ts` imports `* as Sentry from '@sentry/nextjs'` at module
-// scope (the pattern Sentry's own docs use for shared code reachable from
-// both client and server bundles) - mocked here so the assertions below
-// don't depend on whether a real Sentry client happens to exist, and so no
-// real Sentry call is ever made from this suite.
-vi.mock('@sentry/nextjs', () => ({
-  getClient: vi.fn(),
+import { setErrorReporter } from '@/lib/error-reporter';
+import { logger } from '@/lib/logger';
+
+const Sentry = {
   captureException: vi.fn(),
   captureMessage: vi.fn(),
   addBreadcrumb: vi.fn(),
-}));
-
-const Sentry = await import('@sentry/nextjs');
-const { logger } = await import('@/lib/logger');
+};
 
 describe('logger -> Sentry bridge', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(console, 'log').mockImplementation(() => {});
+    setErrorReporter(Sentry);
   });
 
   afterEach(() => {
     vi.resetAllMocks();
+    setErrorReporter(undefined);
     delete process.env.LOG_LEVEL;
   });
 
   it('reports nothing when Sentry was never initialized', () => {
-    Sentry.getClient.mockReturnValue(undefined);
+    setErrorReporter(undefined);
     process.env.LOG_LEVEL = 'error';
 
     logger.error('fallo al guardar', new Error('conexión rechazada'));
@@ -39,7 +35,6 @@ describe('logger -> Sentry bridge', () => {
   });
 
   it('captureException when the context is an Error, once Sentry is initialized', () => {
-    Sentry.getClient.mockReturnValue({});
     process.env.LOG_LEVEL = 'error';
     const error = new Error('conexión rechazada');
 
@@ -50,7 +45,6 @@ describe('logger -> Sentry bridge', () => {
   });
 
   it('captureMessage when the context is not an Error', () => {
-    Sentry.getClient.mockReturnValue({});
     process.env.LOG_LEVEL = 'error';
 
     logger.error('rechazado', { status: 403, sellerId: 'xyz' });
@@ -60,7 +54,6 @@ describe('logger -> Sentry bridge', () => {
   });
 
   it('captureMessage when there is no context at all', () => {
-    Sentry.getClient.mockReturnValue({});
     process.env.LOG_LEVEL = 'error';
 
     logger.error('algo falló sin más detalle');
@@ -69,7 +62,6 @@ describe('logger -> Sentry bridge', () => {
   });
 
   it('warn adds a breadcrumb instead of capturing an event', () => {
-    Sentry.getClient.mockReturnValue({});
     process.env.LOG_LEVEL = 'warn';
 
     logger.warn('reintentando', { attempt: 2 });
@@ -80,7 +72,6 @@ describe('logger -> Sentry bridge', () => {
   });
 
   it('debug and info never reach Sentry, initialized or not', () => {
-    Sentry.getClient.mockReturnValue({});
     process.env.LOG_LEVEL = 'debug';
 
     logger.debug('detalle');
@@ -92,7 +83,6 @@ describe('logger -> Sentry bridge', () => {
   });
 
   it('a level below the configured threshold never reaches Sentry either', () => {
-    Sentry.getClient.mockReturnValue({});
     process.env.LOG_LEVEL = 'error';
 
     logger.warn('por debajo del umbral');

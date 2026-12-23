@@ -1,6 +1,6 @@
 'use client';
 import { logger } from '@/lib/logger';
-import { useState, useEffect } from 'react';
+import { useId, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
@@ -13,10 +13,11 @@ import { useCheckSeller } from '@/context/SellerContext';
 import RequiredMark from '@/components/general/RequiredMark';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
+import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
 import { APP_HOME } from '@/lib/app-home';
-import { labelFields, missingProductFields } from '@/lib/form-errors';
+import { labelFields, messageFor, missingProductFields } from '@/lib/form-errors';
 
 // T-81 (seller products): moved from src/app/antojos/product/add/ (deleted).
 // Still a Client Component - it is a form with state - so it takes no
@@ -51,12 +52,16 @@ const AddProduct = () => {
 
   const [categories, setCategories] = useState([]); // State for storing categories
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [errorCode, setErrorCode] = useState('');
   // T-119: the API's 400s carry a `fields` array naming exactly what was
   // wrong (see invalidPayload in src/lib/api-response.ts) - this page used to
   // read only `.message` and show the generic "Datos inválidos", which is
   // why a price-format bug looked like an opaque error for ten days (T-115).
   const [fieldErrors, setFieldErrors] = useState([]);
+  // T-205: stays beside the selector once the dialog that listed it is closed.
+  const [categoryError, setCategoryError] = useState(null);
+  const id = useId();
 
   const fieldLabels = {
     name: t('nameLabel'),
@@ -95,6 +100,7 @@ const AddProduct = () => {
       ? selectedOptions.map(option => option.value)
       : [];
     handleChange({ target: { name: 'category', value: selectedValues } });
+    setCategoryError(null);
   };
 
   const handleChange = e => {
@@ -107,12 +113,13 @@ const AddProduct = () => {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || uploading) return;
 
     const missing = missingProductFields(formData).map(field => ({
       field,
       message: tErrors(field),
     }));
+    setCategoryError(messageFor('category', missing));
     if (missing.length > 0) {
       setErrorCode(tErrors('checkFields'));
       setFieldErrors(labelFields(missing, fieldLabels));
@@ -150,6 +157,7 @@ const AddProduct = () => {
         logger.error('Error:', errorData.message);
         setErrorCode(errorData.message);
         setFieldErrors(labelFields(errorData.fields, fieldLabels));
+        setCategoryError(messageFor('category', errorData.fields));
       }
     } catch (error) {
       logger.error('Network Error:', error);
@@ -206,11 +214,15 @@ const AddProduct = () => {
                 />
 
                 <div>
-                  <label className='block text-sm font-medium text-gray-700 dark:text-base-content mb-2'>
+                  <label
+                    className='block text-sm font-medium text-gray-700 dark:text-base-content mb-2'
+                    htmlFor={`${id}-section`}
+                  >
                     {t('sectionLabel')}
                   </label>
                   <Select
                     name='section'
+                    inputId={`${id}-section`}
                     options={[
                       { value: 'antojos', label: t('sectionAntojos') },
                       { value: 'marketplace', label: t('sectionMarketplace') }
@@ -225,6 +237,7 @@ const AddProduct = () => {
                         section: selectedOption.value,
                         category: [] // Clear the categories when the section changes
                       }));
+                      setCategoryError(null);
                     }}
                     className='basic-multi-select w-full'
                     classNamePrefix='Selecciona'
@@ -234,10 +247,16 @@ const AddProduct = () => {
                 </div>
 
                 <div>
-                  <label>{t('categoryLabel')}</label> <RequiredMark />
+                  <label htmlFor={`${id}-category`}>{t('categoryLabel')}</label> <RequiredMark />
                   <Select
                     isMulti
                     name='category'
+                    inputId={`${id}-category`}
+                    placeholder={t('categoryPlaceholder')}
+                    noOptionsMessage={() => t('categoryNoOptions')}
+                    required
+                    aria-invalid={Boolean(categoryError)}
+                    aria-errormessage={categoryError ? `${id}-category-error` : undefined}
                     options={categoryOptions}
                     value={categoryOptions.filter(option =>
                       formData.category?.includes(option.value)
@@ -247,6 +266,14 @@ const AddProduct = () => {
                     classNamePrefix='Selecciona'
                     styles={selectStyles}
                   />
+                  {categoryError && (
+                    <p
+                      id={`${id}-category-error`}
+                      className='mt-1 text-sm text-[#9A3B2A] dark:text-[#E8A28F]'
+                    >
+                      {categoryError}
+                    </p>
+                  )}
                 </div>
                 <InputFields
                   title={t('priceLabel')}
@@ -275,11 +302,19 @@ const AddProduct = () => {
                     nameFolder='products'
                     title={<>{t('imagesTitle')} <RequiredMark /></>}
                     maxImages={5}
+                    onUploadingChange={setUploading}
                   />
                 </div>
-                <SubmitButton className='btn-primary w-full' busy={loading}>
-                  {t('submit')}
-                </SubmitButton>
+                <div>
+                  <SubmitButton
+                    className='btn-primary w-full'
+                    busy={loading}
+                    disabled={uploading}
+                  >
+                    {t('submit')}
+                  </SubmitButton>
+                  <UploadWaitNote uploading={uploading} />
+                </div>
               </div>
             </form>
           </div>

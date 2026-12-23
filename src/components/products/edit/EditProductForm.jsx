@@ -1,6 +1,6 @@
 'use client';
 import { logger } from '@/lib/logger';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { deleteProduct, updateProduct } from '@/services/productService';
@@ -18,9 +18,10 @@ import RequiredMark from '@/components/general/RequiredMark';
 import ConfirmDialog from '@/components/modals/ConfirmDialog';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
+import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
-import { labelFields, missingProductFields } from '@/lib/form-errors';
+import { labelFields, messageFor, missingProductFields } from '@/lib/form-errors';
 
 // T-97 (audit finding F28): this was the page itself, and it resolved the
 // product on the client - `getProductById(id)` on mount, then
@@ -45,6 +46,7 @@ export default function EditProductForm({ product: initialProduct }) {
   // null | 'save' | 'delete': one at a time, or a save could land on a product
   // that is being deleted.
   const [pending, setPending] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const deleteButtonRef = useRef(null);
   // T-119: fetchFromApi (browserApi.js) now attaches the failed response's
@@ -53,6 +55,8 @@ export default function EditProductForm({ product: initialProduct }) {
   // here instead of only the generic message below - the same bug T-115
   // found on the add-product page.
   const [fieldErrors, setFieldErrors] = useState([]);
+  const [categoryError, setCategoryError] = useState(null);
+  const fieldId = useId();
   const [categories, setCategories] = useState([]);
   const router = useRouter();
   const { seller } = useSeller();
@@ -96,12 +100,13 @@ export default function EditProductForm({ product: initialProduct }) {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (pending) return;
+    if (pending || uploading) return;
 
     const missing = missingProductFields(product).map(field => ({
       field,
       message: tErrors(field),
     }));
+    setCategoryError(messageFor('category', missing));
     if (missing.length > 0) {
       setError(tErrors('checkFields'));
       setFieldErrors(labelFields(missing, fieldLabels));
@@ -117,6 +122,7 @@ export default function EditProductForm({ product: initialProduct }) {
       setPending(null);
       setError(t('updateError'));
       setFieldErrors(labelFields(error?.body?.fields, fieldLabels));
+      setCategoryError(messageFor('category', error?.body?.fields));
       logger.error(error);
     }
   };
@@ -126,6 +132,7 @@ export default function EditProductForm({ product: initialProduct }) {
       ? selectedOptions.map(option => option.value)
       : [];
     setField('category', selectedValues);
+    setCategoryError(null);
   };
 
   const handleImagesUpdate = updatedImages => {
@@ -187,11 +194,15 @@ export default function EditProductForm({ product: initialProduct }) {
               />
 
               <div>
-                <label className='block text-sm font-medium text-gray-700 dark:text-base-content mb-2'>
+                <label
+                  className='block text-sm font-medium text-gray-700 dark:text-base-content mb-2'
+                  htmlFor={`${fieldId}-section`}
+                >
                   {t('sectionLabel')}
                 </label>
                 <Select
                   name='section'
+                  inputId={`${fieldId}-section`}
                   options={[
                     { value: 'antojos', label: t('sectionAntojos') },
                     { value: 'marketplace', label: t('sectionMarketplace') }
@@ -208,6 +219,7 @@ export default function EditProductForm({ product: initialProduct }) {
                       section: selectedOption.value,
                       category: [] // Clear the categories when the section changes
                     }));
+                    setCategoryError(null);
                   }}
                   className='basic-multi-select w-full'
                   classNamePrefix='Selecciona'
@@ -228,9 +240,9 @@ export default function EditProductForm({ product: initialProduct }) {
               />
 
               <>
-                <label className='block text-lg font-semibold mb-2'>
+                <p className='text-lg font-semibold mb-2'>
                   {t('availabilityLabel')}
-                </label>
+                </p>
                 <div className='flex items-center justify-between'>
                   <AvailabilityBadge availability={product.availability} />
                   <div className='flex items-center justify-between mt-2'>
@@ -239,6 +251,7 @@ export default function EditProductForm({ product: initialProduct }) {
                       onToggle={() =>
                         setField('availability', !product.availability)
                       }
+                      label={t('availabilityLabel')}
                     />
                   </div>
                 </div>
@@ -246,21 +259,37 @@ export default function EditProductForm({ product: initialProduct }) {
 
               <>
                 <div className='flex gap-1 text-lg font-semibold mb-2'>
-                  <label>{t('categoryLabel')}</label>
+                  <label htmlFor={`${fieldId}-category`}>{t('categoryLabel')}</label>
                   <RequiredMark />
                 </div>
-                <Select
-                  isMulti
-                  name='category'
-                  options={categoryOptions}
-                  value={categoryOptions.filter(option =>
-                    product.category?.includes(option.value)
+                <div>
+                  <Select
+                    isMulti
+                    name='category'
+                    inputId={`${fieldId}-category`}
+                    placeholder={t('categoryPlaceholder')}
+                    noOptionsMessage={() => t('categoryNoOptions')}
+                    required
+                    aria-invalid={Boolean(categoryError)}
+                    aria-errormessage={categoryError ? `${fieldId}-category-error` : undefined}
+                    options={categoryOptions}
+                    value={categoryOptions.filter(option =>
+                      product.category?.includes(option.value)
+                    )}
+                    onChange={handleCategoryChange}
+                    className='basic-multi-select w-full'
+                    classNamePrefix='select'
+                    styles={selectStyles}
+                  />
+                  {categoryError && (
+                    <p
+                      id={`${fieldId}-category-error`}
+                      className='mt-1 text-sm text-[#9A3B2A] dark:text-[#E8A28F]'
+                    >
+                      {categoryError}
+                    </p>
                   )}
-                  onChange={handleCategoryChange}
-                  className='basic-multi-select w-full'
-                  classNamePrefix='select'
-                  styles={selectStyles}
-                />
+                </div>
               </>
 
               {/* T-81: the label text keeps the original "Descripcion" (no
@@ -284,25 +313,29 @@ export default function EditProductForm({ product: initialProduct }) {
                 nameFolder='products'
                 title={<>{t('imagesTitle')} <RequiredMark /></>}
                 maxImages={5}
+                onUploadingChange={setUploading}
               />
-              <div className='flex justify-end'>
-                <SubmitButton
-                  type='button'
-                  className='btn-danger mr-4'
-                  ref={deleteButtonRef}
-                  onClick={() => setConfirmingDelete(true)}
-                  busy={pending === 'delete'}
-                  disabled={pending === 'save'}
-                >
-                  {t('deleteButton')}
-                </SubmitButton>
-                <SubmitButton
-                  className='btn-primary'
-                  busy={pending === 'save'}
-                  disabled={pending === 'delete'}
-                >
-                  {t('saveButton')}
-                </SubmitButton>
+              <div className='flex flex-col items-end'>
+                <div className='flex justify-end'>
+                  <SubmitButton
+                    type='button'
+                    className='btn-danger mr-4'
+                    ref={deleteButtonRef}
+                    onClick={() => setConfirmingDelete(true)}
+                    busy={pending === 'delete'}
+                    disabled={pending === 'save'}
+                  >
+                    {t('deleteButton')}
+                  </SubmitButton>
+                  <SubmitButton
+                    className='btn-primary'
+                    busy={pending === 'save'}
+                    disabled={pending === 'delete' || uploading}
+                  >
+                    {t('saveButton')}
+                  </SubmitButton>
+                </div>
+                <UploadWaitNote uploading={uploading} />
               </div>
             </div>
           </form>

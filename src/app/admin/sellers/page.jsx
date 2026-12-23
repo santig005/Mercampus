@@ -1,4 +1,5 @@
 'use client';
+import { signInHref } from '@/lib/auth-forms';
 import { logger } from '@/lib/logger';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSession } from '@clerk/nextjs';
@@ -35,7 +36,7 @@ export default function AdminSellersPage() {
 
   useEffect(() => {
     if (isLoaded && !session) {
-      router.push('/auth/login');
+      router.push(signInHref(window.location.pathname + window.location.search));
       return;
     }
 
@@ -171,6 +172,12 @@ export default function AdminSellersPage() {
     router.push(`/antojos/sellers/${sellerId}`);
   };
 
+  // The card's real control is the link with the seller's name. A click on the
+  // rest of the card is only a shortcut, and the link has its own handler.
+  const handleSurfaceClick = (event, sellerId) => {
+    if (!event.target.closest('a')) handleSellerClick(sellerId);
+  };
+
   if (!isLoaded) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -250,7 +257,7 @@ export default function AdminSellersPage() {
                 {/* Header con fecha y estado - clickeable */}
                 <div 
                   className="flex justify-between items-center p-3 border-b border-base-300 hover:bg-base-200 transition-colors"
-                  onClick={() => handleSellerClick(seller._id)}
+                  onClick={(event) => handleSurfaceClick(event, seller._id)}
                 >
                   <div className="flex flex-col gap-1">
                     <span className="text-xs text-gray-500 dark:text-base-content/70">Registrado:</span>
@@ -269,9 +276,9 @@ export default function AdminSellersPage() {
                 {/* Seller Card - clickeable */}
                 <div 
                   className="p-3 hover:bg-base-200 transition-colors"
-                  onClick={() => handleSellerClick(seller._id)}
+                  onClick={(event) => handleSurfaceClick(event, seller._id)}
                 >
-                  <SellerCard seller={seller} />
+                  <SellerCard seller={seller} onOpen={() => handleSellerClick(seller._id)} />
                 </div>
 
                 {/* Footer con universidad y toggle - NO clickeable */}

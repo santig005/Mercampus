@@ -1,6 +1,7 @@
 import { compressImageForUpload } from '@/lib/compressImageForUpload';
 import { logger } from '@/lib/logger';
 import { useTranslations } from 'next-intl';
+import SwitchError from '@/components/availability/SwitchError';
 import SubmitButton from '@/components/general/SubmitButton';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -10,6 +11,9 @@ export default function ImageGrid({
   nameFolder,
   title,
   maxImages,
+  // T-205: called with 'upload' or 'removal' when one starts and null when it
+  // ends, well or badly, so the form can wait for the photo.
+  onUploadingChange,
 }) {
   // T-81: shared by the seller's forms, migrated and not; the root layout's
   // NextIntlClientProvider covers both, so the unmigrated ones get Spanish.
@@ -17,6 +21,15 @@ export default function ImageGrid({
   const [images, setImages] = useState(initialImages || []);
   const [loading, setLoading] = useState(false);
   const [removingIndex, setRemovingIndex] = useState(null);
+  const [error, setError] = useState(null);
+  const setUploading = uploading => {
+    setLoading(uploading);
+    onUploadingChange?.(uploading ? 'upload' : null);
+  };
+  const setRemoving = index => {
+    setRemovingIndex(index);
+    onUploadingChange?.(index === null ? null : 'removal');
+  };
   // T-116b: the fileId each upload in this session returned, keyed by URL, and
   // sent on delete - ImageKit's search lags an upload by several seconds, so a
   // photo removed right after picking it would otherwise answer 404 and stay
@@ -51,7 +64,8 @@ export default function ImageGrid({
     // still fires onChange.
     event.target.value = '';
 
-    setLoading(true);
+    setError(null);
+    setUploading(true);
 
     // T-124a: Vercel rejects any request body over 4.5 MB before our route
     // handler runs, and a modern phone photo can easily be bigger than that.
@@ -66,8 +80,8 @@ export default function ImageGrid({
     }
 
     if (!uploadFile) {
-      setLoading(false);
-      alert(t('tooLarge'));
+      setUploading(false);
+      setError(t('tooLarge'));
       return;
     }
 
@@ -95,15 +109,16 @@ export default function ImageGrid({
       onUpdateImages(updatedImages); // Update parent component
     } catch (error) {
       logger.error('Error uploading image:', error);
-      alert(t('uploadFailed'));
+      setError(t('uploadFailed'));
     } finally {
-      setLoading(false);
+      setUploading(false);
     }
   };
 
   const handleRemoveImage = async (index) => {
     if (removingIndex !== null || loading) return;
-    setRemovingIndex(index);
+    setError(null);
+    setRemoving(index);
     const imageUrl = images[index];
     logger.debug('imageUrl', imageUrl);
     try {
@@ -139,9 +154,9 @@ export default function ImageGrid({
     } catch (error) {
       logger.error('Error eliminando imagen:', error);
       focusAfter.current = index;
-      alert(t('deleteFailed'));
+      setError(t('deleteFailed'));
     } finally {
-      setRemovingIndex(null);
+      setRemoving(null);
     }
   };
 
@@ -177,7 +192,7 @@ export default function ImageGrid({
 
         {/* Botón para agregar imagen */}
         {images.length < maxImages && (
-          <div className='relative w-full max-w-32 aspect-square border-2 border-dashed border-base-300 flex items-center justify-center rounded-md has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content'>
+          <div className='relative w-full max-w-32 aspect-square border-2 border-dashed border-base-content/55 flex items-center justify-center rounded-md has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content'>
             <label className={loading ? undefined : 'cursor-pointer'}>
               <span
                 className={`text-gray-500 dark:text-base-content/70 text-sm ${loading ? '' : 'font-medium'}`}
@@ -200,6 +215,11 @@ export default function ImageGrid({
           </div>
         )}
       </div>
+      {error && (
+        <div className='mt-4'>
+          <SwitchError>{error}</SwitchError>
+        </div>
+      )}
     </div>
   );
 }

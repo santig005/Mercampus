@@ -88,7 +88,12 @@ const ReportDialog = forwardRef(function ReportDialog({ targetType, targetId }, 
   };
 
   return (
-    <dialog ref={dialogRef} className='modal' onClose={reset}>
+    // invisible: see CarouselModal.
+    <dialog
+      ref={dialogRef}
+      className='modal invisible open:[transition-property:opacity,transform]'
+      onClose={reset}
+    >
       <div className='modal-box bg-base-100 text-base-content' aria-labelledby={titleId}>
         {status === 'success' ? (
           <>

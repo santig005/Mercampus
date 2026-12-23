@@ -6,9 +6,17 @@ edge), `src/instrumentation-client.ts` (browser), `src/app/global-error.jsx`
 from `src/lib/logger.ts` (`logger.error`/`logger.warn`). All of it is inert
 right now — no `SENTRY_DSN` or `NEXT_PUBLIC_SENTRY_DSN` is set anywhere, so
 `Sentry.init()` is never called, there is no Sentry client, and
-`Sentry.getClient()` (the logger bridge's guard) is always falsy. Turning it
+`getErrorReporter()` (what the logger calls) returns nothing. Turning it
 on is **T-60b**, and does not touch the repo: it's an account, five
 Vercel environment variables, and one alert rule.
+
+In the browser, Sentry (~90 KB gzip) downloads after the page has loaded, or at
+the first error if that comes earlier (T-208, `src/lib/browser-errors.ts`).
+Errors, rejected promises and logger calls from before that are queued and then
+sent. What is lost: an error on a page the visitor closes before Sentry arrives,
+and the requests and navigations before that moment, as breadcrumbs. **Don't
+import `@sentry/nextjs` in client code**: use `getErrorReporter()`.
+`tests/unit/page-weight-imports.test.js` fails otherwise.
 
 ## What is sent, and what is not
 

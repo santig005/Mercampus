@@ -73,7 +73,8 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
       <dialog
         ref={dialogRef}
         id={`product_modal_${theKey}`}
-        className='modal modal-top h-dvh backdrop-blur-md'
+        // invisible: see CarouselModal.
+        className='modal modal-top invisible open:[transition-property:opacity,transform] h-dvh backdrop-blur-md'
         // Escape: the URL has to change too, so the stack closes it
         // (history.back) instead of the browser closing only the dialog.
         onCancel={event => {
@@ -100,7 +101,7 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
                     </button>
                   </div>
                 </div>
-                <Carousel key={product._id} images={images} _id={product._id} />
+                <Carousel key={product._id} images={images} _id={product._id} name={name} />
               </div>
 
               <div className='relative h-auto bg-inherit'>
