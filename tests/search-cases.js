@@ -28,6 +28,7 @@ export const PRODUCTS = [
   antojo('ines', 'Torta de nueces', 'Repostería'),
   antojo('ines', 'Galleta de avena', 'Galletas'),
   antojo('ines', 'Merengue', 'Dulces'),
+  antojo('ines', 'Cheesecake de mora', 'Repostería'),
   // Stored with its accent as a separate character, as a Mac may type it.
   antojo('ines', 'Salpicón'.normalize('NFD'), 'Otros'),
   antojo('paused', 'Brownie de arequipe', 'Repostería'),
@@ -64,6 +65,8 @@ export const SEARCHES = [
   ['choco', ['Brownie de chocolate'], 'start of a word'],
   ['jugo m', ['Jugo de mango'], 'still typing'],
   ['pan', ['Pan de bono'], 'not the middle of "Empanada"'],
+  ['cake', ['Cheesecake de mora'], 'the middle, from 4 letters'],
+  ['cakes', ['Cheesecake de mora'], 'the middle, in plural'],
 
   ['CAFE LECHE', ['CAFÉ CON LECHE'], 'accent only stored'],
   ['Júgo Mángo', ['Jugo de mango'], 'accent only typed'],

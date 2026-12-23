@@ -6,8 +6,8 @@
 // The rules, each word on its own and in any order:
 // - accents and capitals never matter, on either side;
 // - connecting words are ignored, unless nothing else was typed;
-// - a word matches the start of a stored word ("choco" -> "chocolate"), never
-//   its middle ("pan" does not find "empanada");
+// - a word matches the start of a stored word ("choco" -> "chocolate"), and from
+//   4 letters also its middle ("cake" -> "cheesecake"; "pan" is not "empanada");
 // - a plural also matches its singular, but only as a whole word: "papas"
 //   finds "papa" and not "papaya". A singular needs no rule, being the start
 //   of its plural - except "nuez" / "nueces".
@@ -17,6 +17,9 @@ const MAX_WORDS = 8;
 
 // Shorter than this, a singular is no longer a word: "gas" -> "ga".
 const MIN_SINGULAR_LENGTH = 3;
+
+// Shorter than this, the middle of a word is a coincidence: "pan" in "empanada".
+const MIN_MIDDLE_LENGTH = 4;
 
 const CONNECTING_WORDS = new Set([
   'de', 'del', 'la', 'el', 'los', 'las', 'con', 'y', 'en', 'para',
@@ -75,11 +78,9 @@ const accentInsensitive = (word: string) =>
 
 /** Matches a stored text that has `word`, one of searchWords(). */
 export function wordRegex(word: string): RegExp {
-  const wholeWords = otherNumber(word).map(
-    form => `${accentInsensitive(form)}(?!${WORD_CHAR})`
-  );
-  return new RegExp(
-    `(?<!${WORD_CHAR})(?:${[accentInsensitive(word), ...wholeWords].join('|')})`,
-    'i'
-  );
+  const from = (form: string) =>
+    (form.length < MIN_MIDDLE_LENGTH ? `(?<!${WORD_CHAR})` : '') + accentInsensitive(form);
+  const wholeWords = otherNumber(word).map(form => `${from(form)}(?!${WORD_CHAR})`);
+
+  return new RegExp([from(word), ...wholeWords].join('|'), 'i');
 }
