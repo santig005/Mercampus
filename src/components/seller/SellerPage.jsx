@@ -100,6 +100,7 @@ export default function SellerPage({ id }) {
                     <div className='modal-action m-0 justify-between p-2'>
                       <button
                         className='btn btn-circle'
+                        aria-label={t('back')}
                         onClick={() => {
                           // T-81: bare push('/antojos') would land on the
                           // Spanish URL while the root layout - frozen
