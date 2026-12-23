@@ -23,8 +23,9 @@ export default function SellerCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className='img-full' src={logo} alt={'Logo de ' + businessName} />
       </div>
-      <div className='flex flex-col justify-between'>
-        <h2 className='my-card-title text-pretty m-0 p-0 truncate w-60'>
+      {/* min-w-0: this column may be narrower than its text, which is then cut. */}
+      <div className='flex flex-col justify-between min-w-0'>
+        <h2 className='my-card-title m-0 p-0 truncate w-60 max-w-full'>
           {onOpen ? (
             <CardLink path={`/antojos/sellers/${seller._id}`} onOpen={onOpen}>
               {businessName}
@@ -33,10 +34,10 @@ export default function SellerCard({
             businessName
           )}
         </h2>
-        <p className='card-description text-sm truncate w-60'>
+        <p className='card-description text-sm truncate w-60 max-w-full'>
           {parseIfJSON(description)}
         </p>
-        <h4 className='my-card-subtitle text-primary/70 m-0 p-0 truncate w-60'>
+        <h4 className='my-card-subtitle text-primary/70 m-0 p-0 truncate w-60 max-w-full'>
           {slogan}
         </h4>
         <AvailabilityBadge availability={availability}></AvailabilityBadge>

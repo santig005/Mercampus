@@ -44,8 +44,9 @@ export default function ProductCard({ product, isClicked, variant = 'standalone'
       <div className='h-24 w-32 rounded-md overflow-hidden flex-shrink-0'>
         <img className='img-full' src={images[0]} alt={t('imageAlt', { name })} />
       </div>
-      <div className='flex flex-col justify-between'>
-        <h2 className='my-card-title truncate w-60 block'>
+      {/* min-w-0: this column may be narrower than its text, which is then cut. */}
+      <div className='flex flex-col justify-between min-w-0'>
+        <h2 className='my-card-title truncate w-60 max-w-full block'>
           {onOpen ? (
             <CardLink path={`/${product.section || 'antojos'}/${product._id}`} onOpen={onOpen}>
               {name}
@@ -54,7 +55,7 @@ export default function ProductCard({ product, isClicked, variant = 'standalone'
             name
           )}
         </h2>
-        <div className='my-card-subtitle truncate w-60 block text-orange-700 dark:text-primary/90'>
+        <div className='my-card-subtitle truncate w-60 max-w-full block text-orange-700 dark:text-primary/90'>
           {renderCategories()}
         </div>
         <p className='card-price'>{priceFormat(price)}</p>
