@@ -69,8 +69,10 @@ module.exports = {
     // T-215: where a photo fits beside the details better than above them: a
     // laptop, a phone on its side, a laptop at 200% zoom. Not in `screens`: a
     // raw one there turns off the `min-[...]` variants.
-    plugin(({ addVariant }) =>
-      addVariant('side', '@media (min-width: 1024px), (min-width: 640px) and (max-height: 500px)')
-    ),
+    plugin(({ addVariant }) => {
+      addVariant('side', '@media (min-width: 1024px), (min-width: 640px) and (max-height: 500px)');
+      // `hover`, but not on touch, where it sticks after a tap.
+      addVariant('mouse', '@media (hover: hover) { &:hover }');
+    }),
   ],
 };
