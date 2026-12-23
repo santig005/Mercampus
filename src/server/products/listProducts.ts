@@ -11,9 +11,10 @@ import {
   type productQuerySchema,
 } from '@/lib/validators/product';
 import { getAvailableSellerIds } from '@/server/products/availableSellers';
+import { buildProductSearch } from '@/server/products/productSearch';
 import { toPublicProduct, type PopulatedProduct } from '@/server/products/publicProduct';
 import { getSchedulesBySeller } from '@/utils/lib/schedules';
-import { buildAccentInsensitiveRegex } from '@/utils/lib/search';
+import { escapeRegex } from '@/utils/lib/search';
 import { Product, type ProductDoc } from '@/utils/models/productSchema';
 import { Seller } from '@/utils/models/sellerSchema';
 
@@ -58,10 +59,13 @@ export async function listProducts(query: z.output<typeof productQuerySchema>) {
   // `false` would have emptied the listing for everybody instead of hiding
   // the paused ones. `$ne: true` matches the old field-less documents too,
   // which is why the schema default is enough and no migration is needed.
-  const eligibleSellerIds = await Seller.find({
+  const eligibleSellers = await Seller.find({
     ...publicSellerFilter(),
-    university: { $regex: university, $options: 'i' },
-  }).distinct('_id');
+    university: { $regex: escapeRegex(university), $options: 'i' },
+  })
+    .select('businessName')
+    .lean();
+  const eligibleSellerIds = eligibleSellers.map(seller => seller._id);
 
   if (sellerId) {
     const isEligible = eligibleSellerIds.some(id => id.toString() === sellerId);
@@ -78,14 +82,13 @@ export async function listProducts(query: z.output<typeof productQuerySchema>) {
     filter.category = { $in: [category] };
   }
 
-  if (product) {
-    // Our own regex rather than a $text index: the search runs live from 2
-    // characters (SearchBox.jsx), and $text doesn't match by prefix ("bro"
-    // doesn't find "Brownie" until it is almost fully typed, measured
-    // against real data) - that would have broken search-as-you-type. This
-    // keeps the substring/prefix behaviour there has always been and only
-    // adds accent tolerance.
-    filter.name = buildAccentInsensitiveRegex(product);
+  // Only spaces is no search at all; only symbols is one that finds nothing.
+  const search = product.trim() ? buildProductSearch(product, eligibleSellers) : null;
+  if (product.trim() && !search) {
+    return { products: [], nextCursor: null };
+  }
+  if (search) {
+    filter.$and = [search.anywhere];
   }
 
   if (section) {
@@ -142,15 +145,34 @@ export async function listProducts(query: z.output<typeof productQuerySchema>) {
     // runs out of the first block is topped up from the second. With one
     // option selected there is only that block.
     const phases = availability === 'all' ? AVAILABILITY_PHASES : [availability];
+
+    // T-211: a search walks those blocks twice, first the products whose own
+    // name matches and then those found by their category or store.
+    const tiers: (FilterQuery<ProductDoc> | null)[] = search
+      ? [search.inName, { $nor: [search.inName] }]
+      : [null];
+    const blocks = tiers.flatMap(tier => phases.map(phase => ({ tier, phase })));
+
     const cursorPhase = cursor?.sort === 'default' ? cursor.phase : null;
-    const start = cursorPhase ? phases.indexOf(cursorPhase) : 0;
+    let start = cursorPhase ? phases.indexOf(cursorPhase) : 0;
+    if (cursor && search) {
+      // The cursor does not say which half it stopped in; its product does. If
+      // that product is gone, the first half: repeating beats leaving out.
+      const previous = await Product.findOne({
+        _id: cursor.id,
+        sellerId: { $in: eligibleSellerIds },
+      })
+        .select('name')
+        .lean();
+      if (previous && !search.isInName(previous.name)) start += phases.length;
+    }
 
-    for (let i = start; i < phases.length && !hasMore; i++) {
-      const phase = phases[i];
+    for (let i = start; i < blocks.length && !hasMore; i++) {
+      const { tier, phase } = blocks[i];
       const remaining = limit - page.length;
-      const after = cursorPhase === phase ? afterCursor() : null;
+      const after = cursor && i === start ? afterCursor() : null;
 
-      const found = await findPage([phaseFilter(phase), after], remaining);
+      const found = await findPage([tier, phaseFilter(phase), after], remaining);
       hasMore = found.length > remaining;
 
       const taken = found.slice(0, remaining);
