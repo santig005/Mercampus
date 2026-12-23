@@ -54,6 +54,9 @@ test.describe('dead ends 404 (T-90)', () => {
     `/antojos/${MISSING_ID}`,
     `/antojos/sellers/${MISSING_ID}`,
     `/marketplace/${MISSING_ID}`,
+    // T-31b: exists, but its seller is not approved. The API already hid it;
+    // the page answered 200 with an empty product around it.
+    `/antojos/${process.env.E2E_PENDING_PRODUCT_ID}`,
     '/foo',
   ]) {
     test(`${path} answers a real 404`, async ({ request }) => {
