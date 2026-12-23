@@ -174,7 +174,7 @@ export default function AdminSellersPage() {
   if (!isLoaded) {
     return (
       <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-infinity loading-lg bg-primary"></span>
+        <span className="loading loading-infinity loading-lg bg-primary-orange"></span>
       </div>
     );
   }
@@ -220,7 +220,7 @@ export default function AdminSellersPage() {
       {/* Loading State */}
       {loading && (
         <div className="flex justify-center py-12">
-          <span className="loading loading-infinity loading-lg bg-primary"></span>
+          <span className="loading loading-infinity loading-lg bg-primary-orange"></span>
         </div>
       )}
 

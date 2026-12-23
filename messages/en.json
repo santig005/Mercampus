@@ -464,6 +464,10 @@
     "antojosHeading": "🍕 Cravings ({count, plural, one {# product} other {# products}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# product} other {# products}})"
   },
+  "Carousel": {
+    "goTo": "View photo {index}",
+    "close": "Close photo"
+  },
   "FormErrorModal": {
     "close": "Close"
   },
