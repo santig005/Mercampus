@@ -228,6 +228,8 @@
     "whatsappMessage": "Holaa, soy el vendedor {name}, me registré en Mercampus, podrías revisar mi solicitud para aprobarme?"
   },
   "ImageGrid": {
+    "addAria": "Agregar foto",
+    "remove": "Quitar imagen {index}",
     "tooLarge": "Esta imagen es muy pesada y no se pudo reducir lo suficiente para subirla. Prueba con otra foto o recórtala antes de subirla.",
     "uploadFailed": "Hubo un problema al subir la imagen. Inténtalo de nuevo.",
     "deleteFailed": "Hubo un problema al eliminar la imagen.",
@@ -236,6 +238,7 @@
     "add": "+ Agregar"
   },
   "UniGraphicSelector": {
+    "label": "Universidad:",
     "infoAria": "Información",
     "disclaimer": "Mercampus no está asociado con ninguna de las universidades; sus nombres solo aparecen con finalidad de filtro de búsqueda."
   },

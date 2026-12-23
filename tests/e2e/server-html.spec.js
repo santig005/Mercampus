@@ -159,7 +159,7 @@ test('a campus saved before the cookie existed is kept, and reaches the server (
 
   // Choosing another one is what the next visit gets.
   await page.getByRole('button', { name: 'Universidad EIA' }).click();
-  await page.getByRole('listitem').filter({ hasText: 'Universidad EAFIT' }).click();
+  await page.getByRole('option', { name: 'Universidad EAFIT' }).click();
   await expect(page.getByText('Arepa de queso').first()).toBeVisible();
   const cookies = await page.context().cookies();
   expect(decodeURIComponent(cookies.find(c => c.name === 'selectedUniversity').value)).toBe(

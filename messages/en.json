@@ -228,6 +228,8 @@
     "whatsappMessage": "Hi, I am the seller {name}, I signed up on Mercampus. Could you review my application to approve me?"
   },
   "ImageGrid": {
+    "addAria": "Add photo",
+    "remove": "Remove image {index}",
     "tooLarge": "This image is too large and could not be shrunk enough to upload. Try another photo, or crop it before uploading.",
     "uploadFailed": "There was a problem uploading the image. Please try again.",
     "deleteFailed": "There was a problem deleting the image.",
@@ -236,6 +238,7 @@
     "add": "+ Add"
   },
   "UniGraphicSelector": {
+    "label": "University:",
     "infoAria": "Information",
     "disclaimer": "Mercampus is not affiliated with any of these universities; their names appear only to help filter searches."
   },
