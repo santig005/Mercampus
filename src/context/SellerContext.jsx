@@ -109,6 +109,10 @@ export const useCheckSeller = (sellerAllowed,routeIfNot) => {
           if (seller && seller !== "None") {
             if("sellerNotApproved" === sellerAllowed) {
               if (seller.approved) go(routeIfNot);
+              // Not derived from `seller`: once let through, a screen stays
+              // while it leaves (registering changes the seller), and the
+              // server's HTML must be the loading state, not the form.
+              // eslint-disable-next-line react-hooks/set-state-in-effect
               else setChecked(true);
             }
             if ("sellerApproved" === sellerAllowed) {

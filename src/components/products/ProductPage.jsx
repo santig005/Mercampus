@@ -60,6 +60,7 @@ const ProductPage = ({ product, section = 'antojos' }) => {
             onClick={() => openSeller({ ...seller, schedules })}
           >
             <div className='rounded-full size-10 shrink-0 overflow-hidden'>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className='img-full' src={seller.logo} alt={t('sellerLogoAlt')} />
             </div>
             <p className='my-card-subtitle !text-[14px] truncate'>{seller.businessName}</p>

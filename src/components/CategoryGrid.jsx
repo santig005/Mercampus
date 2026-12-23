@@ -40,6 +40,9 @@ export default function CategoryGrid({ section = 'antojos' }) {
       params.set('category', savedCategory);
       router.replace(`?${params.toString()}`);
     }
+    // Only on arriving at a section: with the address as a dependency, Back to
+    // the whole list would be sent to the saved category again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section]);
 
   const handleChangeCategory = category => {
