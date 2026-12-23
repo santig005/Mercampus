@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { localizedHref } from "@/i18n/routing";
+import { signInHref } from "@/lib/auth-forms";
 
 const SellerContext = createContext(null);
 
@@ -67,7 +68,7 @@ export const useSeller = () => {
  *    the condition specified by sellerAllowed.
  *
  * Behavior:
- * - If there is no user (dbUser is missing), it redirects to "/auth/login".
+ * - If there is no user (dbUser is missing), it redirects to the login, set to come back to this page.
  * - Once loading is complete and if no seller information is available, it redirects to "/antojos/sellers/register".
  * - If seller information exists:
  *    - When sellerAllowed is "sellerApproved" and the seller is not approved, it redirects to routeIfNot.
@@ -93,7 +94,8 @@ export const useCheckSeller = (sellerAllowed,routeIfNot) => {
       // yet is left bare by localizedHref instead of prefixed into a 404.
       const go = path => router.push(localizedHref(path, locale));
       if (!dbUser) {
-        go("/auth/login");
+        const { pathname, search } = window.location;
+        router.push(signInHref(pathname + search, locale));
         return;
       }
       if (!sellerLoading) {

@@ -1,4 +1,5 @@
 // T-199: the pure rules shared by the sign-in, sign-up and recovery forms.
+import { localizedHref, routing, stripLocalePrefix } from '@/i18n/routing';
 
 /** Clerk's code for a rejected request; undefined when Clerk never answered. */
 export const authErrorCode = (error: unknown): string | undefined =>
@@ -83,6 +84,24 @@ export const withRedirect = (href: string, raw: unknown): string =>
   typeof raw === 'string' && raw
     ? `${href}?redirect_url=${encodeURIComponent(raw)}`
     : href;
+
+// Never requested: only what `safeRedirectPath` resolves a path against, for
+// callers on the server, which do not know their own origin.
+const ANY_ORIGIN = 'https://this-site.invalid';
+
+/**
+ * The login in `locale`, set to come back to `from`: the path, with its query,
+ * the visitor is on. Without a locale it is the default one, for the routes
+ * that only exist in Spanish.
+ *
+ * The auth pages and the landing are not worth coming back to, so from there
+ * the form picks the destination.
+ */
+export function signInHref(from: unknown, locale: string = routing.defaultLocale): string {
+  const back = safeRedirectPath(from, ANY_ORIGIN);
+  const isLanding = back !== null && stripLocalePrefix(back.split(/[?#]/)[0]) === '/';
+  return withRedirect(localizedHref('/auth/login', locale), isLanding ? null : back);
+}
 
 const NAME_PARTICLE = /^(de|del|la|las|los|y)$/i;
 

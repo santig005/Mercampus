@@ -8,12 +8,13 @@ import { SellerProvider, useCheckSeller } from '@/context/SellerContext';
 import { localizedHref } from '@/i18n/routing';
 
 const pushMock = vi.fn();
+const intl = vi.hoisted(() => ({ locale: 'es' }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: pushMock }),
 }));
 vi.mock('next-intl', () => ({
-  useLocale: () => 'es',
+  useLocale: () => intl.locale,
 }));
 
 // T-134: `seller` is the string "None" (not an object, not null/undefined)
@@ -30,10 +31,10 @@ function Harness({ sellerAllowed, routeIfNot }) {
 let container;
 let root;
 
-function mount(seller, sellerAllowed, routeIfNot) {
+function mount(seller, sellerAllowed, routeIfNot, user = { role: 'user' }) {
   act(() => {
     root.render(
-      <SellerProvider initialUser={{ role: 'user' }} initialSeller={seller}>
+      <SellerProvider initialUser={user} initialSeller={seller}>
         <Harness sellerAllowed={sellerAllowed} routeIfNot={routeIfNot} />
       </SellerProvider>
     );
@@ -84,5 +85,23 @@ describe('useCheckSeller sends "None" to /register, not through (T-134)', () => 
     mount({ approved: true }, 'sellerApproved', '/antojos/sellers/approving');
 
     expect(pushMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('useCheckSeller without a user (T-206)', () => {
+  afterEach(() => {
+    intl.locale = 'es';
+    window.history.replaceState(null, '', '/');
+  });
+
+  it.each([
+    ['es', '/antojos/product/add?x=1', '/auth/login?redirect_url=%2Fantojos%2Fproduct%2Fadd%3Fx%3D1'],
+    ['en', '/en/antojos/product/add', '/en/auth/login?redirect_url=%2Fen%2Fantojos%2Fproduct%2Fadd'],
+  ])('%s: the login knows the way back', (locale, page, expected) => {
+    intl.locale = locale;
+    window.history.replaceState(null, '', page);
+    mount(false, 'sellerApproved', '/antojos/sellers/approving', false);
+
+    expect(pushMock.mock.calls).toEqual([[expected]]);
   });
 });

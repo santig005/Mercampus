@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   authErrorMessage,
   safeRedirectPath,
+  signInHref,
   splitFullName,
   withRedirect,
 } from '@/lib/auth-forms';
@@ -87,6 +88,62 @@ describe('withRedirect', () => {
 
   it.each([undefined, '', ['/a', '/b']])('leaves the link alone for %s', raw => {
     expect(withRedirect('/auth/login', raw)).toBe('/auth/login');
+  });
+});
+
+describe('signInHref (T-206)', () => {
+  const back = href => new URL(href, ORIGIN).searchParams.get('redirect_url');
+
+  it.each([
+    ['/antojos/abc', 'es', '/auth/login?redirect_url=%2Fantojos%2Fabc'],
+    ['/en/antojos/abc', 'en', '/en/auth/login?redirect_url=%2Fen%2Fantojos%2Fabc'],
+    ['/admin/sellers', 'es', '/auth/login?redirect_url=%2Fadmin%2Fsellers'],
+  ])('%s (%s)', (from, locale, expected) => {
+    expect(signInHref(from, locale)).toBe(expected);
+  });
+
+  it('keeps the query, as one parameter', () => {
+    const from = '/antojos?q=caf%C3%A9&producto=1&redirect_url=https://evil.test';
+    expect(back(signInHref(from, 'es'))).toBe(from);
+  });
+
+  it.each([
+    '/',
+    '/en',
+    '/?utm_source=x',
+    '/auth/login',
+    '/en/auth/login?redirect_url=%2Fantojos',
+    '/auth/register',
+    '/auth/callback',
+    '/%61uth/login',
+  ])('%s has nothing to come back to', from => {
+    expect(signInHref(from, 'es')).toBe('/auth/login');
+    expect(signInHref(from, 'en')).toBe('/en/auth/login');
+  });
+
+  it.each([
+    'https://evil.test/antojos',
+    'https:evil.test',
+    '//evil.test',
+    '///evil.test',
+    '/\\evil.test',
+    '\\\\evil.test',
+    '/%2Fevil.test',
+    '/%5Cevil.test',
+    '/%252Fevil.test',
+    '%2F%2Fevil.test',
+    '/\t/evil.test',
+    '/%0A/evil.test',
+    '/antojos/..//evil.test',
+    'javascript:alert(1)',
+    'data:text/html,hi',
+    '/api/products',
+    '/%E0%A4%A',
+    '',
+    undefined,
+    null,
+  ])('drops %s', from => {
+    expect(signInHref(from, 'en')).toBe('/en/auth/login');
   });
 });
 

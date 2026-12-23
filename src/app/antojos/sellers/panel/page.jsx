@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import SellerPanel from '@/components/seller/SellerPanel';
+import { signInHref } from '@/lib/auth-forms';
 import { getSellerPanelStats } from '@/server/orders/getSellerPanelStats';
 
 // T-44. Server Component: reads `Order` straight from Mongo
@@ -13,7 +14,7 @@ export default async function SellerPanelPage() {
   const access = await getSellerPanelStats();
 
   if (access.status === 'no-session') {
-    redirect('/auth/login');
+    redirect(signInHref('/antojos/sellers/panel'));
   }
   if (access.status === 'no-seller') {
     redirect('/antojos/sellers/register');
