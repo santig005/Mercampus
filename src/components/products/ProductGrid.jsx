@@ -2,6 +2,7 @@
 import { logger } from '@/lib/logger';
 
 import { getProducts } from '@/services/productService';
+import LoadError from '@/components/general/LoadError';
 import ProductCard from '@/components/products/ProductCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useTranslations } from 'next-intl';
@@ -97,6 +98,10 @@ function startList(queryKey, initialPage, offeredPage) {
     // T-163: `false` with no products would say "no products" for a moment.
     loading: !fromServer,
     loadingMore: false,
+    // T-200: which request failed, so "it failed" never reads as "no products".
+    failed: false,
+    failedMore: false,
+    attempt: 0,
   };
 }
 
@@ -178,7 +183,8 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
     list = startList(queryKey, initialPage, savedList.offeredPage);
     setList(list);
   }
-  const { products, cursor, hasMore, loading, loadingMore, fromServer } = list;
+  const { products, cursor, hasMore, loading, loadingMore, fromServer, failed, failedMore, attempt } =
+    list;
 
   useEffect(() => {
     // Also when there is nothing to fetch: it drops what is still in flight.
@@ -199,18 +205,49 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
       .catch(error => {
         if (thisRequest !== requestId.current) return;
         logger.error('Error loading products:', error);
-        setList(current => ({ ...current, products: [], hasMore: false, loading: false }));
+        setList(current => ({ ...current, hasMore: false, loading: false, failed: true }));
       });
     // queryKey stands for `query`, a new object on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryKey, fromServer]);
+  }, [queryKey, fromServer, attempt]);
+
+  const retryFirstPage = () =>
+    setList(current => ({
+      ...current,
+      loading: true,
+      failed: false,
+      attempt: current.attempt + 1,
+    }));
+
+  const loadMore = () => {
+    const thisRequest = requestId.current;
+    setList(current => ({ ...current, loadingMore: true, failedMore: false }));
+
+    getProducts({ ...query, limit: PAGE_SIZE, cursor })
+      .then(({ products: nextProducts, nextCursor }) => {
+        if (thisRequest !== requestId.current) return;
+        setList(current => ({
+          ...current,
+          products: [...current.products, ...nextProducts],
+          cursor: nextCursor,
+          hasMore: Boolean(nextCursor),
+          loadingMore: false,
+        }));
+      })
+      .catch(error => {
+        if (thisRequest !== requestId.current) return;
+        logger.error('Error loading more products:', error);
+        setList(current => ({ ...current, loadingMore: false, failedMore: true }));
+      });
+  };
 
   // Infinite scroll: asks for the next page when the sentinel at the bottom
   // comes into view. It depends on hasMore/loading/loadingMore so it fires
   // again after each loaded page while the sentinel stays visible (short
   // listings that fit entirely in the window without any real scrolling).
+  // After a failure it waits for the retry button instead of asking in a loop.
   useEffect(() => {
-    if (!inView || !hasMore || loading || loadingMore) return;
+    if (!inView || !hasMore || loading || loadingMore || failedMore) return;
 
     // Only the wait is cancelled: once the request is out, requestId decides
     // what happens to its response, as before.
@@ -219,32 +256,14 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
 
     isInViewOnceSettled(listRef.current, sentinelElement.current).then(stillInView => {
       if (cancelled || !stillInView || thisRequest !== requestId.current) return;
-
-      setList(current => ({ ...current, loadingMore: true }));
-
-      getProducts({ ...query, limit: PAGE_SIZE, cursor })
-        .then(({ products: nextProducts, nextCursor }) => {
-          if (thisRequest !== requestId.current) return;
-          setList(current => ({
-            ...current,
-            products: [...current.products, ...nextProducts],
-            cursor: nextCursor,
-            hasMore: Boolean(nextCursor),
-            loadingMore: false,
-          }));
-        })
-        .catch(error => {
-          if (thisRequest !== requestId.current) return;
-          logger.error('Error loading more products:', error);
-          setList(current => ({ ...current, hasMore: false, loadingMore: false }));
-        });
+      loadMore();
     });
 
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inView, hasMore, loading, loadingMore, cursor, queryKey]);
+  }, [inView, hasMore, loading, loadingMore, failedMore, cursor, queryKey]);
 
   return (
     <div className=''>
@@ -304,7 +323,7 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
               <ProductCard product={product} />
             </div>
           ))
-        ) : (
+        ) : failed ? null : (
           <div className='w-full flex justify-center my-4'>
             <p>
               {availability === 'available'
@@ -314,6 +333,9 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
           </div>
         )}
       </div>
+      {/* Not inside the list: auto-animate puts what it removes back for its
+          exit, and a returning alert is announced again. */}
+      {failed && <LoadError message={t('loadError')} onRetry={retryFirstPage} />}
       {!loading && hasMore && (
         <div ref={setSentinelRef} className='flex justify-center py-4'>
           {loadingMore && (
@@ -321,6 +343,7 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos', i
           )}
         </div>
       )}
+      {failedMore && <LoadError message={t('loadMoreError')} onRetry={loadMore} />}
     </div>
   );
 }

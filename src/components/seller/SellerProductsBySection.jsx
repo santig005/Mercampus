@@ -2,6 +2,7 @@
 import { logger } from '@/lib/logger';
 import React, { useEffect, useState } from 'react';
 import { getSellerProducts } from '@/services/productService';
+import LoadError from '@/components/general/LoadError';
 import ProductCard from '@/components/products/ProductCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useTranslations } from 'next-intl';
@@ -10,6 +11,8 @@ export default function SellerProductsBySection({ sellerId }) {
   const t = useTranslations('SellerProductsBySection');
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // T-167b: the layout's modal stack. This used to wrap the list in its own
   // ProductModalHandler - a whole ProductModal, with its own nested
   // SellerModal, inside every seller modal - and refetch at every level.
@@ -19,12 +22,14 @@ export default function SellerProductsBySection({ sellerId }) {
     async function fetchProducts() {
       try {
         setLoading(true);
+        setFailed(false);
         // Every product of this seller (no section filter)
         const response = await getSellerProducts(sellerId);
         setProducts(response.products || []);
       } catch (error) {
         logger.error('Error fetching seller products:', error);
         setProducts([]);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -33,7 +38,7 @@ export default function SellerProductsBySection({ sellerId }) {
     if (sellerId) {
       fetchProducts();
     }
-  }, [sellerId]);
+  }, [sellerId, attempt]);
 
   if (loading) {
     return (
@@ -41,6 +46,10 @@ export default function SellerProductsBySection({ sellerId }) {
         <span className='loading loading-spinner loading-md'></span>
       </div>
     );
+  }
+
+  if (failed) {
+    return <LoadError message={t('loadError')} onRetry={() => setAttempt(attempt + 1)} />;
   }
 
   if (!products || products.length === 0) {
