@@ -36,13 +36,14 @@ export async function getOwnProducts() {
   // `availabilityStatus` for the card's badge, the same definition buyers see.
   // Neither the seller nor the schedules are sent: the screen reads the seller
   // from SellerContext and does not show a timetable.
+  // `statusWhenOn` is what the badge says while the product's switch is on, so
+  // the screen can follow the switch without knowing the schedules (T-192).
+  const statusFor = (productOn: unknown) =>
+    productAvailability(productOn, schedules, now, seller?.availabilityOverrideUntil);
+
   return products.map(product => ({
     ...product,
-    availabilityStatus: productAvailability(
-      product.availability,
-      schedules,
-      now,
-      seller?.availabilityOverrideUntil
-    ),
+    availabilityStatus: statusFor(product.availability),
+    statusWhenOn: statusFor(true),
   }));
 }

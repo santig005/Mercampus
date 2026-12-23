@@ -10,6 +10,7 @@ import InputFields from '@/components/auth/register/InputFields';
 import FormErrorModal from '@/components/modals/FormErrorModal';
 import Loading from '@/components/general/Loading';
 import { useCheckSeller } from '@/context/SellerContext';
+import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
@@ -94,6 +95,7 @@ const AddProduct = () => {
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
 
     // Prepare product data
@@ -117,6 +119,9 @@ const AddProduct = () => {
 
       if (response.ok) {
         router.push(localizedHref(APP_HOME, locale));
+        // Stays busy: the form is still on screen while the next page loads,
+        // and a second click there would create it twice.
+        return;
       } else {
         const errorData = await response.json();
         logger.error('Error:', errorData.message);
@@ -244,17 +249,9 @@ const AddProduct = () => {
                     maxImages={5}
                   />
                 </div>
-                <button
-                  type='submit'
-                  className='btn btn-primary w-full'
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <span className='loading loading-infinity loading-lg'></span>
-                  ) : (
-                    t('submit')
-                  )}
-                </button>
+                <SubmitButton className='btn-primary w-full' busy={loading}>
+                  {t('submit')}
+                </SubmitButton>
               </div>
             </form>
           </div>

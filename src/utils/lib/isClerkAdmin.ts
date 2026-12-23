@@ -5,7 +5,7 @@ import { clerkClient } from '@clerk/nextjs/server';
  *
  * T-12 made Clerk's `publicMetadata` the only source of truth for "is admin";
  * Mongo's `User.role` stays about buyer/seller. T-104 found that only
- * `middleware.js` ever got that memo: three other places still read Mongo's
+ * `proxy.js` ever got that memo: three other places still read Mongo's
  * `role`, one of them the gate on the seller approve/reject mutation. This is
  * the single definition they now share.
  *
@@ -17,8 +17,8 @@ import { clerkClient } from '@clerk/nextjs/server';
  * request.
  *
  * It lives here rather than in `auth.ts` on purpose: it imports Clerk and
- * nothing else, so `middleware.js` can share it without pulling Mongoose and
- * `connectDB` into the edge bundle.
+ * nothing else, so `proxy.js` can share it without pulling Mongoose and
+ * `connectDB` into its bundle.
  */
 export async function isClerkAdmin(userId: string): Promise<boolean> {
   const client = await clerkClient();

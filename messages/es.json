@@ -67,7 +67,7 @@
       "cta": "Regístrate ahora",
       "instagram": "Síguenos en Instagram"
     },
-    "footer": "© 2025 Mercampus. Todos los derechos reservados."
+    "footer": "© {year} Mercampus. Todos los derechos reservados."
   },
   "Antojos": {
     "greetingHi": "Hola",
@@ -81,7 +81,9 @@
     "greetingHi": "Hola",
     "greetingTailWithName": "explora el marketplace",
     "greetingTailNoName": "Explora el marketplace",
-    "allHeading": "Todos"
+    "allHeading": "Todos",
+    "metaTitle": "Marketplace",
+    "metaDescription": "Ropa, tecnología, libros y más, a la venta por estudiantes de tu universidad. Busca por categoría y escríbele al vendedor por WhatsApp."
   },
   "SearchBox": {
     "placeholderAntojos": "Busca tu antojo más deseado",
@@ -133,6 +135,11 @@
     "headingMarketplaceTail": "del marketplace! 🛍️",
     "antojosTab": "🍕 Antojos",
     "marketplaceTab": "🛍️ Marketplace"
+  },
+  "SellerGrid": {
+    "emptyHeading": "No hay vendedores disponibles",
+    "emptyAntojos": "No hay vendedores registrados en antojos para tu universidad en este momento.",
+    "emptyMarketplace": "No hay vendedores registrados en el marketplace para tu universidad en este momento."
   },
   "AvailabilityBadge": {
     "available": "Disponible",
@@ -197,6 +204,7 @@
     "subtitle": "Por favor completa la información de tu negocio",
     "modalAttention": "¡Atención!",
     "networkError": "Error de red. Inténtalo de nuevo.",
+    "alreadyRegistered": "Tu cuenta ya tiene un negocio registrado. Recarga la página para verlo.",
     "businessNameLabel": "Nombre del Negocio",
     "businessNamePlaceholder": "Nombre del negocio",
     "descriptionLabel": "Descripción",
@@ -359,7 +367,9 @@
     "startTimeLabel": "Hora Inicial",
     "endTimeLabel": "Hora Final",
     "addScheduleButton": "+ Agregar horario",
-    "saveSchedulesButton": "Guardar horarios"
+    "saveSchedulesButton": "Guardar horarios",
+    "loadError": "No pudimos cargar tus horarios. Siguen guardados: intenta de nuevo para editarlos.",
+    "retryButton": "Intentar de nuevo"
   },
   "SideBar": {
     "closeSidebar": "Cerrar menú lateral",
@@ -405,6 +415,7 @@
     "recommend": "Recomendar a un amigo"
   },
   "SellerPage": {
+    "back": "Volver",
     "scheduleHeading": "Horario",
     "productsHeading": "¡Conoce todos los productos de este vendedor!",
     "instagram": "Instagram",

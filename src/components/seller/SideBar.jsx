@@ -65,7 +65,7 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
   // publicMetadata on the client in the user resource the session already
   // loaded, so this costs no extra request.
   //
-  // Showing a nav item is cosmetic: the real gate is middleware.js, which
+  // Showing a nav item is cosmetic: the real gate is proxy.js, which
   // checks the same publicMetadata server-side before /admin/* renders at
   // all. Hiding the link is a convenience, never the authorisation.
   const isAdmin = user?.publicMetadata?.role === 'admin';

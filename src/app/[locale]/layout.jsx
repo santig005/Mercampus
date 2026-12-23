@@ -14,7 +14,7 @@ import { isSupportedLocale } from '@/lib/route-guards';
 //
 // On a public page that is cosmetic - a nonsense URL serving real, indexable
 // content. On a gated page it is an auth bypass, and the reason this file had
-// to land before the seller's forms move under [locale]: middleware.js gates
+// to land before the seller's forms move under [locale]: proxy.js gates
 // a path plus one twin per locale in routing.locales, and '/xx/...' is not a
 // twin that set can contain, because there are infinitely many of them.
 // Proven with a throwaway page at [locale]/antojos/sellers/profile/edit: with

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import InputFields from '@/components/auth/register/InputFields';
 import FormErrorModal from '@/components/modals/FormErrorModal';
+import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import Loading from '@/components/general/Loading';
 import { useCheckSeller } from '@/context/SellerContext';
@@ -77,6 +78,7 @@ const RegisterSeller = () => {
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     closeErrorModal();
 
@@ -99,10 +101,15 @@ const RegisterSeller = () => {
         setSeller(payload);
         setDbUser({ ...dbUser, role: 'seller' });
         router.push(localizedHref('/antojos/sellers/approving', locale));
+        // Stays busy: the form is still on screen while the next page loads,
+        // and a second click there would create it twice.
+        return;
       } else {
         const errorData = await response.json();
         logger.error('Error:', errorData.message);
-        setErrorCode(errorData.message);
+        setErrorCode(
+          response.status === 409 ? t('alreadyRegistered') : errorData.message
+        );
         setFieldErrors(Array.isArray(errorData.fields) ? errorData.fields : []);
       }
     } catch (error) {
@@ -202,17 +209,9 @@ const RegisterSeller = () => {
                   title={t('logoTitle')}
                   maxImages={1}
                 />
-                <button
-                  type='submit'
-                  className='btn btn-primary w-full'
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <span className='loading loading-infinity loading-lg'></span>
-                  ) : (
-                    t('submit')
-                  )}
-                </button>
+                <SubmitButton className='btn-primary w-full' busy={loading}>
+                  {t('submit')}
+                </SubmitButton>
               </div>
             </form>
           </div>

@@ -10,8 +10,7 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { useInView } from 'react-intersection-observer';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useUniversity } from '@/context/UniversityContext';
-
-const PAGE_SIZE = 12;
+import { listingFilters, listingKey, PAGE_SIZE } from '@/lib/product-listing';
 
 // T-70: the sort options GET /api/products exposes (see SORT_CONFIGS).
 // 'default' keeps the historical order (available first); the rest were added
@@ -82,15 +81,27 @@ function isInViewOnceSettled(list, sentinel) {
   );
 }
 
-export default function ProductGrid({ sellerIdParam = '', section = 'antojos' }) {
+// T-31: a listing at its first page. `initialPage` is the one the server
+// rendered with the current URL (getFirstPage.ts); it is used when it answers
+// this query and has not been offered before. Going back to a query by hand
+// (sort, university) finds the same old page, and asks again instead.
+function startList(queryKey, initialPage, offeredPage) {
+  const fromServer = initialPage?.key === queryKey && initialPage !== offeredPage;
+  return {
+    queryKey,
+    offeredPage: initialPage,
+    fromServer,
+    products: fromServer ? initialPage.products : [],
+    cursor: fromServer ? initialPage.nextCursor : null,
+    hasMore: fromServer ? Boolean(initialPage.nextCursor) : true,
+    // T-163: `false` with no products would say "no products" for a moment.
+    loading: !fromServer,
+    loadingMore: false,
+  };
+}
+
+export default function ProductGrid({ sellerIdParam = '', section = 'antojos', initialPage = null }) {
   const t = useTranslations('ProductGrid');
-  const [products, setProducts] = useState([]);
-  const [cursor, setCursor] = useState(null);
-  const [hasMore, setHasMore] = useState(true);
-  // T-163: true from the start. The server renders this list before anything
-  // was fetched, and `false` would say "no products" for a moment.
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   // Local state, not a query param: SearchBox rebuilds the URL from scratch
   // on every keystroke (see SearchBox.jsx) and would wipe out any param it
   // doesn't know about, so a `sort` in the URL would vanish as you type.
@@ -127,15 +138,10 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos' })
   const requestId = useRef(0);
 
   // Read the filters from the URL
-  const product = searchParams.get('product') || '';
-  const category = searchParams.get('category') || '';
-  const sellerId = searchParams.get('sellerId') || sellerIdParam;
-  // T-123: in the URL, like search (T-92), so a filtered view can be shared.
-  // SearchBox knows this param and keeps it. Anything unrecognised is "both".
-  const availabilityParam = searchParams.get('availability');
-  const availability = AVAILABILITY_OPTIONS.some(o => o.value === availabilityParam)
-    ? availabilityParam
-    : 'all';
+  // T-123: availability is in the URL, like search (T-92), so a filtered view
+  // can be shared. SearchBox knows this param and keeps it.
+  const { product, category, availability, ...filters } = listingFilters(searchParams);
+  const sellerId = filters.sellerId || sellerIdParam;
 
   const isAvailabilitySelected = value => availability === 'all' || availability === value;
 
@@ -160,40 +166,44 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos' })
     router.replace(`?${params.toString()}`, { scroll: false });
   };
 
-  // Changing a filter restarts the listing from the first page.
-  useEffect(() => {
-    const thisRequest = ++requestId.current;
-    setLoading(true);
-    setProducts([]);
-    setCursor(null);
-    setHasMore(true);
+  const query = { product, category, sellerId, availability, university, section, sort };
+  const queryKey = listingKey(query);
 
-    getProducts({
-      product,
-      category,
-      sellerId,
-      university,
-      section,
-      sort,
-      availability,
-      limit: PAGE_SIZE,
-    })
+  // Changing a filter restarts the listing from the first page. During render,
+  // not in an effect, so the previous query's products are never painted under
+  // the new filters.
+  const [savedList, setList] = useState(() => startList(queryKey, initialPage));
+  let list = savedList;
+  if (list.queryKey !== queryKey) {
+    list = startList(queryKey, initialPage, savedList.offeredPage);
+    setList(list);
+  }
+  const { products, cursor, hasMore, loading, loadingMore, fromServer } = list;
+
+  useEffect(() => {
+    // Also when there is nothing to fetch: it drops what is still in flight.
+    const thisRequest = ++requestId.current;
+    if (fromServer) return;
+
+    getProducts({ ...query, limit: PAGE_SIZE })
       .then(({ products, nextCursor }) => {
         if (thisRequest !== requestId.current) return;
-        setProducts(products);
-        setCursor(nextCursor);
-        setHasMore(Boolean(nextCursor));
+        setList(current => ({
+          ...current,
+          products,
+          cursor: nextCursor,
+          hasMore: Boolean(nextCursor),
+          loading: false,
+        }));
       })
       .catch(error => {
         if (thisRequest !== requestId.current) return;
         logger.error('Error loading products:', error);
-        setProducts([]);
-        setHasMore(false);
-      })
-      .finally(() => {
-        if (thisRequest === requestId.current) setLoading(false);
+        setList(current => ({ ...current, products: [], hasMore: false, loading: false }));
       });
-  }, [product, category, sellerId, university, section, sort, availability]);
+    // queryKey stands for `query`, a new object on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryKey, fromServer]);
 
   // Infinite scroll: asks for the next page when the sentinel at the bottom
   // comes into view. It depends on hasMore/loading/loadingMore so it fires
@@ -210,39 +220,31 @@ export default function ProductGrid({ sellerIdParam = '', section = 'antojos' })
     isInViewOnceSettled(listRef.current, sentinelElement.current).then(stillInView => {
       if (cancelled || !stillInView || thisRequest !== requestId.current) return;
 
-      setLoadingMore(true);
+      setList(current => ({ ...current, loadingMore: true }));
 
-      getProducts({
-        product,
-        category,
-        sellerId,
-        university,
-        section,
-        sort,
-        availability,
-        limit: PAGE_SIZE,
-        cursor,
-      })
+      getProducts({ ...query, limit: PAGE_SIZE, cursor })
         .then(({ products: nextProducts, nextCursor }) => {
           if (thisRequest !== requestId.current) return;
-          setProducts(current => [...current, ...nextProducts]);
-          setCursor(nextCursor);
-          setHasMore(Boolean(nextCursor));
+          setList(current => ({
+            ...current,
+            products: [...current.products, ...nextProducts],
+            cursor: nextCursor,
+            hasMore: Boolean(nextCursor),
+            loadingMore: false,
+          }));
         })
         .catch(error => {
           if (thisRequest !== requestId.current) return;
           logger.error('Error loading more products:', error);
-          setHasMore(false);
-        })
-        .finally(() => {
-          if (thisRequest === requestId.current) setLoadingMore(false);
+          setList(current => ({ ...current, hasMore: false, loadingMore: false }));
         });
     });
 
     return () => {
       cancelled = true;
     };
-  }, [inView, hasMore, loading, loadingMore, cursor, product, category, sellerId, university, section, sort, availability]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView, hasMore, loading, loadingMore, cursor, queryKey]);
 
   return (
     <div className=''>

@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { z } from 'zod';
 
 import { errorResponse, invalidPayload } from '@/lib/api-response';
+import { MAX_UPLOAD_BYTES } from '@/lib/compressImageForUpload';
 import {
   canDeleteImage,
   findImageFile,
@@ -47,13 +48,25 @@ export async function POST(req) {
       );
     }
 
+    // T-197: the same limit ImageGrid shrinks to, so the form never meets it.
+    // Vercel cuts the whole request at 4.5 MB before this runs.
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new AppError(
+        `La imagen no puede pesar más de ${MAX_UPLOAD_BYTES / 1024 / 1024} MB.`,
+        413
+      );
+    }
+
     // The client picks a kind from a fixed list; the server builds the folder.
     const folder = imageFolder(formData.get('folder'));
 
     let resizedBuffer;
     try {
       const buffer = Buffer.from(await file.arrayBuffer());
-      resizedBuffer = await sharp(buffer).resize({ width: 800 }).toBuffer();
+      // rotate() with no angle applies the photo's EXIF orientation. Phones
+      // store portrait photos lying down plus that tag, and the output drops
+      // the tag: without this they were saved sideways (T-193).
+      resizedBuffer = await sharp(buffer).rotate().resize({ width: 800 }).toBuffer();
     } catch {
       throw new AppError('El archivo no es una imagen válida.', 400);
     }

@@ -218,18 +218,8 @@ describe('authorization on mutations', () => {
       expect(seller.slogan).toBe('Recién hechas');
     });
 
-    it("403 editing by someone else's email", async () => {
-      signInAs(OTHER_SELLER);
-
-      const response = await sellerRoute.PUT(
-        jsonRequest({ businessName: 'Robado' }),
-        { params: Promise.resolve({ id: OWNER.email }) }
-      );
-
-      expect(response.status).toBe(403);
-    });
-
-    it('200 editing yourself by email', async () => {
+    // T-197: only an id identifies the seller. The email variant had no caller.
+    it("400 for an email instead of an id, the session's own included", async () => {
       signInAs(OWNER);
 
       const response = await sellerRoute.PUT(
@@ -237,8 +227,8 @@ describe('authorization on mutations', () => {
         { params: Promise.resolve({ id: OWNER.email }) }
       );
 
-      expect(response.status).toBe(200);
-      expect((await Seller.findById(ids.approvedSeller)).slogan).toBe(
+      expect(response.status).toBe(400);
+      expect((await Seller.findById(ids.approvedSeller)).slogan).not.toBe(
         'Con mi propio email'
       );
     });

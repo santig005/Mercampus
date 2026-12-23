@@ -26,6 +26,21 @@ const PUBLIC_FIELDS = [
   'slogan',
 ];
 
+// T-191: the same for the product itself.
+const PUBLIC_PRODUCT_FIELDS = [
+  '_id',
+  'availability',
+  'availabilityStatus',
+  'category',
+  'description',
+  'images',
+  'name',
+  'price',
+  'schedules',
+  'section',
+  'sellerId',
+];
+
 // The seed's approved seller opens Mon/Wed 08:00-16:00 and Fri 10:00-18:00.
 const MONDAY_8PM = new Date('2024-01-02T01:00:00.000Z');
 
@@ -33,6 +48,7 @@ let productsRoute;
 let productRoute;
 let sellerProductsRoute;
 let sellersRoute;
+let Product;
 let Seller;
 let ids;
 
@@ -83,6 +99,7 @@ describe('public seller fields (T-184)', () => {
     productRoute = await import('@/app/api/products/[id]/route.js');
     sellerProductsRoute = await import('@/app/api/products/seller/[id]/route.js');
     sellersRoute = await import('@/app/api/sellers/route.js');
+    ({ Product } = await import('@/utils/models/productSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
 
@@ -142,6 +159,18 @@ describe('public seller fields (T-184)', () => {
 
       expect(product.availabilityStatus).toEqual({ state: 'available' });
       expect(JSON.stringify(product)).not.toContain('availabilityOverrideUntil');
+    });
+
+    // T-191: no createdAt, updatedAt, __v or stock.
+    it('the product carries exactly the public fields', async () => {
+      const stored = await Product.findById(ids.approvedProduct).lean();
+      for (const field of ['createdAt', 'updatedAt', '__v', 'stock']) {
+        expect(stored).toHaveProperty(field);
+      }
+
+      for (const product of await read()) {
+        expect(Object.keys(product).sort()).toEqual(PUBLIC_PRODUCT_FIELDS);
+      }
     });
 
     it("the product's own fields are untouched", async () => {

@@ -72,6 +72,14 @@ export const sellerIdSchema = z
   .string()
   .regex(/^[a-f\d]{24}$/i, 'El id del vendedor no es válido');
 
+// T-197: GET /api/sellers. Empty means "no filter", like a missing one. The
+// university is not an enum: one we do not list is an empty answer, not an
+// error, as in productQuerySchema.
+export const sellerQuerySchema = z.object({
+  university: z.string().max(120).default(''),
+  section: z.enum(['', 'antojos', 'marketplace']).default(''),
+});
+
 // T-105. `approved` is deliberately absent from every schema above, and stays
 // absent: those describe what a seller may send about their own shop, and
 // putting `approved` among them hands every seller self-approval - the mass

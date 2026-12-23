@@ -43,6 +43,8 @@ baselines.
 
 - **Data:** `scripts/visual.mjs` fixes the product order and keeps the store
   open with a far-future override, so no badge depends on the clock.
+- **Year:** the landing's footer shows the current year; the spec rewrites it to
+  2025 before the photograph.
 - **Images:** ImageKit is never contacted. `images/*.svg` are our own drawings,
   one per seeded product plus the default seller logo.
 - **Waits:** `settle.js` waits for finished states (Clerk ready, no spinner,

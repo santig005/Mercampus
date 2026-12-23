@@ -49,7 +49,8 @@ const addFile = (filePath, tags = null) => {
 
 vi.mock('@/utils/imagekit', () => ({
   getImageKit: () => ({
-    upload: async ({ fileName, folder, tags }) => {
+    upload: async ({ file: bytes, fileName, folder, tags }) => {
+      media.lastUpload = bytes;
       const file = addFile(`/${folder}/${fileName}`, tags);
       if (media.indexLag) media.unindexed.add(file.fileId);
       return file;
@@ -202,6 +203,64 @@ describe('T-116 · image routes', () => {
         fileId: uploaded.fileId,
       });
     });
+  });
+
+  describe('POST: size limit (T-197)', () => {
+    const MAX_BYTES = 4 * 1024 * 1024; // what ImageGrid sends at most
+    const send = bytes => {
+      const form = new FormData();
+      form.append('file', new File([bytes], 'grande.png', { type: 'image/png' }));
+      form.append('folder', 'products');
+      return imagesRoute.POST(
+        new Request('http://localhost/api/images', { method: 'POST', body: form })
+      );
+    };
+    // Decoders ignore what follows a PNG's last chunk, so this is still valid.
+    const pngOf = size => Buffer.concat([png, Buffer.alloc(size - png.length)]);
+
+    it('413 one byte over, naming the limit, and nothing is uploaded', async () => {
+      signInAs(BUYER);
+
+      const response = await send(pngOf(MAX_BYTES + 1));
+
+      expect(response.status).toBe(413);
+      expect((await response.json()).error).toContain('4 MB');
+      expect(media.files).toHaveLength(2);
+    });
+
+    it('is checked before decoding: too big and not an image is 413, not 400', async () => {
+      signInAs(BUYER);
+
+      expect((await send(Buffer.alloc(MAX_BYTES + 1))).status).toBe(413);
+    });
+
+    it('201 at exactly the limit', async () => {
+      signInAs(BUYER);
+
+      expect((await send(pngOf(MAX_BYTES))).status).toBe(201);
+    });
+  });
+
+  it('POST keeps a portrait phone photo upright (T-193)', async () => {
+    signInAs(BUYER);
+    // How a phone stores it: lying down, plus "turn me" in the EXIF.
+    const photo = await sharp({
+      create: { width: 40, height: 30, channels: 3, background: '#ff7a00' },
+    })
+      .withMetadata({ orientation: 6 })
+      .jpeg()
+      .toBuffer();
+    const form = new FormData();
+    form.append('file', new File([photo], 'foto.jpg', { type: 'image/jpeg' }));
+    form.append('folder', 'products');
+
+    const response = await imagesRoute.POST(
+      new Request('http://localhost/api/images', { method: 'POST', body: form })
+    );
+
+    expect(response.status).toBe(201);
+    const { width, height } = await sharp(media.lastUpload).metadata();
+    expect(height).toBeGreaterThan(width);
   });
 
   describe('DELETE: who may', () => {
