@@ -307,11 +307,9 @@
     "remove": "Quitar imagen {index}",
     "tooLarge": "Esta imagen es muy pesada y no se pudo reducir lo suficiente para subirla. Prueba con otra foto o recórtala antes de subirla.",
     "uploadFailed": "Hubo un problema al subir la imagen. Inténtalo de nuevo.",
-    "deleteFailed": "Hubo un problema al eliminar la imagen.",
     "imageAlt": "Imagen del producto {index}",
     "uploading": "Subiendo...",
     "waitForUpload": "Espera a que termine de subir la foto.",
-    "waitForRemoval": "Espera a que termine de quitarse la foto.",
     "add": "+ Agregar"
   },
   "UniversityQuestion": {

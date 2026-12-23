@@ -196,16 +196,6 @@ describe('T-194 · a write happens once per press', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('photo delete', () => {
-    render(<ImageGrid title='Fotos' initialImages={['/a.png', '/b.png']} onUpdateImages={() => {}} />);
-    const [first, second] = screen.getAllByRole('button', { name: 'remove' });
-    fireEvent.click(first);
-    expect(first.getAttribute('aria-busy')).toBe('true');
-    fireEvent.click(first);
-    fireEvent.click(second);
-    expect(fetch).toHaveBeenCalledTimes(1);
-  });
-
   // These three already disabled the button during the request, but released it
   // on success, while the next page was still loading.
   it.each([

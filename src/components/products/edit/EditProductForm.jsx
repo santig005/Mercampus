@@ -20,6 +20,7 @@ import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
+import { usePhotoCleanup } from '@/utils/hooks/usePhotoCleanup';
 import { useReactSelectA11y } from '@/utils/hooks/useReactSelectA11y';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
 import { labelFields, messageFor, missingProductFields } from '@/lib/form-errors';
@@ -67,6 +68,7 @@ export default function EditProductForm({ product: initialProduct }) {
   );
   const selectStyles = useReactSelectStyles();
   const selectA11y = useReactSelectA11y();
+  const { noteRemoved, deleteUnused } = usePhotoCleanup();
 
   // The value is what gets saved and validated; only the label is translated.
   const categoryLabel = useCategoryLabel();
@@ -119,6 +121,7 @@ export default function EditProductForm({ product: initialProduct }) {
     setError(null);
     try {
       await updateProduct(id, product);
+      deleteUnused(product.images);
       router.push(localizedHref('/antojos/sellers/products/edit', locale));
     } catch (error) {
       setPending(null);
@@ -146,6 +149,7 @@ export default function EditProductForm({ product: initialProduct }) {
     setError(null);
     try {
       await deleteProduct(id);
+      deleteUnused([]);
       router.push(localizedHref('/antojos/sellers/products/edit', locale));
     } catch (error) {
       setPending(null);
@@ -314,6 +318,7 @@ export default function EditProductForm({ product: initialProduct }) {
               <ImageGrid
                 initialImages={product.images}
                 onUpdateImages={handleImagesUpdate}
+                onRemoveImage={noteRemoved}
                 nameFolder='products'
                 title={<>{t('imagesTitle')} <RequiredMark /></>}
                 maxImages={5}
