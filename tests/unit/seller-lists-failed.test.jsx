@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -103,4 +103,35 @@ it('SellerGrid does not show one campus\'s failure while it loads another', asyn
   env.university = 'Universidad EIA';
   rerender(withIntl(<SellerGrid />));
   expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('SellerProductsBySection ignores a slow answer for the previous seller (T-204)', async () => {
+  const answers = {};
+  getSellerProducts.mockImplementation(id => new Promise((resolve, reject) => (answers[id] = { resolve, reject })));
+  const { rerender } = render(withIntl(<SellerProductsBySection sellerId='s1' />));
+  rerender(withIntl(<SellerProductsBySection sellerId='s2' />));
+
+  // Not even its failure, or the end of its loading.
+  await act(async () => answers.s1.resolve({ products: [{ ...product, name: 'Ajeno' }] }));
+  expect(screen.queryByText('Ajeno')).toBeNull();
+  expect(document.querySelector('.loading')).toBeTruthy();
+
+  await act(async () => answers.s2.resolve({ products: [product] }));
+  expect(screen.getByText('Arepa')).toBeTruthy();
+
+  rerender(withIntl(<SellerProductsBySection sellerId='s3' />));
+  rerender(withIntl(<SellerProductsBySection sellerId='s4' />));
+  await act(async () => answers.s4.resolve({ products: [product] }));
+  await act(async () => answers.s3.reject(new Error('500')));
+  expect(screen.getByText('Arepa')).toBeTruthy();
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it.each([
+  ['es', 'Logo de El Parche'],
+  ['en', 'El Parche logo'],
+])('SellerCard names its logo in %s (T-204)', async (locale, name) => {
+  getSellers.mockResolvedValue({ sellers: [seller] });
+  render(withIntl(<SellerGrid />, locale));
+  expect(await screen.findByRole('img', { name })).toBeTruthy();
 });

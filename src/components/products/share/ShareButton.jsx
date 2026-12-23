@@ -81,7 +81,12 @@ const ShareButton = forwardRef(function ShareButton({ data, type }, ref) {
     <>
       {/* Botón para abrir el modal */}
 
-      <dialog ref={dialogRef} data-share-sheet={type} className={`modal px-6 `}>
+      {/* invisible: see CarouselModal. */}
+      <dialog
+        ref={dialogRef}
+        data-share-sheet={type}
+        className='modal invisible open:[transition-property:opacity,transform] px-6'
+      >
         <div className='modal-box px-6 rounded-lg modal-width'>
           <h2 className='text-lg font-semibold mb-4'>{t('title')}</h2>
 

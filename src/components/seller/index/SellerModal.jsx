@@ -67,7 +67,8 @@ export default function SellerModal({ seller, open, onClose }) {
       <dialog
         ref={dialogRef}
         id='seller_modal_stack'
-        className='modal modal-top h-dvh backdrop-blur-md'
+        // invisible: see CarouselModal.
+        className='modal modal-top invisible open:[transition-property:opacity,transform] h-dvh backdrop-blur-md'
         // Escape: the URL has to change too, so the stack closes it.
         onCancel={event => {
           event.preventDefault();
