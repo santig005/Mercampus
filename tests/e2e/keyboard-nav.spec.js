@@ -440,3 +440,35 @@ test.describe('the schedule clears the contact bar (T-204)', () => {
     }
   }
 });
+
+test('Back and Forward change the search and its category, and push nothing (T-204)', async ({
+  page,
+}) => {
+  await page.goto('/antojos');
+  const box = page.getByPlaceholder('Busca tu antojo más deseado');
+  const chosen = name => page.getByRole('button', { name, exact: true, pressed: true });
+  await expect(chosen('Todos')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Frutas', exact: true }).press('Enter');
+  await expect(page).toHaveURL(/category=Frutas$/);
+  await expect(chosen('Frutas')).toBeVisible();
+  await box.focus();
+  await page.keyboard.type('mango');
+  await expect(page).toHaveURL(/product=mango/);
+
+  await page.goBack();
+  await expect(box).toHaveValue('');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/antojos$/);
+  await expect(chosen('Todos')).toBeVisible();
+  // Longer than the box waits before it searches. A push would also have
+  // thrown away the entries Forward goes to.
+  await page.waitForTimeout(1200);
+  await expect(page).toHaveURL(/\/antojos$/);
+
+  await page.goForward();
+  await page.goForward();
+  await expect(page).toHaveURL(/product=mango/);
+  await expect(box).toHaveValue('mango');
+  await expect(chosen('Frutas')).toBeVisible();
+});
