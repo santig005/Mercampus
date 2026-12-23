@@ -81,7 +81,9 @@
     "greetingHi": "Hola",
     "greetingTailWithName": "explora el marketplace",
     "greetingTailNoName": "Explora el marketplace",
-    "allHeading": "Todos"
+    "allHeading": "Todos",
+    "metaTitle": "Marketplace",
+    "metaDescription": "Ropa, tecnología, libros y más, a la venta por estudiantes de tu universidad. Busca por categoría y escríbele al vendedor por WhatsApp."
   },
   "SearchBox": {
     "placeholderAntojos": "Busca tu antojo más deseado",

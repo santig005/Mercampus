@@ -1,7 +1,7 @@
 import { defineRouting } from 'next-intl/routing';
 
 // T-46: v1 only covers /about as the proof screen. Other routes don't go
-// through this middleware yet (see src/middleware.js), so they stay in
+// through this middleware yet (see src/proxy.js), so they stay in
 // Spanish with no locale prefix until they're migrated zone by zone.
 export const routing = defineRouting({
   locales: ['es', 'en'],
@@ -22,7 +22,7 @@ type StaticLocalizedRoute = {
   // moved /about to / - kept for the next zone that owns a subtree).
   // false: EXACT PATH ONLY. Required for /antojos and /marketplace, whose
   // sub-routes (/antojos/sellers/register, /antojos/product/add, ...) are
-  // gated by Clerk's isProtectedRoute in src/middleware.js.
+  // gated by Clerk's isProtectedRoute in src/proxy.js.
   //
   // This used to say that a wildcard here would skip that auth check
   // entirely - a real auth bypass. **That stopped being true in T-81's
@@ -47,7 +47,7 @@ type StaticLocalizedRoute = {
 // would have been a routing bug rather than an auth bypass here (neither
 // page is gated) - but it still would have 404'd both by rewriting them
 // into a product lookup for id "game" / "pqrs". Verified live: see
-// src/middleware.js and ROADMAP.md T-81 for the before/after check.
+// src/proxy.js and ROADMAP.md T-81 for the before/after check.
 type DynamicLocalizedRoute = {
   kind: 'dynamic';
   // Default-locale path prefix, no locale prefix and no trailing slash,
@@ -66,7 +66,7 @@ const OBJECT_ID_PATTERN = '[0-9a-fA-F]{24}';
 
 // Builds the regex that matches a `dynamic` route's exact default-locale
 // path, optionally under a locale prefix (e.g. '/en'). Exported so
-// src/middleware.js builds isIntlRoute's patterns from the exact same
+// src/proxy.js builds isIntlRoute's patterns from the exact same
 // regex localizedHref uses below - one definition of "what counts as a
 // product detail URL", not two that could drift apart.
 export function buildDynamicPattern(base: string, localePrefix = ''): RegExp {
@@ -85,7 +85,7 @@ export function prefixLocale(locale: string, path: string): string {
 
 // T-81 (locale-aware-nav): single source of truth for which routes have a
 // locale-prefixed twin (e.g. /antojos and /en/antojos). Two consumers:
-// - src/middleware.js derives isIntlRoute's matcher patterns from this list
+// - src/proxy.js derives isIntlRoute's matcher patterns from this list
 //   instead of hand-writing them.
 // - localizedHref (below) uses it to decide which internal links need a
 //   locale prefix, so a client-side navigation never lands on a URL whose

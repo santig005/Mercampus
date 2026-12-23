@@ -1,35 +1,41 @@
-import { connectDB } from '@/utils/connectDB';
-import { daysES } from '@/utils/resources/days';
 import { NextResponse } from 'next/server';
-import { Schedule } from '@/utils/models/scheduleSchema';
-import { errorResponse } from '@/lib/api-response';
 
+import { errorResponse, invalidPayload } from '@/lib/api-response';
+import { publicSellerFilter } from '@/lib/public-visibility';
+import { sellerIdSchema } from '@/lib/validators/seller';
+import { connectDB } from '@/utils/connectDB';
+import { isSellerOwnerOrAdmin } from '@/utils/lib/auth';
+import { getSchedulesBySeller, publicSchedules } from '@/utils/lib/schedules';
+import { Seller } from '@/utils/models/sellerSchema';
 
-export async function GET(req,{params}) {
-  await connectDB();
+// One seller's schedules. `[id]` is the seller's id.
+//
+// T-191: same rule as GET /api/products/seller/[id] - a seller the public may
+// not see answers with an empty list, except to its owner and to an admin. The
+// owner's exception is essential: the only caller is the schedule editor
+// (Schedule.jsx), which saves by replacing everything, so an empty answer to a
+// paused seller would make their next save erase the schedule.
+export async function GET(_req, { params }) {
+  const parsedId = sellerIdSchema.safeParse((await params).id);
+  if (!parsedId.success) {
+    return invalidPayload(parsedId.error);
+  }
 
   try {
-    const { id } = await params;
-    const schedules = await Schedule.find({ sellerId: id });
-    schedules.sort((a, b) => {
-      if (a.day !== b.day) return a.day - b.day;
-      return a.startTime.localeCompare(b.startTime);
-  });
+    await connectDB();
 
-    const transformedDays = schedules.map((schedule) => ({
-      ...schedule.toObject(),
-      day: daysES[schedule.day - 1], // Map dayId to the corresponding day name
-    }));
+    // Lowercase: getSchedulesBySeller keys its map by ObjectId.toString().
+    const sellerId = parsedId.data.toLowerCase();
 
-
-    if (!transformedDays) {
-      return NextResponse.json({ message: 'No schedules found for this seller.' }, { status: 404 });
+    const isPublic = await Seller.exists({ _id: sellerId, ...publicSellerFilter() });
+    if (!isPublic && !(await isSellerOwnerOrAdmin(sellerId))) {
+      return NextResponse.json({ schedules: [] }, { status: 200 });
     }
 
-    return NextResponse.json({schedules: transformedDays }, { status: 200 });
+    const schedules = (await getSchedulesBySeller([sellerId])).get(sellerId) ?? [];
+
+    return NextResponse.json({ schedules: publicSchedules(schedules) }, { status: 200 });
   } catch (error) {
-    // T-141: this used to echo error.message (a Mongoose CastError for a
-    // malformed id, same shape as T-97/F29) straight into the 500 body.
     return errorResponse(error, '[GET /api/schedules/:id]', { bodyKey: 'message' });
   }
-};
+}

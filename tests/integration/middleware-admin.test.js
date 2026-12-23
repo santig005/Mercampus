@@ -12,7 +12,7 @@ const clerkUser = vi.hoisted(() => ({ publicMetadata: {} }));
 //
 // The real clerkMiddleware validates the session token against Clerk's
 // servers (it needs a real cookie, like T-04's e2e) - here it is replaced
-// by a minimal wrapper handing middleware.js's handler a controllable
+// by a minimal wrapper handing proxy.js's handler a controllable
 // `auth()`, the same way autorizacion.test.js mocks `auth` for the route
 // handlers.
 // next-intl/middleware imports next/server with a specifier Vitest's ESM
@@ -44,7 +44,7 @@ vi.mock('@clerk/nextjs/server', async importOriginal => {
 let middleware;
 
 beforeAll(async () => {
-  ({ default: middleware } = await import('@/middleware'));
+  ({ default: middleware } = await import('@/proxy'));
 });
 
 beforeEach(() => {

@@ -10,14 +10,11 @@ export async function register() {
   const dsn = process.env.SENTRY_DSN;
   if (!dsn) return;
 
-  // Both runtimes share the same options: nothing here is nodejs- or
-  // edge-specific. If that changes, split this into two Sentry.init calls.
+  // Both runtimes share this call: edge ignores the one node-only option.
   Sentry.init({
     dsn,
-    // Errors only, no performance monitoring - this is a portfolio-scale
-    // app with no traffic to sample (see CLAUDE.md, "modo rehabilitación").
-    // Revisit if T-60b's alert work ever needs transaction data.
-    tracesSampleRate: 0,
+    // The host name. Only the node SDK has the option; beforeSend drops it too.
+    includeServerName: false,
     ...SENTRY_COMMON_INIT_OPTIONS,
   });
 }
