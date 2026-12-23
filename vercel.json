@@ -1,4 +1,10 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "agent/**": false,
+      "agent/develop": true
+    }
+  },
   "crons": [
     {
       "path": "/api/sellers/availability",
