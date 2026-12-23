@@ -8,6 +8,33 @@ and buyers reach you over WhatsApp to close the deal.
 
 Live at [mercampus.vercel.app](https://mercampus.vercel.app).
 
+**How it is built:** [docs/architecture](docs/architecture/README.md) has the
+diagrams (containers, code layers, data model, key flows, delivery pipeline)
+and the reasons behind them. The short version:
+
+```mermaid
+flowchart LR
+  buyer(["Buyer<br/>no account needed"])
+  seller(["Seller"])
+  admin(["Admin"])
+
+  app["<b>Mercampus</b><br/>Next.js web app"]
+
+  whatsapp["WhatsApp<br/>chat and payment agreement"]
+  ga["Google Analytics<br/>and Tag Manager"]
+  clerk["Clerk<br/>accounts, sessions, admin role"]
+  imagekit["ImageKit<br/>product photos, logos"]
+
+  buyer -->|"browses, reports"| app
+  seller -->|"publishes products, sets hours"| app
+  admin -->|"approves sellers, reads reports"| app
+
+  app -->|"deep link"| whatsapp
+  app -->|"events"| ga
+  app --> clerk
+  app --> imagekit
+```
+
 ## Screenshots
 
 The product listing (`/antojos`), light and dark:
@@ -36,38 +63,43 @@ that's a fixture limitation, not a bug in the app.
 
 - A product catalog split into two sections — `antojos` (food) and
   `marketplace` (everything else) — with categories, search, and an
-  availability badge computed from each seller's weekly schedule.
-- Seller accounts: registration, an admin approval step before a seller can
-  list products, product management (add/edit), and weekly opening-hours
-  schedules.
+  availability badge computed from each seller's weekly schedule, plus a
+  time-limited override for opening outside it.
+- Seller accounts: registration, an admin approval step before a seller's
+  products are listed, product management (add/edit), weekly opening-hours
+  schedules, and a switch to pause the store.
 - Buyer contact is a WhatsApp deep link per product — there's no in-app cart
-  or checkout yet (see `Order` in `src/utils/models/orderSchema.ts` for a
-  data model that exists ahead of the UI that would use it).
-- A PQRS form (`/antojos/pqrs`) for complaints/suggestions, and an admin
-  section (`/admin/sellers`) to approve or reject pending sellers.
-- Spanish is the default UI language; a partial English translation exists
-  via `next-intl` (currently the `/about` page and the locale switcher).
+  or checkout yet. An `Order` model with its state machine exists
+  (`src/utils/models/orderSchema.ts`), and so does a seller panel that reads
+  it (`/antojos/sellers/panel`), but nothing creates orders, so the panel is
+  empty.
+- An admin section to approve or reject sellers (`/admin/sellers`), with an
+  append-only history of each decision, and to read what buyers have reported
+  (`/admin/reports`). A PQRS form (`/antojos/pqrs`) takes general
+  complaints and suggestions.
+- Spanish is the default UI language. The landing page, catalog, product and
+  seller pages, sign-in and seller forms are also in English under `/en`, via
+  `next-intl`. Still Spanish only: the admin section, the seller panel, the
+  PQRS form and the mini-game. What sellers write is never translated.
 
 ## Stack
 
 - **[Next.js 14](https://nextjs.org)**, App Router — `src/app/`.
-- **MongoDB** via **Mongoose** — schemas in `src/utils/models/` (moving
-  toward `src/models/`, see "Project structure" below).
+- **MongoDB** via **Mongoose** — schemas in `src/utils/models/`.
 - **[Clerk](https://clerk.com)** for authentication, including its Next.js
   middleware (`src/middleware.js`) gating signed-in routes.
 - **[ImageKit](https://imagekit.io)** for product image storage and
-  delivery (`src/utils/imagekit.js`, `src/app/api/images/`). A Cloudinary
-  dependency also exists in `package.json` but nothing under `src/` calls
-  it — the project hasn't yet settled on dropping it (tracked as T-35/T-109
-  in `ROADMAP.md`).
+  delivery (`src/utils/imagekit.js`, `src/app/api/images/`).
 - **Tailwind CSS + daisyUI** for styling and theming (light/dark).
 - **Zod** for request validation at API boundaries.
-- **[Vercel](https://vercel.com)** for hosting (`vercel.json`). Seller
-  availability is refreshed by hitting a deployed API route every 10
-  minutes from a GitHub Actions workflow
+- **[Vercel](https://vercel.com)** for hosting (`vercel.json`). Each
+  seller's stored "open now" flag is refreshed by hitting a deployed API
+  route every 10 minutes from a GitHub Actions workflow
   (`.github/workflows/availability-cron.yml`) — `vercel.json`'s own cron
   entry calls the same route too, but only once a day, since Vercel's free
   tier caps native crons at that frequency.
+- **[Sentry](https://sentry.io)** for error reporting: wired in the code, off
+  until a DSN is set (`docs/observability.md`).
 - **Vitest** for unit/integration tests, **Playwright** for e2e.
 
 ## Environment variables
@@ -102,7 +134,7 @@ you pass `--yes` — that guard exists on purpose, to keep a misconfigured
 ## Running the tests
 
 ```bash
-npm run verify    # lint + typecheck + test + build — the CI gate (`quality`)
+npm run verify    # lint + dead code + typecheck + test + build — the CI gate (`quality`)
 npm run test      # Vitest unit/integration tests only
 npm run test:e2e  # Playwright, orchestrated by scripts/e2e.mjs
 ```
@@ -130,9 +162,9 @@ A short version of how a change gets to production:
 2. GitHub Actions runs the `quality` check (`npm run verify`) on that PR.
    The agent merges its own PR, but only once `quality` is green — never on
    red or pending.
-3. A scheduled ("nightly") run of the same agent picks up tasks marked
-   `Nightly: yes` in `ROADMAP.md` — one task per run, and it never merges
-   into `develop` or `main` itself.
+3. Tasks marked `Nightly: yes` in `ROADMAP.md` are the ones an unattended
+   run may take — one task per run, and it never merges into `develop` or
+   `main` itself. No workflow in this repository starts those runs.
 4. Promoting `agent/develop → develop → main` (production) is a manual step
    a human reviews and merges.
 
