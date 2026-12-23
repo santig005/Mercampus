@@ -15,3 +15,25 @@
 export function publicSellerFilter() {
   return { approved: true, paused: { $ne: true } };
 }
+
+// T-136: which fields of a seller a signed-out visitor may read. The other
+// half of the rule above - that one decides *which* sellers are public, this
+// one *what* of them is.
+//
+// An allow-list, so a field added to the schema later stays private until
+// someone adds it here. Every entry is read by SellerPage or SellerModal (and
+// the ShareButton and GA events inside them). `phoneNumber` is on purpose: the
+// WhatsApp link is built from it in the browser. Left out: `userId` (the owner's
+// User document), the moderation and pause state (`approved`, `paused`),
+// `availabilityOverrideUntil`, `university` and the timestamps - nothing on
+// those screens reads them.
+export const PUBLIC_SELLER_FIELDS = [
+  '_id',
+  'businessName',
+  'slogan',
+  'description',
+  'logo',
+  'instagramUser',
+  'phoneNumber',
+  'availability',
+];
