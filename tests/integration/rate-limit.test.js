@@ -59,11 +59,11 @@ beforeAll(async () => {
 
   pqrsRoute = await import('@/app/api/pqrs/route.js');
   imagesRoute = await import('@/app/api/images/route.js');
-  sellersRoute = await import('@/app/api/sellers/route.js');
-  sellerByIdRoute = await import('@/app/api/sellers/[id]/route.js');
-  productsRoute = await import('@/app/api/products/route.js');
-  productByIdRoute = await import('@/app/api/products/[id]/route.js');
-  schedulesRoute = await import('@/app/api/schedules/route.js');
+  sellersRoute = await import('@/app/api/sellers/route');
+  sellerByIdRoute = await import('@/app/api/sellers/[id]/route');
+  productsRoute = await import('@/app/api/products/route');
+  productByIdRoute = await import('@/app/api/products/[id]/route');
+  schedulesRoute = await import('@/app/api/schedules/route');
   reportsRoute = await import('@/app/api/reports/route.js');
   webhookRoute = await import('@/app/api/webhooks/route.js');
   rateLimitModule = await import('@/server/rate-limit/rateLimit');

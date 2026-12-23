@@ -1,10 +1,8 @@
 import { connectDB } from '@/utils/connectDB';
 import { NextResponse } from 'next/server';
 import { Seller } from '@/utils/models/sellerSchema';
-import { Schedule } from '@/utils/models/scheduleSchema';
 import { User } from '@/utils/models/userSchema';
 import { auth } from '@clerk/nextjs/server';
-import { daysES } from '@/utils/resources/days';
 import { getSchedulesBySeller, publicSchedules } from '@/utils/lib/schedules';
 import { createSellerSchema, sellerQuerySchema } from '@/lib/validators/seller';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
@@ -13,7 +11,7 @@ import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 import { registerSeller } from '@/server/sellers/registerSeller';
 import { AppError } from '@/utils/lib/errors';
 
-export async function GET(req) {
+export async function GET(req: Request) {
   const parsedQuery = sellerQuerySchema.safeParse(
     Object.fromEntries(new URL(req.url).searchParams)
   );
@@ -115,7 +113,7 @@ export async function GET(req) {
 }
 
 // POST method to handle seller registration
-export async function POST(req) {
+export async function POST(req: Request) {
   const limited = await enforceRateLimit(req, 'sellerRegistration', {
     bodyKey: 'message',
   });

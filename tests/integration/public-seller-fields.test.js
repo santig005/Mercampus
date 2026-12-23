@@ -95,10 +95,10 @@ const readSellers = async (query = '') =>
 describe('public seller fields (T-184)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productsRoute = await import('@/app/api/products/route.js');
-    productRoute = await import('@/app/api/products/[id]/route.js');
-    sellerProductsRoute = await import('@/app/api/products/seller/[id]/route.js');
-    sellersRoute = await import('@/app/api/sellers/route.js');
+    productsRoute = await import('@/app/api/products/route');
+    productRoute = await import('@/app/api/products/[id]/route');
+    sellerProductsRoute = await import('@/app/api/products/seller/[id]/route');
+    sellersRoute = await import('@/app/api/sellers/route');
     ({ Product } = await import('@/utils/models/productSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);

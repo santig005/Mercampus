@@ -7,7 +7,7 @@ import { errorResponse, invalidPayload } from '@/lib/api-response';
 import { getClerkUserId, verifySellerId } from '@/utils/lib/auth';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 
-export async function POST(req) {
+export async function POST(req: Request) {
   const limited = await enforceRateLimit(req, 'scheduleWrite', {
     bodyKey: 'message',
   });

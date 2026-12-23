@@ -1,9 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
+import { useTranslations } from 'next-intl';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MdCloseFullscreen } from 'react-icons/md';
 
 export default function CarouselModal({ images, initialIndex, id }) {
+  const t = useTranslations('Carousel');
   const [currentIndex, setCurrentIndex] = useState(initialIndex); // Current index
   const carouselRef = useRef(null); // Ref to the carousel container
 
@@ -38,11 +40,20 @@ export default function CarouselModal({ images, initialIndex, id }) {
     };
   }, [updateCurrentIndex]);
 
+  const goTo = index => {
+    const carousel = carouselRef.current;
+    carousel.scrollTo({ left: index * carousel.offsetWidth, behavior: 'smooth' });
+  };
+
   return (
-    <dialog className='modal backdrop-blur-md p-4' id={`carousel_modal_${id}`}>
+    // invisible: daisyUI only fades a closed dialog, and its buttons would still
+    // take Tab stops. `.modal[open]` shows it again, at once so it can take focus.
+    <dialog className='modal invisible open:transition-[opacity,transform] backdrop-blur-md p-4' id={`carousel_modal_${id}`}>
       <div className='modal-box p-0 rounded-md h-auto !bg-transparent modal-width'>
         {/* Cerrar el modal */}
         <button
+          type='button'
+          aria-label={t('close')}
           onClick={() =>
             document.getElementById(`carousel_modal_${id}`).close()
           }
@@ -56,6 +67,10 @@ export default function CarouselModal({ images, initialIndex, id }) {
             {images.map((_, index) => (
               <button
                 key={id + '-indicator-' + index}
+                type='button'
+                aria-label={t('goTo', { index: index + 1 })}
+                aria-current={index === currentIndex ? 'true' : undefined}
+                onClick={() => goTo(index)}
                 className={`w-3 h-3 rounded-full ${
                   index === currentIndex ? 'bg-primary-orange' : 'bg-gray-400'
                 }`}

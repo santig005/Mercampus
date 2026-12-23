@@ -31,7 +31,8 @@ export default function SidebarBtn({
     // Only the /antojos, /marketplace and /admin layouts render the drawer, so the
     // toggle is not guaranteed to be there.
     const sidebar = document.querySelector('.drawer-toggle');
-    if (sidebar) sidebar.checked = false;
+    // click(), not `checked = false`: Hambtn follows the change event.
+    if (sidebar?.checked) sidebar.click();
   };
 
   // T-89 (audit finding F26): the current item used to render as a bare <a>
@@ -45,7 +46,8 @@ export default function SidebarBtn({
       href={href}
       onClick={handleSidebarClose}
       aria-current={isCurrent ? 'page' : undefined}
-      className={`btn-nav flex !justify-start ps-2 ${
+      // daisyUI makes the outline of a focused menu item transparent.
+      className={`btn-nav flex !justify-start ps-2 focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-base-content ${
         isCurrent ? 'btn-nav-active' : ''
       }`}
     >

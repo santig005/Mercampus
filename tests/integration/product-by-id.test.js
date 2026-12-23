@@ -36,7 +36,7 @@ let ids;
 describe('product by id (T-97)', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    route = await import('@/app/api/products/[id]/route.js');
+    route = await import('@/app/api/products/[id]/route');
     ({ getProductForEdit } = await import('@/server/products/getProductForEdit'));
     ({ Product } = await import('@/utils/models/productSchema'));
     ({ Seller } = await import('@/utils/models/sellerSchema'));

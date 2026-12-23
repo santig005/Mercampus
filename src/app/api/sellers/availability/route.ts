@@ -13,7 +13,7 @@ import { bogotaClock, isOpenAt, isOverrideActive } from '@/lib/store-availabilit
 // code (commented out) exported it as PATCH, which would have left the cron
 // hitting a route with no handler for that verb - a silent 405, and nothing
 // would ever have been updated.
-export async function GET(req) {
+export async function GET(req: Request) {
   const authHeader = req.headers.get('authorization');
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ message: 'No autorizado.' }, { status: 401 });

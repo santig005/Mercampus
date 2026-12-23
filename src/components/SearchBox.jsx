@@ -63,10 +63,15 @@ export default function SearchBox({ section = 'antojos' }) {
       return;
     }
 
+    // T-200: the address already says this. Pushing it again after every
+    // category click repeated the navigation, and the listing query with it.
+    const product = debouncedSearchValue.length >= 2 ? debouncedSearchValue : '';
+    if (product === (searchParams.get('product') ?? '')) return;
+
     const params = new URLSearchParams();
 
-    if (debouncedSearchValue.length >= 2) {
-      params.set('product', debouncedSearchValue);
+    if (product) {
+      params.set('product', product);
     }
 
     if (category) {
@@ -82,6 +87,9 @@ export default function SearchBox({ section = 'antojos' }) {
     }
 
     router.push(`?${params.toString()}`);
+    // Not `searchParams`: going back from a search changes only `product`, and
+    // reacting to that would push the search again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearchValue, category, sellerId, availability, router]);
 
   return (

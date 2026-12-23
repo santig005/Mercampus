@@ -1,72 +1,23 @@
 /**
  * Backup of whichever database `MONGO_URI` points at.
  *
- * Read-only. It dumps each collection to `backups/<date>/<collection>.json`,
- * which is in `.gitignore` because this is real people's data and must not
- * end up in the repository.
- *
  *   npm run backup:db
  *
- * It prints the host and the database name, never the URI: that carries a
- * username and password. If a restore is ever needed, the files are JSON
- * with the documents exactly as Mongo returns them (`insertMany` takes them
+ * Read-only. It writes `backups/<date>/`, which is in `.gitignore` because
+ * this is real people's data and must not end up in the repository: one EJSON
+ * file per collection, plus `_meta.json` with counts and indexes.
+ *
+ * To restore one: docs/runbooks/restore-database.md. It prints the host and
+ * the database name, never the URI: that carries a username and password.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { backupDatabase } from './lib/db-backup.mjs';
 
-import mongoose from 'mongoose';
-
-const describeTarget = uri => {
-  const { host, pathname } = new URL(uri.replace(/^mongodb\+srv:/, 'mongodb:'));
-  return { host, database: pathname.replace(/^\//, '') || '(por defecto)' };
-};
-
-async function main() {
+try {
   const uri = process.env.MONGO_URI;
-  if (!uri) {
-    console.error('backup: falta MONGO_URI.');
-    process.exit(1);
-  }
-
-  const { host, database } = describeTarget(uri);
-  const marca = new Date().toISOString().replace(/[:.]/g, '-');
-  const destino = path.join('backups', marca);
-
-  console.log(`backup: origen ${host}/${database}`);
-  console.log(`backup: destino ${destino}`);
-
-  await mongoose.connect(uri);
-
-  try {
-    const db = mongoose.connection.db;
-    const colecciones = await db.listCollections().toArray();
-    await mkdir(destino, { recursive: true });
-
-    const resumen = {};
-    for (const { name } of colecciones) {
-      const documentos = await db.collection(name).find({}).toArray();
-      await writeFile(
-        path.join(destino, `${name}.json`),
-        JSON.stringify(documentos, null, 2),
-        'utf8'
-      );
-      resumen[name] = documentos.length;
-      console.log(`  ${String(documentos.length).padStart(6)}  ${name}`);
-    }
-
-    await writeFile(
-      path.join(destino, '_meta.json'),
-      JSON.stringify({ host, database, fecha: new Date().toISOString(), resumen }, null, 2),
-      'utf8'
-    );
-
-    console.log('\nbackup: listo.');
-  } finally {
-    await mongoose.disconnect();
-  }
+  if (!uri) throw new Error('MONGO_URI is not set.');
+  await backupDatabase({ uri, log: console.log });
+  console.log('\nbackup: done.');
+} catch (error) {
+  console.error(`backup: ${error.message}`);
+  process.exitCode = 1;
 }
-
-main().catch(error => {
-  console.error(error);
-  process.exit(1);
-});

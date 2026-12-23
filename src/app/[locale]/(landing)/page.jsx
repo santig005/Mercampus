@@ -120,7 +120,7 @@ const InfoPage = () => {
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-orange-400/10 to-orange-300/10 rounded-3xl blur-xl"></div>
                 <Image
-                  src="/images/hero/hero-image.png"
+                  src="/images/hero/hero-image.webp"
                   alt={t('hero.imageAlt')}
                   width={500}
                   height={500}
