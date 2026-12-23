@@ -310,6 +310,11 @@
     "waitForRemoval": "Espera a que termine de quitarse la foto.",
     "add": "+ Agregar"
   },
+  "UniversityQuestion": {
+    "question": "¿En qué universidad estudias?",
+    "notNow": "Ahora no",
+    "answered": "Estás viendo la lista de la {university}."
+  },
   "UniGraphicSelector": {
     "label": "Universidad:",
     "infoAria": "Información",

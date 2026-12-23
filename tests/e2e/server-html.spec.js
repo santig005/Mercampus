@@ -60,6 +60,7 @@ test('a page works when Clerk\'s script never arrives (T-163)', async ({ page })
 });
 
 test('hydration finds the HTML it expects, with saved preferences (T-163)', async ({ page }) => {
+  await page.context().clearCookies(); // T-219: see tests/visitor-state.js
   // The server cannot see these. If the first browser render used them, React
   // would throw the server's HTML away (errors 418, 423 and 425).
   await page.addInitScript(() => {
@@ -146,6 +147,7 @@ test('the browser does not ask for the products the server sent (T-31)', async (
 test('a campus saved before the cookie existed is kept, and reaches the server (T-31)', async ({
   page,
 }) => {
+  await page.context().clearCookies(); // T-219: see tests/visitor-state.js
   await page.addInitScript(() => {
     window.localStorage.setItem('selectedUniversity', JSON.stringify('Universidad EIA'));
   });

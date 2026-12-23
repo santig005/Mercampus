@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+import { RETURNING_VISITOR } from '../visitor-state.js';
+
 // T-158. Run through scripts/visual.mjs (`npm run test:visual`), which seeds the
 // database and builds the app first. Kept out of tests/e2e so the main suite
 // does not pick it up.
@@ -39,6 +41,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     locale: 'es-CO',
     timezoneId: 'America/Bogota',
+    // T-219: no question about the university in the photographs.
+    storageState: RETURNING_VISITOR,
     contextOptions: { reducedMotion: 'reduce' },
   },
   // The theme comes from the OS setting, like a first visit (T-179).

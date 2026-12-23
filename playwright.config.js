@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 import { AUTH_STATE_PATH } from './tests/e2e/auth-state.js';
+import { RETURNING_VISITOR } from './tests/visitor-state.js';
 
 // El puerto no es libre: NEXT_PUBLIC_URL se hornea en el build y los
 // componentes de cliente piden datos a esa URL. Si el servidor arranca en otro
@@ -21,6 +22,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1280, height: 900 },
+    // T-219. `signed-in` gets it too: the session `setup` saves starts from it.
+    storageState: RETURNING_VISITOR,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

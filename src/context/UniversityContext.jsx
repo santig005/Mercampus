@@ -27,7 +27,12 @@ export const UniversityProvider = ({ children, cookieValue }) => {
   );
 
   const university = chosen ?? legacy ?? DEFAULT_UNIVERSITY;
-  const value = useMemo(() => ({ university, setUniversity }), [university, setUniversity]);
+  // T-219: nobody chose yet, so `university` is only the default.
+  const isUndecided = (chosen ?? legacy) === null;
+  const value = useMemo(
+    () => ({ university, setUniversity, isUndecided }),
+    [university, setUniversity, isUndecided]
+  );
 
   return <UniversityContext.Provider value={value}>{children}</UniversityContext.Provider>;
 };

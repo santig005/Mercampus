@@ -310,6 +310,11 @@
     "waitForRemoval": "Wait for the photo to be removed.",
     "add": "+ Add"
   },
+  "UniversityQuestion": {
+    "question": "Which university do you study at?",
+    "notNow": "Not now",
+    "answered": "You are now seeing the list for {university}."
+  },
   "UniGraphicSelector": {
     "label": "University:",
     "infoAria": "Information",
