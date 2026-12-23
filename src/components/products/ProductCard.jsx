@@ -18,8 +18,7 @@ import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
 export default function ProductCard({ product, isClicked, variant = 'standalone' }) {
   const t = useTranslations('ProductCard');
   const categoryLabel = useCategoryLabel();
-  const { name, availability, availabilityStatus, category, price, images, owner } =
-    product;
+  const { name, availability, availabilityStatus, category, price, images } = product;
 
   const renderCategories = () => {
     try {
@@ -47,9 +46,6 @@ export default function ProductCard({ product, isClicked, variant = 'standalone'
           {renderCategories()}
         </div>
         <p className='card-price'>{priceFormat(price)}</p>
-        <div className='flex items-center gap-2'>
-          <p className='my-card-subtitle'>{owner}</p>
-        </div>
         <AvailabilityBadge availability={availability} status={availabilityStatus} />
       </div>
     </div>
