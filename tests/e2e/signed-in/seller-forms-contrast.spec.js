@@ -63,9 +63,12 @@ for (const theme of ['light', 'dark']) {
       }
 
       await page.goto('/antojos/sellers/profile/edit');
-      const university = page.getByRole('button', { name: /^Universidad:/ });
-      await expect(university).toBeVisible();
-      expect(await university.evaluate(edgeContrastInPage), 'university').toBeGreaterThanOrEqual(3);
+      // The header's, which the public pages share, and the form's.
+      const universities = page.getByRole('button', { name: /^Universidad:/ });
+      await expect(universities).toHaveCount(2);
+      for (const university of await universities.all()) {
+        expect(await university.evaluate(edgeContrastInPage), 'university').toBeGreaterThanOrEqual(3);
+      }
     });
 
     test('the error dialog is aligned with its list on a phone', async ({ page }) => {
