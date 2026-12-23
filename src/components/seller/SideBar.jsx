@@ -158,7 +158,7 @@ const SideBar = ({ userId, topClassName = 'pt-16' }) => {
                 <ul className='flex flex-col gap-2'>
                   <li>
                     <SidebarBtn
-                      text={t('salesPanel')}
+                      text={t('contactsPanel')}
                       goto='/antojos/sellers/panel'
                       iconActive={<BsBarChartFill className='size-5' />}
                       iconInactive={<BsBarChart className='size-5' />}

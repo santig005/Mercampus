@@ -485,7 +485,7 @@
     "becomeSeller": "Quiero ser vendedor",
     "applicationPending": "Solicitud en proceso",
     "manage": "Gestionar",
-    "salesPanel": "Panel de ventas",
+    "contactsPanel": "Contactos por WhatsApp",
     "addProducts": "Agregar productos",
     "editProducts": "Editar mis productos",
     "editProfile": "Editar mi perfil",
@@ -498,6 +498,19 @@
     "signIn": "Iniciar Sesión",
     "signUp": "Regístrate",
     "signOut": "Cerrar Sesión"
+  },
+  "SellerPanel": {
+    "title": "Contactos por WhatsApp",
+    "thisWeek": "{count, plural, one {# toque} other {# toques}} en WhatsApp esta semana",
+    "lastWeek": "La semana pasada: {count, plural, one {# toque} other {# toques}}",
+    "whatCounts": "Contamos cada vez que alguien toca el botón de WhatsApp en tu tienda o en uno de tus productos. Son toques, no personas ni ventas: no sabemos si después te escribieron o te compraron. Los tuyos no cuentan si tienes la sesión iniciada. La semana empieza el lunes.",
+    "topProducts": "Productos con más toques (últimos 30 días)",
+    "noProductTaps": "Nadie ha tocado WhatsApp desde uno de tus productos actuales en los últimos 30 días.",
+    "taps": "{count, plural, one {# toque} other {# toques}}",
+    "emptyTitle": "Sin toques en WhatsApp en los últimos 30 días",
+    "emptyBody": "Cuando alguien toque el botón de WhatsApp en tu tienda o en uno de tus productos, aquí vas a ver cuántos toques recibes cada semana y cuáles productos reciben más.",
+    "emptyTip": "Para empezar, comparte un producto: ábrelo desde tu tienda y toca «Recomendar a un amigo».",
+    "goToStore": "Ir a mi tienda"
   },
   "ThemeToggle": {
     "label": "Modo oscuro",

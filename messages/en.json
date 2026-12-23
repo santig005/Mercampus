@@ -485,7 +485,7 @@
     "becomeSeller": "Become a seller",
     "applicationPending": "Application in review",
     "manage": "Manage",
-    "salesPanel": "Sales dashboard",
+    "contactsPanel": "WhatsApp contacts",
     "addProducts": "Add products",
     "editProducts": "Edit my products",
     "editProfile": "Edit my profile",
@@ -498,6 +498,19 @@
     "signIn": "Sign In",
     "signUp": "Sign Up",
     "signOut": "Sign Out"
+  },
+  "SellerPanel": {
+    "title": "WhatsApp contacts",
+    "thisWeek": "{count, plural, one {# WhatsApp tap} other {# WhatsApp taps}} this week",
+    "lastWeek": "Last week: {count, plural, one {# tap} other {# taps}}",
+    "whatCounts": "We count every time someone taps the WhatsApp button on your store or on one of your products. These are taps, not people or sales: we don't know whether they then wrote to you or bought something. Your own don't count while you are signed in. The week starts on Monday.",
+    "topProducts": "Products with the most taps (last 30 days)",
+    "noProductTaps": "Nobody has tapped WhatsApp on one of your current products in the last 30 days.",
+    "taps": "{count, plural, one {# tap} other {# taps}}",
+    "emptyTitle": "No WhatsApp taps in the last 30 days",
+    "emptyBody": "When someone taps the WhatsApp button on your store or on one of your products, you will see here how many taps you get each week and which products get the most.",
+    "emptyTip": "To get started, share a product: open it from your store and tap “Recommend to a friend”.",
+    "goToStore": "Go to my store"
   },
   "ThemeToggle": {
     "label": "Dark mode",

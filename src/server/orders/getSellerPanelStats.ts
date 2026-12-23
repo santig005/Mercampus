@@ -1,21 +1,27 @@
 import { auth } from '@clerk/nextjs/server';
 
 import { buildSellerPanelStats, type SellerPanelStats } from '@/lib/seller-panel-stats';
+import { getContactStats, type ContactStats } from '@/server/contacts/getContactStats';
 import { connectDB } from '@/utils/connectDB';
 import { Order } from '@/utils/models/orderSchema';
 import { Seller } from '@/utils/models/sellerSchema';
 import { User } from '@/utils/models/userSchema';
 
 export type SellerPanelAccess =
-  | { status: 'ok'; stats: SellerPanelStats }
+  | {
+      status: 'ok';
+      sellerId: string;
+      contacts: ContactStats;
+      /** Null until the store has an order: nothing creates one today. */
+      orders: SellerPanelStats | null;
+    }
   | { status: 'no-session' }
   | { status: 'no-seller' }
   | { status: 'not-approved' };
 
-// T-44. Reads `Order` (and `Seller`/`User` just to resolve identity) straight
-// from Mongo - no fetch to our own API, per CLAUDE.md - and writes nothing
-// new: every number is derived at read time from documents T-40 already
-// writes through transitionOrder().
+// T-44, T-144. Reads the store's WhatsApp contacts and its orders straight from
+// Mongo - no fetch to our own API, per CLAUDE.md - and writes nothing. The store
+// is always the session's own, never a parameter.
 //
 // The three non-'ok' statuses mirror useCheckSeller('sellerApproved', ...)'s
 // targets (SellerContext.js) so the page can redirect to the same places
@@ -33,9 +39,17 @@ export async function getSellerPanelStats(): Promise<SellerPanelAccess> {
   if (!seller) return { status: 'no-seller' };
   if (!seller.approved) return { status: 'not-approved' };
 
-  const orders = await Order.find({ sellerId: user.sellerId })
-    .select('status createdAt lineItems history')
-    .lean();
+  const [contacts, orders] = await Promise.all([
+    getContactStats(user.sellerId),
+    Order.find({ sellerId: user.sellerId })
+      .select('status createdAt lineItems history')
+      .lean(),
+  ]);
 
-  return { status: 'ok', stats: buildSellerPanelStats(orders) };
+  return {
+    status: 'ok',
+    sellerId: user.sellerId.toString(),
+    contacts,
+    orders: orders.length > 0 ? buildSellerPanelStats(orders) : null,
+  };
 }
