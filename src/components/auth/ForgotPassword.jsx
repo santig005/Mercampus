@@ -7,11 +7,12 @@ import { TbChevronLeft, TbHeart } from 'react-icons/tb';
 import { FcCheckmark, FcHighPriority } from 'react-icons/fc';
 import FormErrorModal from '@/components/modals/FormErrorModal';
 import SubmitButton from '@/components/general/SubmitButton';
+import CodeBoxes from '@/components/auth/CodeBoxes';
 import InputFields from '@/components/auth/register/InputFields';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import ForgotPasswordImg from '@/../public/images/forgot_password.svg';
 import { useTranslations } from 'next-intl';
-import { assertAnswered, authErrorCode, authErrorMessage, pastedCode } from '@/lib/auth-forms';
+import { assertAnswered, authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 
 export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
   const t = useTranslations('ForgotPassword');
@@ -25,8 +26,6 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
   const [verification, setVerification] = useState(false);
   const [parent] = useAutoAnimate();
 
-  // One ref per input
-  const codeInputRefs = useRef([]);
   const [code, setCode] = useState('');
 
   const { isSignedIn } = useAuth();
@@ -141,44 +140,6 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
     }
     setLoading(false);
   }
-
-  // Handle a change in the inputs
-  const handleInput = (e, index) => {
-    const value = e.target.value.slice(0, 1); // Only one digit
-    if (!/^\d*$/.test(value)) return; // Digits only
-
-    // Update the whole code string
-    const newCodeArray = code.split('');
-    newCodeArray[index] = value;
-    const newCode = newCodeArray.join('');
-    setCode(newCode);
-
-    // Move focus to the next input unless this is the last one
-    if (value && index < 5) {
-      codeInputRefs.current[index + 1].focus();
-    }
-
-    // Check whether every field is filled and submit the code automatically
-    // if (newCode.length === 6 && !newCode.includes('')) {
-    //   handleVerify(newCode); // calls the verify function with the code
-    // }
-  };
-
-  // Pasting the code in any box fills them all.
-  const handlePaste = e => {
-    e.preventDefault();
-    const pasted = pastedCode(e.clipboardData.getData('text'));
-    if (!pasted) return;
-    setCode(pasted);
-    codeInputRefs.current[pasted.length - 1].focus();
-  };
-
-  // Handle keys (delete and navigation)
-  const handleKeyDown = (e, index) => {
-    if (e.key === 'Backspace' && !code[index] && index > 0) {
-      codeInputRefs.current[index - 1].focus();
-    }
-  };
 
   return (
     <div>
@@ -355,24 +316,12 @@ export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
                               email: () => <span className='text-green-500'>{email}</span>,
                             })}
                           </p>
-                          <div className='flex gap-2 justify-center mt-4'>
-                            {[0, 1, 2, 3, 4, 5].map(index => (
-                              <input
-                                className='text-2xl size-12 p-2 rounded-lg border border-base-300 focus-within:shadow-md focus-within:border-primary text-center'
-                                key={index}
-                                type='number'
-                                aria-label={t('codeDigit', { index: index + 1 })}
-                                maxLength={1}
-                                onChange={e => handleInput(e, index)}
-                                ref={el => (codeInputRefs.current[index] = el)}
-                                value={code[index] || ''} // Show the current value in each input
-                                // autoFocus={index === 0}
-                                onKeyDown={e => handleKeyDown(e, index)}
-                                onPaste={handlePaste}
-                                disabled={loading}
-                              />
-                            ))}
-                          </div>
+                          <CodeBoxes
+                            code={code}
+                            onChange={setCode}
+                            label={index => t('codeDigit', { index })}
+                            disabled={loading}
+                          />
                         </div>
 
                         <SubmitButton

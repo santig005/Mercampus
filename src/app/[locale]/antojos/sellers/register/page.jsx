@@ -15,6 +15,7 @@ import Loading from '@/components/general/Loading';
 import { useCheckSeller } from '@/context/SellerContext';
 import { useSeller } from '@/context/SellerContext';
 import UniGraphicSelector from '@/components/university/UniGraphicSelector';
+import { usePhotoCleanup } from '@/utils/hooks/usePhotoCleanup';
 import { labelFields, missingSellerFields } from '@/lib/form-errors';
 import { buildSellerRegisterPayload } from '@/lib/seller-register-payload';
 
@@ -48,6 +49,7 @@ const RegisterSeller = () => {
   const [fieldErrors, setFieldErrors] = useState([]);
   var { seller, setSeller, dbUser, setDbUser } = useSeller();
   const { checkedSeller } = useCheckSeller('userNotSeller', '');
+  const { noteRemoved, deleteUnused } = usePhotoCleanup();
 
   const fieldLabels = {
     businessName: t('businessNameLabel'),
@@ -123,6 +125,7 @@ const RegisterSeller = () => {
       });
 
       if (response.ok) {
+        deleteUnused([payload.logo]);
         setSeller(payload);
         setDbUser({ ...dbUser, role: 'seller' });
         router.push(localizedHref('/antojos/sellers/approving', locale));
@@ -234,6 +237,7 @@ const RegisterSeller = () => {
                 <ImageGrid
                   initialImages={sellerData.images}
                   onUpdateImages={handleImagesUpdate}
+                  onRemoveImage={noteRemoved}
                   nameFolder='sellerlogos'
                   title={t('logoTitle')}
                   maxImages={1}
