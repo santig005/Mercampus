@@ -126,6 +126,41 @@ test.describe('the gate covers locale-prefixed URLs too (T-81)', () => {
   });
 });
 
+// T-206: the ways to the login that do not go through the gate.
+test.describe('the login knows where the visitor was (T-206)', () => {
+  const product = `/antojos/${process.env.E2E_PRODUCT_ID}`;
+
+  for (const [prefix, name] of [
+    ['', 'Iniciar sesión'],
+    ['/en', 'Sign in'],
+  ]) {
+    test(`the header button on a product page (${prefix || 'es'})`, async ({ page }) => {
+      await page.goto(`${prefix}${product}`);
+
+      const href = await page
+        .getByRole('link', { name, exact: true })
+        .first()
+        .getAttribute('href');
+      await page.goto(href);
+
+      await expectLogin(page, `${prefix}/auth/login`, `${prefix}${product}`);
+    });
+
+    test(`the header button on the list, by pressing it (${prefix || 'es'})`, async ({ page }) => {
+      await page.goto(`${prefix}/antojos`);
+      await page.getByRole('link', { name, exact: true }).first().click();
+
+      await expectLogin(page, `${prefix}/auth/login`, `${prefix}/antojos`);
+    });
+  }
+
+  test('the sales panel, which gates itself', async ({ page }) => {
+    await page.goto('/antojos/sellers/panel');
+
+    await expectLogin(page, '/auth/login', '/antojos/sellers/panel');
+  });
+});
+
 // T-199: what can be proven about the forms without a real account.
 test.describe('the auth forms (T-199)', () => {
   test('the destination survives going to sign-up and back', async ({ page }) => {
