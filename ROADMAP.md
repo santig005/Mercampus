@@ -1,3 +1,7 @@
+**Done (2026-12-23, PR #440):** [docs/how-it-was-built.md](docs/how-it-was-built.md),
+linked from the README. Checking its sources corrected this entry too: agents have
+worked here since 2026-09-02, not for two years, and T-100's card was fixed before
+it reached `develop`.
 # ROADMAP — Mercampus
 
 Executable backlog. The nightly agent reads this file, picks the **first
@@ -484,6 +488,9 @@ never values), so the Vercel column is measured, not inferred:
   still under the old names in Vercel, so uploads are still broken in
   production. Renames only take effect on a new deployment - rename, then
   redeploy once.
+**Date corrected (2026-12-23, found in T-161):** the rename reached `main` on
+2026-09-05 (PR #229), not on 2026-09-13 as this entry says. The failure was only
+reported on the 13th, so uploads were broken for eight days.
 **Model:** `sonnet` · **Nightly:** no
 
 ### [x] T-12b · Link Clerk to Mongo by `clerkId`
@@ -1307,6 +1314,9 @@ it can't be reused from Server Components.
 with pure functions that query Mongo; the route handlers become thin
 wrappers; unit tests on that layer.
 **Depends on:** T-05, T-13
+**Partly done (2026-12-23, PR #441):** the public listing lives in
+`src/server/products/listProducts.ts` and its route is a thin wrapper. Sellers and
+schedules still query from their routes.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-31 · Migrate the listings to Server Components
@@ -1317,6 +1327,12 @@ extra function per request.
 server-side, querying `src/server/` directly; filters keep working via
 searchParams; e2e green; a before/after Lighthouse comparison in the PR.
 **Depends on:** T-30
+**Partly done (2026-12-23, PR #441):** `/antojos` and `/marketplace` send their
+first page of products in the HTML, filters included, and the chosen university
+travels in a cookie so that the server knows it. Lighthouse moved within its own
+noise, so no gain is claimed.
+**Left:** `/antojos/[id]` and `/marketplace/[id]` still fetch after loading. The
+product name there is an `<h2>`, with no `<h1>` on the page.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-32 · Mutations via Server Actions
@@ -1539,6 +1555,10 @@ gets lost.
 Start with polling every 5s; migrate to SSE or WebSocket only if polling
 genuinely becomes a problem. Measure before adding complexity.
 **Depends on:** T-40
+**Explored (2026-12-23, draft PR #446):** a proposal and a prototype that is off by
+default. It recommends against launching now: a seller with the page closed never
+learns that a message arrived. It suggests T-144 first and chat after T-43. The
+owner decides.
 **Model:** `opusplan` · **Nightly:** no
 
 ### [ ] T-42 · Campus map and live status
@@ -7778,12 +7798,14 @@ changing the pathname; four PRs). Progress:
   baseline; 20 modal e2e x3 repeats all pass.
 **Model:** `opus` · **Nightly:** no (design with the human first)
 
-### [ ] T-168 · `/admin/sellers` has no app chrome - no way back but the browser button
+### [x] T-168 · `/admin/sellers` has no app chrome - no way back but the browser button
 **Why:** requested by the human (2026-09-26). `src/app/admin/` has no
 layout, so the panel renders bare: no navbar, no sidebar.
 **Done when:** `/admin/*` renders inside the same `Layout` + `SideBar` as
 the rest of the app, the sidebar's admin item marks it as current, and
 screenshots in both themes show it.
+**Done (2026-12-23, PR #444):** same `Layout` and `SideBar` as the listing, looked at
+in both themes with sample data. Not checked with a real admin session.
 **Model:** `sonnet` · **Nightly:** yes
 
 ### [ ] T-169 · A signed-in user with no `User` document is sent to the login page
@@ -8316,23 +8338,28 @@ the edge runtime to Node, so it was kept out of T-178.
 now, checked with real sessions by `auth-gate.spec.js`.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-190 · Sentry 11 ignores `sendDefaultPii`: fix before turning it on
+### [x] T-190 · Sentry 11 ignores `sendDefaultPii`: fix before turning it on
 **Why:** found in T-177. `src/lib/sentry.ts` sets `sendDefaultPii: false`, but the
 installed version does not read that option; it has `dataCollection`. Nothing
 leaks today because no DSN is set. **Blocks T-60b.**
 **Done when:** the current option is used, and a test on a real event shows that no
 IP, cookie or user field leaves the app.
+**Done (2026-12-23, PR #442):** only an allow-list leaves the app now, checked on the
+whole payload with the real SDK in node, edge and browser. T-60b is unblocked.
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-191 · Schedules API: one route has no checks, the other looks dead
+### [x] T-191 · Schedules API: one route has no checks, the other looks dead
 **Why:** found in T-184. `GET /api/schedules/[id]` neither validates the id nor trims
 the documents it returns. `GET /api/schedules` reads `req.sellerid`, which does
 not exist, so it cannot work.
 **Done when:** the first validates with Zod and returns `publicSchedules`; the second
 is deleted if a reference search confirms that nothing calls it.
+**Done (2026-12-23, PR #439):** the first route was in use by the schedule editor, so
+it was fixed; the second is deleted. Public products now answer with an allow-list.
+The PR has a table of the checks of every API handler.
 **Model:** `sonnet` · **Nightly:** yes
 
-### [ ] T-192 · Small defects noticed in the 2026-12-23 round
+### [x] T-192 · Small defects noticed in the 2026-12-23 round
 - The "No disponible" badge is dark red on dark red in the dark theme.
 - `SellerPage.jsx`: a seller without Instagram still gets the button, linking to
   `instagram.com/_u/undefined`; its back button has no accessible name.
@@ -8342,6 +8369,8 @@ is deleted if a reference search confirms that nothing calls it.
 - `SellerGrid`'s empty-state copy is hardcoded in Spanish.
 - Public products still carry `createdAt`, `updatedAt`, `__v` and `stock`.
 **Careful:** the visual ones change baselines (`tests/visual/README.md`).
+**Done (2026-12-23, PRs #443, #441 and #439).** The green badge and the category tags
+failed the same contrast check in the light theme, so they changed too.
 **Model:** `sonnet` · **Nightly:** yes, one per PR
 
 ### [x] T-193 · Portrait phone photos were saved sideways
@@ -8351,6 +8380,14 @@ over 4 MB escaped, because the browser re-encodes those first.
 **Done (2026-12-23, PR #437):** the tag is applied before the resize. Photos already
 uploaded cannot be repaired automatically: their tag is gone.
 **Model:** `sonnet` · **Nightly:** no
+
+### [x] T-196 · A failed load or save could erase a seller's schedule
+**Why:** noticed in T-191. The editor showed one blank row when it could not load,
+and saving replaces everything. The route also deleted the old entries before
+writing the new ones.
+**Done (2026-12-23, PR #445):** no save is offered until the schedule has loaded, and
+the old entries go only after the new ones are in.
+**Model:** `opus` · **Nightly:** no
 
 ---
 
@@ -8433,7 +8470,7 @@ offline against fixtures and prints numbers. Wiring one into the app is T-51.
 **Model:** `opus` — new domain, and the metric choices are the substance
 **Nightly:** no
 
-### [ ] T-161 · The pipeline is this repo's best asset and nobody can read it
+### [x] T-161 · The pipeline is this repo's best asset and nobody can read it
 **Why:** under the portfolio premise, the strongest thing here is not the
 marketplace - it is the record of running an agent against a real codebase for
 two years *and catching it when it was confidently wrong*. That record exists,
