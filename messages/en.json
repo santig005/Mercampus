@@ -305,11 +305,9 @@
     "remove": "Remove image {index}",
     "tooLarge": "This image is too large and could not be shrunk enough to upload. Try another photo, or crop it before uploading.",
     "uploadFailed": "There was a problem uploading the image. Please try again.",
-    "deleteFailed": "There was a problem deleting the image.",
     "imageAlt": "Product image {index}",
     "uploading": "Uploading...",
     "waitForUpload": "Wait for the photo to finish uploading.",
-    "waitForRemoval": "Wait for the photo to be removed.",
     "add": "+ Add"
   },
   "UniversityQuestion": {
@@ -328,6 +326,24 @@
   },
   "ProductCard": {
     "imageAlt": "Image of {name}"
+  },
+  "Select": {
+    "remove": "Remove {label}",
+    "results": "{count, plural, =0 {No options} one {# option} other {# options}}",
+    "filtered": "{results} for “{search}”.",
+    "guideMenu": "Move through the options with the up and down arrows, choose with Enter and close the list with Escape.",
+    "guideMenuTab": "Tab chooses the option and closes the list.",
+    "guideValue": "Move through what you chose with the left and right arrows, and remove it with Backspace.",
+    "guideSearch": "Type to filter.",
+    "guideOpen": "Open the list with the down arrow.",
+    "guideChosen": "The left arrow goes to what you already chose.",
+    "chosen": "{count, plural, one {Chosen option} other {Chosen options}}: {labels}.",
+    "selected": "You chose {label}.",
+    "disabled": "{label} can't be chosen. Choose another option.",
+    "removed": "You removed {label}.",
+    "cleared": "You removed every option.",
+    "onValue": "{label}, {index} of {total} chosen.",
+    "onOption": "{label}{state, select, selected {, chosen} disabled {, unavailable} other {}}, {index} of {total}."
   },
   "AddProductPage": {
     "modalAttention": "Attention!",

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// T-210: a photo that could not be uploaded or removed says so beside the photos.
+// T-210: a photo that could not be uploaded says so beside the photos.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -59,10 +59,6 @@ const FAILURES = {
     compress.mockResolvedValueOnce(null);
     await pick();
   },
-  deleteFailed: async () => {
-    await remove();
-    await answer(new Response('{}', { status: 500 }));
-  },
 };
 
 it.each(
@@ -87,4 +83,22 @@ it('removing a photo also clears the message of a failed upload', async () => {
   await FAILURES.uploadFailed();
   await remove();
   expect(said()).toEqual([]);
+});
+
+// T-217: the form that saves asks for the file to be deleted, not the grid.
+it('removing a photo sends nothing, and tells the form which file it was', async () => {
+  const onUpdateImages = vi.fn();
+  const onRemoveImage = vi.fn();
+  show('es', { onUpdateImages, onRemoveImage });
+  await pick();
+  await answer(Response.json({ url: '/b.png', fileId: 'file-b' }));
+  fetch.mockClear();
+
+  await remove();
+  expect(onUpdateImages).toHaveBeenLastCalledWith(['/b.png']);
+  expect(onRemoveImage).toHaveBeenLastCalledWith('/a.png', undefined);
+  await remove();
+  expect(onUpdateImages).toHaveBeenLastCalledWith([]);
+  expect(onRemoveImage).toHaveBeenLastCalledWith('/b.png', 'file-b');
+  expect(fetch).not.toHaveBeenCalled();
 });
