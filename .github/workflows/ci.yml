@@ -97,6 +97,65 @@ jobs:
           path: test-results/
           retention-days: 14
 
+  # T-158. Photographs the key screens and compares them with the committed
+  # baselines (tests/visual/README.md). Its own job, not a step of `e2e`: it
+  # needs a database the signed-in specs have not written to, and running in
+  # parallel with the longest job adds nothing to the wait. Same gate and same
+  # Clerk variables as e2e, for the same reason.
+  #
+  # Nothing here commits. When a comparison fails, or a baseline does not exist
+  # yet, the new images are uploaded for a person to look at and commit.
+  visual:
+    if: vars.E2E_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.mongodb-binaries
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+      CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cache MongoDB binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: mongodb-binaries-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Compare screens with their baselines
+        run: npm run test:visual
+
+      # Expected, actual and diff for every image that did not match.
+      - name: Upload expected, actual and diff
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: test-results/visual/
+          retention-days: 14
+
+      # The same new images, named like the baselines they would replace.
+      - name: Upload proposed baselines
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-new-baselines
+          path: test-results/visual-new-baselines/
+          retention-days: 14
+
   # T-61. Performance/accessibility budget: same reason as e2e for needing
   # real Clerk (its middleware runs on every route, public ones included)
   # and the same flag to turn it on.

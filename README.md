@@ -137,6 +137,7 @@ you pass `--yes` — that guard exists on purpose, to keep a misconfigured
 npm run verify    # lint + dead code + typecheck + test + build — the CI gate (`quality`)
 npm run test      # Vitest unit/integration tests only
 npm run test:e2e  # Playwright, orchestrated by scripts/e2e.mjs
+npm run test:visual  # screenshots vs. committed baselines (tests/visual/README.md)
 ```
 
 `npm run test:e2e` needs more than `.env`: Clerk's middleware performs a
