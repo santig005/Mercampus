@@ -3,12 +3,15 @@ import { ClerkAPIResponseError } from '@clerk/shared/error';
 import { describe, expect, it } from 'vitest';
 
 import {
+  AUTH_ERROR_KEYS,
   authErrorMessage,
   safeRedirectPath,
   signInHref,
   splitFullName,
   withRedirect,
 } from '@/lib/auth-forms';
+import en from '../../messages/en.json';
+import es from '../../messages/es.json';
 
 const ORIGIN = 'https://mercampus.test';
 
@@ -165,19 +168,24 @@ describe('splitFullName keeps every word', () => {
 });
 
 describe('authErrorMessage', () => {
-  const t = key => `t:${key}`;
-  const known = { form_code_incorrect: 'Código incorrecto' };
   const clerkError = code =>
     new ClerkAPIResponseError('x', { status: 422, data: [{ code, message: 'raw' }] });
 
   it.each([
-    ['a code we know', clerkError('form_code_incorrect'), 'Código incorrecto'],
-    ['a code we do not', clerkError('brand_new_code'), 't:unknown'],
-    ['a code named like an object method', clerkError('toString'), 't:unknown'],
-    ['a failed request', new TypeError('Failed to fetch'), 't:connection'],
-    ['no errors listed', new ClerkAPIResponseError('x', { status: 502, data: [] }), 't:connection'],
-    ['nothing at all', undefined, 't:connection'],
+    ['a code we know', clerkError('form_code_incorrect'), 'codeIncorrect'],
+    ['a code we do not', clerkError('brand_new_code'), 'unknown'],
+    ['a code named like an object method', clerkError('toString'), 'unknown'],
+    ['a code named like one of our keys', clerkError('codeIncorrect'), 'unknown'],
+    ['a failed request', new TypeError('Failed to fetch'), 'connection'],
+    ['no errors listed', new ClerkAPIResponseError('x', { status: 502, data: [] }), 'connection'],
+    ['nothing at all', undefined, 'connection'],
   ])('%s', (_, error, expected) => {
-    expect(authErrorMessage(error, known, t)).toBe(expected);
+    expect(authErrorMessage(error, key => key)).toBe(expected);
+  });
+
+  it.each(Object.entries(AUTH_ERROR_KEYS))('%s has copy in both languages', (_, key) => {
+    expect(es.AuthErrors[key]).toBeTruthy();
+    expect(en.AuthErrors[key]).toBeTruthy();
+    expect(en.AuthErrors[key]).not.toBe(es.AuthErrors[key]);
   });
 });

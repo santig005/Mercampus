@@ -19,6 +19,38 @@ export function assertAnswered(attempt: { status: string | null }): void {
   }
 }
 
+/** Clerk's codes, to our message in `AuthErrors` (messages/*.json). */
+export const AUTH_ERROR_KEYS: Record<string, string> = {
+  form_password_length_too_short: 'passwordShort',
+  form_password_must_contain_number: 'passwordNumber',
+  form_password_must_contain_special_character: 'passwordSpecial',
+  form_password_must_contain_uppercase: 'passwordUppercase',
+  form_password_must_contain_lowercase: 'passwordLowercase',
+  form_password_not_strong_enough: 'passwordWeak',
+  form_password_pwned: 'passwordExposed',
+  form_password_compromised: 'passwordExposed',
+  form_password_incorrect: 'passwordIncorrect',
+  form_password_validation_failed: 'passwordIncorrect',
+  form_password_or_identifier_incorrect: 'credentialsIncorrect',
+  form_param_format_invalid: 'emailInvalid',
+  form_identifier_exists: 'emailTaken',
+  form_identifier_not_found: 'emailNotFound',
+  form_param_nil: 'missingField',
+  form_code_incorrect: 'codeIncorrect',
+  verification_expired: 'codeExpired',
+  verification_failed: 'codeExpired',
+  client_state_invalid: 'stalePage',
+  session_not_found: 'stalePage',
+  session_exists: 'sessionExists',
+  strategy_for_user_invalid: 'otherProvider',
+  form_conditional_param_value_disallowed: 'otherProviderReset',
+  too_many_requests: 'tooManyAttempts',
+  user_locked: 'tooManyAttempts',
+  captcha_invalid: 'captcha',
+  captcha_unavailable: 'captcha',
+  captcha_missing_token: 'captcha',
+};
+
 /**
  * The text to show for anything thrown by a Clerk call.
  *
@@ -28,12 +60,11 @@ export function assertAnswered(attempt: { status: string | null }): void {
  */
 export function authErrorMessage(
   error: unknown,
-  known: Record<string, string>,
-  t: (key: 'connection' | 'unknown') => string
+  t: (key: string) => string
 ): string {
   const code = authErrorCode(error);
   if (!code) return t('connection');
-  return Object.hasOwn(known, code) ? known[code] : t('unknown');
+  return t(Object.hasOwn(AUTH_ERROR_KEYS, code) ? AUTH_ERROR_KEYS[code] : 'unknown');
 }
 
 // Decodes until nothing changes, so '%252F' cannot hide a slash.
