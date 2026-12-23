@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   // T-134 and T-149 hit this independently: tsconfig.json sets
-  // "jsx": "preserve" for Next's own compiler (SWC), which Vite's own
+  // "jsx" for the Next build ("react-jsx" since Next 16), which Vite's own
   // transform (oxc, in this Vite version) otherwise inherits by
   // auto-discovering tsconfig.json - and leaving JSX unconverted makes every
   // .jsx file fail to parse the moment a test imports one. Overridden here,

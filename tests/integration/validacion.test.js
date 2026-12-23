@@ -46,7 +46,7 @@ describe('validation at the edge', () => {
 
   it('400 with the field detail when the type does not match', async () => {
     const response = await productRoute.PUT(put({ price: 'gratis' }), {
-      params: { id: ids.approvedProduct },
+      params: Promise.resolve({ id: ids.approvedProduct }),
     });
 
     expect(response.status).toBe(400);
@@ -60,7 +60,7 @@ describe('validation at the edge', () => {
   // reads the stored document rather than trusting the status.
   it('accepts a price the way the forms send it, "9.000", and stores 9000', async () => {
     const response = await productRoute.PUT(put({ price: '9.000' }), {
-      params: { id: ids.approvedProduct },
+      params: Promise.resolve({ id: ids.approvedProduct }),
     });
 
     expect(response.status).toBe(200);
@@ -71,7 +71,7 @@ describe('validation at the edge', () => {
   it('400 if the category does not belong to the section, instead of a 500 on save', async () => {
     const response = await productRoute.PUT(
       put({ section: 'antojos', category: ['Tecnología'] }),
-      { params: { id: ids.approvedProduct } }
+      { params: Promise.resolve({ id: ids.approvedProduct }) }
     );
 
     expect(response.status).toBe(400);
@@ -82,7 +82,7 @@ describe('validation at the edge', () => {
 
   it('400 if the name comes empty', async () => {
     const response = await productRoute.PUT(put({ name: '   ' }), {
-      params: { id: ids.approvedProduct },
+      params: Promise.resolve({ id: ids.approvedProduct }),
     });
 
     expect(response.status).toBe(400);
@@ -93,7 +93,7 @@ describe('validation at the edge', () => {
 
     const response = await productRoute.PUT(
       put({ name: 'Arepa', sellerId: ids.pendingSeller }),
-      { params: { id: ids.approvedProduct } }
+      { params: Promise.resolve({ id: ids.approvedProduct }) }
     );
 
     expect(response.status).toBe(200);
@@ -108,7 +108,7 @@ describe('validation at the edge', () => {
 
     const response = await sellerRoute.PUT(
       put({ slogan: 'Nuevo eslogan', approved: true }),
-      { params: { id: ids.approvedSeller } }
+      { params: Promise.resolve({ id: ids.approvedSeller }) }
     );
 
     expect(response.status).toBe(200);
@@ -119,7 +119,7 @@ describe('validation at the edge', () => {
 
   it('400 if the phone number is not numeric', async () => {
     const response = await sellerRoute.PUT(put({ phoneNumber: '300-123' }), {
-      params: { id: ids.approvedSeller },
+      params: Promise.resolve({ id: ids.approvedSeller }),
     });
 
     expect(response.status).toBe(400);
@@ -130,7 +130,7 @@ describe('validation at the edge', () => {
   it('accepts a valid body', async () => {
     const response = await productRoute.PUT(
       put({ name: 'Arepa con todo', price: 9000 }),
-      { params: { id: ids.approvedProduct } }
+      { params: Promise.resolve({ id: ids.approvedProduct }) }
     );
 
     expect(response.status).toBe(200);

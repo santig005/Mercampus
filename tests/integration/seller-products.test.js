@@ -52,7 +52,7 @@ describe('GET /api/products/seller/[id] (T-165)', () => {
 
   const get = (id, query = '') =>
     route.GET(new Request(`http://localhost/api/products/seller/${id}${query}`), {
-      params: { id },
+      params: Promise.resolve({ id }),
     });
 
   it('each product carries the populated seller, like the listing', async () => {

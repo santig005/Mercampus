@@ -179,7 +179,7 @@ describe("seller's phone number · the real payload the form sends", () => {
 
     const response = await sellerByIdRoute.PUT(
       put({ phoneNumber: '(300) 765-4321' }),
-      { params: { id: ids.approvedSeller } }
+      { params: Promise.resolve({ id: ids.approvedSeller }) }
     );
 
     expect(response.status).toBe(200);

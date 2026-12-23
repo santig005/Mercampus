@@ -35,7 +35,7 @@ afterEach(() => {
 describe('GET /api/schedules/[id]', () => {
   const get = id =>
     scheduleByIdRoute.GET(new Request(`http://localhost/api/schedules/${id}`), {
-      params: { id },
+      params: Promise.resolve({ id }),
     });
 
   it('200 with the seller’s schedules on the happy path', async () => {

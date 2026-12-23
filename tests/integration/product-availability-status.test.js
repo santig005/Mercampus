@@ -29,7 +29,7 @@ const listing = async () => {
 const detail = async id =>
   (
     await detailRoute.GET(new Request(`http://localhost/api/products/${id}`), {
-      params: { id },
+      params: Promise.resolve({ id }),
     })
   ).json();
 

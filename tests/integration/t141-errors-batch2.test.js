@@ -73,7 +73,7 @@ describe('PUT /api/sellers/[id]', () => {
         body: JSON.stringify(data),
         headers: { 'content-type': 'application/json' },
       }),
-      { params: { id } }
+      { params: Promise.resolve({ id }) }
     );
 
   it('a forced internal error returns the errorResponse shape, not a crash', async () => {
