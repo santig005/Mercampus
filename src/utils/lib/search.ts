@@ -1,18 +1,26 @@
-// Accent-insensitive regex for the product search (T-24).
+// Word search for the product list (T-24, T-211).
 //
-// Measured against the real database: 6% of product names carry an accent or
-// an n-tilde, and the un-normalised $regex did not find them if the user
-// typed without the accent -- the common case when typing fast on a phone.
+// Regexes and not a Mongo text index: the list searches while the student
+// types, and $text does not match by prefix ("bro" does not find "Brownie").
 //
-// A Mongo text index ($text) was not used: the search runs live from 2
-// characters (SearchBox.jsx, 500ms debounce), and $text does not match by
-// prefix -- tested against real data, "bro" does not find "Brownie de
-// chocolate" until almost the whole word is typed ("browni"). That would
-// have broken search-as-you-type. This regex keeps the substring/prefix
-// behaviour that already existed and only adds accent tolerance -- it does
-// not handle singular/plural, but in a search that fires on every keystroke
-// that case takes care of itself: by the time you have typed "arepas" you
-// already went through "arepa" (singular) on an earlier keystroke.
+// The rules, each word on its own and in any order:
+// - accents and capitals never matter, on either side;
+// - connecting words are ignored, unless nothing else was typed;
+// - a word matches the start of a stored word ("choco" -> "chocolate"), never
+//   its middle ("pan" does not find "empanada");
+// - a plural also matches its singular, but only as a whole word: "papas"
+//   finds "papa" and not "papaya". A singular needs no rule, being the start
+//   of its plural - except "nuez" / "nueces".
+
+const MAX_LENGTH = 100;
+const MAX_WORDS = 8;
+
+// Shorter than this, a singular is no longer a word: "gas" -> "ga".
+const MIN_SINGULAR_LENGTH = 3;
+
+const CONNECTING_WORDS = new Set([
+  'de', 'del', 'la', 'el', 'los', 'las', 'con', 'y', 'en', 'para',
+]);
 
 const ACCENT_VARIANTS: Record<string, string> = {
   a: 'áàäâã',
@@ -21,35 +29,55 @@ const ACCENT_VARIANTS: Record<string, string> = {
   o: 'óòöôõ',
   u: 'úùüû',
   n: 'ñ',
+  c: 'ç',
 };
 
-// The Unicode "Combining Diacritical Marks" range (U+0300 to U+036F): what
-// NFD splits off when it decomposes an accented letter into base letter +
-// accent mark. Built with RegExp(string) rather than a /.../ literal so the
-// escape stays readable text in the file, instead of the combining character
-// itself.
-const COMBINING_DIACRITICS = new RegExp('[\\u0300-\\u036f]', 'g');
+// The accents NFD splits off a letter. A name typed on a Mac may be stored
+// that way, so they are allowed after a letter as well as stripped.
+const COMBINING_MARKS = '\\u0300-\\u036f';
+const COMBINING_DIACRITICS = new RegExp(`[${COMBINING_MARKS}]`, 'g');
 
-const REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/;
+// What a word is made of, for "starts here" and "ends here". Not \b: it takes
+// an accented letter for the end of a word.
+const WORD_CHAR = `[0-9a-zà-öø-ÿ${COMBINING_MARKS}]`;
 
-/**
- * Turns a search term into a RegExp that matches regardless of accents or
- * n-tilde, on either side: whether the user typed them or not, and whether
- * the stored name has them or not.
- */
-export function buildAccentInsensitiveRegex(term: string): RegExp {
-  const base = term
+export const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The words to look for. Empty when the text has no letter or digit. */
+export function searchWords(text: string): string[] {
+  const plain = text
+    .slice(0, MAX_LENGTH)
     .normalize('NFD')
-    .replace(COMBINING_DIACRITICS, '') // strips the diacritics, keeps the base letter
+    .replace(COMBINING_DIACRITICS, '')
     .toLowerCase();
+  const words = [...new Set(plain.match(/[\p{L}\p{N}\p{M}]+/gu) ?? [])];
+  const meaningful = words.filter(word => !CONNECTING_WORDS.has(word));
 
-  const pattern = Array.from(base)
-    .map(char => {
-      const variants = ACCENT_VARIANTS[char];
-      if (variants) return `[${char}${variants}]`;
-      return REGEX_SPECIAL_CHARS.test(char) ? `\\${char}` : char;
-    })
-    .join('');
+  return (meaningful.length > 0 ? meaningful : words).slice(0, MAX_WORDS);
+}
 
-  return new RegExp(pattern, 'i');
+function otherNumber(word: string): string[] {
+  const forms: string[] = [];
+  if (word.endsWith('s')) forms.push(word.slice(0, -1));
+  if (word.endsWith('es')) forms.push(word.slice(0, -2));
+  if (word.endsWith('ces')) forms.push(`${word.slice(0, -3)}z`);
+  if (word.endsWith('z')) forms.push(`${word.slice(0, -1)}ces`);
+  return forms.filter(form => form.length >= MIN_SINGULAR_LENGTH);
+}
+
+const accentInsensitive = (word: string) =>
+  Array.from(word, char => {
+    const variants = ACCENT_VARIANTS[char];
+    return variants ? `[${char}${variants}][${COMBINING_MARKS}]*` : escapeRegex(char);
+  }).join('');
+
+/** Matches a stored text that has `word`, one of searchWords(). */
+export function wordRegex(word: string): RegExp {
+  const wholeWords = otherNumber(word).map(
+    form => `${accentInsensitive(form)}(?!${WORD_CHAR})`
+  );
+  return new RegExp(
+    `(?<!${WORD_CHAR})(?:${[accentInsensitive(word), ...wholeWords].join('|')})`,
+    'i'
+  );
 }
