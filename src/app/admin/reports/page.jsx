@@ -29,8 +29,12 @@ export default function AdminReportsPage() {
   const { session, isLoaded } = useSession();
   const router = useRouter();
   const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // Each press of "Actualizar" is a new request, and so is a new session. Until
+  // the current one has settled, the list is loading.
+  const [refreshes, setRefreshes] = useState(0);
+  const [settled, setSettled] = useState({});
+  const loading = settled.session !== session || settled.refreshes !== refreshes;
+  const error = loading ? null : settled.error;
 
   useEffect(() => {
     if (isLoaded && !session) {
@@ -38,31 +42,34 @@ export default function AdminReportsPage() {
       return;
     }
 
-    if (session) {
-      fetchReports();
-    }
-  }, [session, isLoaded, router]);
+    if (!session) return;
 
-  const fetchReports = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+    let current = true;
+    const fetchReports = async () => {
+      let failure = null;
+      try {
+        const response = await fetch('/api/reports/admin');
+        const data = await response.json();
+        if (!current) return;
 
-      const response = await fetch('/api/reports/admin');
-      const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || 'Error al cargar reportes');
+        }
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Error al cargar reportes');
+        setReports(data.reports || []);
+      } catch (error) {
+        if (!current) return;
+        logger.error('Error fetching reports:', error);
+        failure = error.message;
       }
+      setSettled({ session, refreshes, error: failure });
+    };
 
-      setReports(data.reports || []);
-    } catch (error) {
-      logger.error('Error fetching reports:', error);
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    fetchReports();
+    return () => {
+      current = false;
+    };
+  }, [session, isLoaded, router, refreshes]);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -102,7 +109,7 @@ export default function AdminReportsPage() {
             Reportes abiertos: <span className="font-semibold">{reports.length}</span>
           </div>
           <button
-            onClick={fetchReports}
+            onClick={() => setRefreshes(count => count + 1)}
             className="btn btn-sm btn-outline"
             disabled={loading}
           >

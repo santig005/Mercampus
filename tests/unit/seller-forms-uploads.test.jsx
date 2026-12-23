@@ -140,7 +140,6 @@ const pickPhoto = () =>
   fireEvent.change(document.querySelector('input[type=file]'), {
     target: { files: [new File(['x'], 'photo.jpg', { type: 'image/jpeg' })] },
   });
-const removal = (locale = 'es') => screen.queryByText(MESSAGES[locale].ImageGrid.waitForRemoval);
 const reason = (locale = 'es') => screen.queryByText(MESSAGES[locale].ImageGrid.waitForUpload);
 
 describe.each(Object.entries(FORMS))('%s', (_, form) => {
@@ -217,41 +216,144 @@ it('edit product: a product can still be deleted while a photo uploads', () => {
   expect(screen.getByRole('button', { name: es.EditProductForm.deleteButton }).disabled).toBe(false);
 });
 
-// T-210: the file is deleted before the form knows, so a save in between kept
-// the address of a photo that was gone.
-describe.each(['edit product', 'edit profile'])('%s while a photo is being removed', name => {
-  const form = {
-    'edit product': <EditProductForm product={{ ...PRODUCT, images: [PHOTO, ...PRODUCT.images] }} />,
-    'edit profile': <EditSellerForm checklist={null} />,
-  }[name];
-  const entry = { ...FORMS[name], form, seller: { ...SELLER, logo: PHOTO } };
-  const kept = { 'edit product': PRODUCT.images, 'edit profile': undefined }[name];
-  const removeFirst = () =>
-    fireEvent.click(document.querySelector('[data-remove-photo] button'));
-
-  it('waits, says why, and then saves without it', async () => {
-    show(entry);
-    removeFirst();
-    fireEvent.click(submitButton(entry));
-    fireEvent.submit(submitButton(entry).form);
-    expect(writes()).toEqual([]);
-    expect(submitButton(entry).disabled).toBe(true);
-    expect(removal().closest('[role=status]')).toBeTruthy();
-    expect(reason()).toBeNull();
-
-    await act(async () => answerUpload.resolve(json({})));
-    expect(removal()).toBeNull();
-    fireEvent.click(submitButton(entry));
-    await waitFor(() => expect(writes()).toHaveLength(1));
-    expect(entry.photoIn(writes()[0])).toEqual(kept);
+// T-217: the file goes only once nothing saved points to it.
+describe('a photo taken out of the form', () => {
+  const OLD = 'https://ik.imagekit.io/test/old.jpg';
+  const OTHER = 'https://ik.imagekit.io/test/other.jpg';
+  // In the order they are sent.
+  let requests;
+  let answers;
+  beforeEach(() => {
+    requests = [];
+    answers = { save: async () => json({}), DELETE: async () => json({}) };
+    fetch.mockImplementation(async (url, { method = 'GET', body } = {}) => {
+      if (url === '/api/images' && method === 'POST') return json({ url: PHOTO, fileId: 'new-file' });
+      requests.push([url === '/api/images' ? 'DELETE' : 'save', JSON.parse(body)]);
+      return answers[requests.at(-1)[0]]();
+    });
   });
 
-  it('a removal that fails releases the button', async () => {
-    show(entry, 'en');
+  const edit = images => ({
+    ...FORMS['edit product'],
+    form: <EditProductForm product={{ ...PRODUCT, images }} />,
+  });
+  const profile = logo => ({ ...FORMS['edit profile'], seller: { ...SELLER, logo } });
+  const removeFirst = () => fireEvent.click(document.querySelector('[data-remove-photo] button'));
+  const upload = async () => {
+    const before = document.querySelectorAll('[data-remove-photo]').length;
+    await act(async () => pickPhoto());
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-remove-photo]')).toHaveLength(before + 1)
+    );
+  };
+  const save = form => act(async () => fireEvent.click(submitButton(form)));
+  const deleted = () => requests.filter(([kind]) => kind === 'DELETE').map(([, body]) => body);
+
+  it.each([
+    ['edit product', () => edit([OLD, OTHER]), [OTHER]],
+    ['edit profile', () => profile(OLD), PHOTO],
+  ])('%s: leaving without saving deletes nothing; saving deletes it after', async (name, build, kept) => {
+    const form = build();
+    show(form);
     removeFirst();
-    expect(removal('en')).toBeTruthy();
-    await act(async () => answerUpload.reject(new TypeError('Failed to fetch')));
-    expect(submitButton(entry, 'en').disabled).toBe(false);
-    expect(removal('en')).toBeNull();
+    if (name === 'edit profile') await upload();
+    expect(requests).toEqual([]);
+    expect(submitButton(form).disabled).toBe(false);
+
+    await save(form);
+    expect(requests.map(([kind]) => kind)).toEqual(['save', 'DELETE']);
+    expect(form.photoIn(requests[0][1])).toEqual(kept);
+    expect(deleted()).toEqual([{ url: OLD }]);
+    expect(router.push).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(Object.keys(FORMS))('%s: one uploaded and removed goes at the save, by its id', async name => {
+    const form = name === 'edit product' ? edit([OLD]) : FORMS[name];
+    show(form);
+    await form.fill();
+    await upload();
+    // The last one: the product being edited already has another.
+    fireEvent.click([...document.querySelectorAll('[data-remove-photo] button')].at(-1));
+    expect(requests).toEqual([]);
+    if (name === 'add product') {
+      // A product needs a photo; this one has another address.
+      fetch.mockImplementationOnce(async () => json({ url: OTHER, fileId: 'other-file' }));
+      await upload();
+    }
+    await save(form);
+    expect(deleted()).toEqual([{ url: PHOTO, fileId: 'new-file' }]);
+  });
+
+  it('a save that fails deletes nothing, and the next one that works does', async () => {
+    const form = edit([OLD, OTHER]);
+    answers.save = async () => json({ error: 'x' }, 500);
+    show(form);
+    removeFirst();
+    await save(form);
+    expect(deleted()).toEqual([]);
+    expect(router.push).not.toHaveBeenCalled();
+
+    answers.save = async () => json({});
+    await save(form);
+    expect(deleted()).toEqual([{ url: OLD }]);
+  });
+
+  it.each([
+    ['is refused', async () => json({ error: 'x' }, 403)],
+    ['fails', async () => json({ error: 'x' }, 500)],
+    ['loses the connection', async () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('a delete that %s does not touch the save', async (_, answer) => {
+    const form = edit([OLD, OTHER]);
+    answers.DELETE = answer;
+    show(form);
+    removeFirst();
+    await save(form);
+    expect(deleted()).toHaveLength(1);
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('a photo the product still has is not deleted', async () => {
+    // The same file twice, once with ImageKit's query string.
+    const form = edit([`${OLD}?updatedAt=1`, OLD]);
+    show(form);
+    removeFirst();
+    await save(form);
+    expect(requests.map(([kind]) => kind)).toEqual(['save']);
+  });
+
+  it('a photo removed while the save is on its way is still in the product', async () => {
+    const form = edit([OLD, OTHER]);
+    let finish;
+    answers.save = () => new Promise(resolve => (finish = () => resolve(json({}))));
+    show(form);
+    await save(form);
+    removeFirst();
+    await act(async () => finish());
+    expect(deleted()).toEqual([]);
+  });
+
+  it('a store saved without a logo keeps the one it had, and its file', async () => {
+    const form = profile(OLD);
+    show(form);
+    removeFirst();
+    await save(form);
+    // The API reads a missing logo as "no change".
+    expect(form.photoIn(requests[0][1])).toBeUndefined();
+    expect(deleted()).toEqual([]);
+  });
+
+  it('deleting the product takes along the photos already removed from it', async () => {
+    show(edit([OLD, OTHER]));
+    fetch.mockImplementation(async (url, { body } = {}) => {
+      if (url === '/api/images') requests.push(['DELETE', JSON.parse(body)]);
+      return json({});
+    });
+    removeFirst();
+    fireEvent.click(screen.getByRole('button', { name: es.EditProductForm.deleteButton }));
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: es.EditProductForm.deleteConfirm }))
+    );
+    expect(deleted()).toEqual([{ url: OLD }]);
   });
 });

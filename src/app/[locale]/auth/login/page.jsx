@@ -1,5 +1,6 @@
 import SignInForm from '@/components/auth/register/SignInForm';
 import { setRequestLocale } from 'next-intl/server';
+import { pageTitle } from '@/lib/page-metadata';
 
 // T-81 (auth zone): moved from src/app/auth/login/page.jsx (deleted) -
 // '/auth/login' is a `static` LOCALIZED_ROUTES entry (src/i18n/routing.ts),
@@ -13,6 +14,8 @@ import { setRequestLocale } from 'next-intl/server';
 // bare '/auth/login' (see scripts/e2e.mjs and ROADMAP.md T-81) - that bare
 // path still resolves here via next-intl's middleware rewrite for the
 // default locale, same mechanism every other migrated zone relies on.
+export const generateMetadata = pageTitle('login');
+
 export default async function page({ params, searchParams }) {
   const { locale } = await params;
   setRequestLocale(locale);

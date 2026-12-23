@@ -1,5 +1,6 @@
 import EditSellerForm from '@/components/seller/EditSellerForm';
 import { getProfileChecklist } from '@/server/sellers/getProfileChecklist';
+import { privatePageTitle } from '@/lib/page-metadata';
 
 // T-72. The page is a Server Component now: it reads the profile checklist
 // straight from Mongo (src/server/, no fetch to our own API) and hands it to
@@ -11,6 +12,8 @@ import { getProfileChecklist } from '@/server/sellers/getProfileChecklist';
 // src/app/antojos/sellers/profile/edit/ (deleted). No `params` needed - this
 // stays a Client Component tree, so no setRequestLocale call either;
 // src/app/[locale]/layout.jsx already covers the whole subtree.
+export const generateMetadata = privatePageTitle('profile');
+
 export default async function EditSellerProfilePage() {
   const checklist = await getProfileChecklist();
 

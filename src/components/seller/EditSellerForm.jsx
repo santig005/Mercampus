@@ -1,6 +1,6 @@
 'use client';
 import { logger } from '@/lib/logger';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { updateSeller } from '@/services/sellerService';
@@ -13,6 +13,7 @@ import FormAlert from '@/components/general/FormAlert';
 import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import UploadWaitNote from '@/components/general/UploadWaitNote';
+import { usePhotoCleanup } from '@/utils/hooks/usePhotoCleanup';
 import { useSeller } from '@/context/SellerContext';
 import { useCheckSeller } from '@/context/SellerContext';
 import UniGraphicSelector from '@/components/university/UniGraphicSelector';
@@ -56,6 +57,7 @@ export default function EditSellerForm({ checklist }) {
   const [overrideFailed, setOverrideFailed] = useState(false);
   const router = useRouter();
   const store = useStoreToday();
+  const { noteRemoved, deleteUnused } = usePhotoCleanup();
   const {
     seller: dataSeller,
     setSeller: setDataSeller,
@@ -65,27 +67,26 @@ export default function EditSellerForm({ checklist }) {
     'sellerApproved',
     '/antojos/sellers/approving'
   );
-  useEffect(() => {
-    if (!sellerLoading) {
-      if (dataSeller) {
-        // T-198: a switch saves on its own and changes the shared seller, which
-        // lands here. Take only what the switches own, or it would throw away
-        // whatever is typed and not saved yet.
-        setSeller(current =>
-          current && current._id === dataSeller._id
-            ? {
-                ...current,
-                paused: dataSeller.paused,
-                closedUntil: dataSeller.closedUntil,
-                availabilityOverrideUntil: dataSeller.availabilityOverrideUntil,
-              }
-            : dataSeller
-        );
-        setSellerPaused(Boolean(dataSeller.paused));
-        setOverrideUntil(dataSeller.availabilityOverrideUntil ?? null);
-      }
-    }
-  }, [dataSeller, sellerLoading]);
+  // Adjusted during render, as SellerProvider does with the server's data.
+  const [syncedSeller, setSyncedSeller] = useState(null);
+  if (!sellerLoading && dataSeller && dataSeller !== syncedSeller) {
+    setSyncedSeller(dataSeller);
+    // T-198: a switch saves on its own and changes the shared seller, which
+    // lands here. Take only what the switches own, or it would throw away
+    // whatever is typed and not saved yet.
+    setSeller(current =>
+      current && current._id === dataSeller._id
+        ? {
+            ...current,
+            paused: dataSeller.paused,
+            closedUntil: dataSeller.closedUntil,
+            availabilityOverrideUntil: dataSeller.availabilityOverrideUntil,
+          }
+        : dataSeller
+    );
+    setSellerPaused(Boolean(dataSeller.paused));
+    setOverrideUntil(dataSeller.availabilityOverrideUntil ?? null);
+  }
 
   // T-198: from the current state, not this render's - a photo upload keeps an
   // old handler alive for seconds while the seller types.
@@ -103,7 +104,10 @@ export default function EditSellerForm({ checklist }) {
       // Not the opening: it has its own buttons, and one kept by a page open for
       // a while would reopen a store closed for today since then (T-218).
       await updateSeller(seller._id, { ...seller, availabilityOverrideUntil: undefined });
-      setDataSeller(seller);
+      // Without a logo the API keeps the one the store had.
+      const logo = seller.logo ?? dataSeller.logo;
+      deleteUnused([logo]);
+      setDataSeller({ ...seller, logo });
       router.push(localizedHref(APP_HOME, locale));
     } catch (error) {
       setError(t('updateError'));
@@ -181,6 +185,8 @@ export default function EditSellerForm({ checklist }) {
   };
 
   const handleSetOverride = hours =>
+    // Only runs on a click, never while rendering.
+    // eslint-disable-next-line react-hooks/purity
     saveOverride(new Date(Date.now() + hours * 60 * 60 * 1000).toISOString());
 
   const handleClearOverride = () => saveOverride(null);
@@ -346,6 +352,7 @@ export default function EditSellerForm({ checklist }) {
               <ImageGrid
                 initialImages={seller.logo ? [seller.logo] : []}
                 onUpdateImages={handleImagesUpdate}
+                onRemoveImage={noteRemoved}
                 nameFolder='sellerlogos'
                 title={t('logoTitle')}
                 maxImages={1}

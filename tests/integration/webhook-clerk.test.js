@@ -55,7 +55,7 @@ beforeAll(async () => {
   process.env.MONGO_URI = await startTestDb();
   process.env.WEBHOOK_SECRET = WEBHOOK_SECRET;
 
-  webhookRoute = await import('@/app/api/webhooks/route.js');
+  webhookRoute = await import('@/app/api/webhooks/route');
   ({ User } = await import('@/utils/models/userSchema'));
 }, 120_000);
 

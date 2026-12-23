@@ -1,16 +1,12 @@
-'use client';
 import Schedule from '@/components/seller/Schedule';
+import { privatePageTitle } from '@/lib/page-metadata';
 
-// T-81 (seller profile/schedule zone): moved from
-// src/app/antojos/sellers/schedules/ (deleted). Still a Client Component -
-// no `params`; src/app/[locale]/layout.jsx already calls setRequestLocale
-// for the whole subtree.
-const ScheduleRegister = () => {
+export const generateMetadata = privatePageTitle('schedules');
+
+export default function page() {
   return (
     <div>
       <Schedule />
     </div>
   );
-};
-
-export default ScheduleRegister;
+}

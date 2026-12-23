@@ -32,7 +32,7 @@ export default function TableSchema({ schedules }) {
           SellerModal, asi que tiene que seguirle el mismo tono. */}
       <table className='table table-zebra text-nowrap bg-primary dark:bg-base-100'>
         {/* Head */}
-        <thead>
+        <thead className='text-base-content/70'>
           <tr>
             <th>{t('dayHeader')}</th>
             <th>{t('startTimeHeader')}</th>
