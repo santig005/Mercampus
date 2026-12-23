@@ -1,6 +1,4 @@
-import { existsSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import sharp from 'sharp';
 
 import { revealOnScroll, serveLocalImages, settle } from './settle.js';
 
@@ -10,27 +8,8 @@ import { revealOnScroll, serveLocalImages, settle } from './settle.js';
 const PRODUCT_ID = process.env.E2E_PRODUCT_ID;
 const SELLER_ID = process.env.E2E_SELLER_ID;
 
-// TEMPORARY - reverted in the next commit.
-const measure = async (page, file, options) => {
-  const baseline = `${__dirname}/baselines/${file}`;
-  if (!existsSync(baseline)) return;
-  const raw = input => sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const now = await raw(await page.screenshot({ animations: 'disabled', ...options }));
-  const old = await raw(baseline);
-  let count = 0, max = 0, box = [1e9, 1e9, 0, 0];
-  for (let i = 0; i < now.data.length; i += 3) {
-    const delta = Math.max(...[0, 1, 2].map(c => Math.abs(now.data[i + c] - old.data[i + c])));
-    if (!delta) continue;
-    const x = (i / 3) % now.info.width, y = Math.floor(i / 3 / now.info.width);
-    count += 1; max = Math.max(max, delta);
-    box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)];
-  }
-  console.log(`MEASURE ${file} pixels=${count} maxDelta=${max} box=${count ? box : '-'}`);
-};
-
 const photograph = async (page, name, options) => {
   await settle(page);
-  await measure(page, `${name}-${test.info().project.name}.png`, options);
   // Soft, so a test with two photographs reports both.
   await expect
     .soft(page)
