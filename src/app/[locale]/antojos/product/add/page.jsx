@@ -10,10 +10,13 @@ import InputFields from '@/components/auth/register/InputFields';
 import FormErrorModal from '@/components/modals/FormErrorModal';
 import Loading from '@/components/general/Loading';
 import { useCheckSeller } from '@/context/SellerContext';
+import RequiredMark from '@/components/general/RequiredMark';
+import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import Select from 'react-select';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
 import { APP_HOME } from '@/lib/app-home';
+import { labelFields, missingProductFields } from '@/lib/form-errors';
 
 // T-81 (seller products): moved from src/app/antojos/product/add/ (deleted).
 // Still a Client Component - it is a form with state - so it takes no
@@ -31,6 +34,7 @@ const AddProduct = () => {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('AddProductPage');
+  const tErrors = useTranslations('FormErrors');
   const { checkedSeller } = useCheckSeller(
     'sellerApproved',
     '/antojos/sellers/approving'
@@ -53,6 +57,15 @@ const AddProduct = () => {
   // read only `.message` and show the generic "Datos inválidos", which is
   // why a price-format bug looked like an opaque error for ten days (T-115).
   const [fieldErrors, setFieldErrors] = useState([]);
+
+  const fieldLabels = {
+    name: t('nameLabel'),
+    section: t('sectionLabel'),
+    category: t('categoryLabel'),
+    price: t('priceLabel'),
+    description: t('descriptionLabel'),
+    images: t('imagesTitle'),
+  };
 
   const closeErrorModal = () => {
     setErrorCode('');
@@ -86,14 +99,26 @@ const AddProduct = () => {
 
   const handleChange = e => {
     const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === 'checkbox' ? checked : value,
-    });
+    const newValue = type === 'checkbox' ? checked : value;
+    // T-198: from the current state, not this render's - a photo upload keeps
+    // an old handler alive for seconds while the seller types.
+    setFormData(prev => ({ ...prev, [name]: newValue }));
   };
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (loading) return;
+
+    const missing = missingProductFields(formData).map(field => ({
+      field,
+      message: tErrors(field),
+    }));
+    if (missing.length > 0) {
+      setErrorCode(tErrors('checkFields'));
+      setFieldErrors(labelFields(missing, fieldLabels));
+      return;
+    }
+
     setLoading(true);
 
     // Prepare product data
@@ -117,11 +142,14 @@ const AddProduct = () => {
 
       if (response.ok) {
         router.push(localizedHref(APP_HOME, locale));
+        // Stays busy: the form is still on screen while the next page loads,
+        // and a second click there would create it twice.
+        return;
       } else {
         const errorData = await response.json();
         logger.error('Error:', errorData.message);
         setErrorCode(errorData.message);
-        setFieldErrors(Array.isArray(errorData.fields) ? errorData.fields : []);
+        setFieldErrors(labelFields(errorData.fields, fieldLabels));
       }
     } catch (error) {
       logger.error('Network Error:', error);
@@ -131,7 +159,7 @@ const AddProduct = () => {
   };
 
   const handleImagesUpdate = updatedImages => {
-    setFormData({ ...formData, images: updatedImages });
+    setFormData(prev => ({ ...prev, images: updatedImages }));
   };
 
   return (
@@ -163,8 +191,9 @@ const AddProduct = () => {
         </div>
         <div className='h-3/4 bg-[#393939]'>
           <div className='bg-base-100 text-base-content rounded-t-3xl h-max w-full absolute px-6 pt-6 pb-16'>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
               <div className='flex flex-col gap-7'>
+                <p className='text-sm'>{tErrors('requiredHint')}</p>
                 <InputFields
                   title={t('nameLabel')}
                   type='text'
@@ -173,6 +202,7 @@ const AddProduct = () => {
                   onChange={handleChange}
                   name='name'
                   required
+                  markRequired
                 />
 
                 <div>
@@ -190,11 +220,11 @@ const AddProduct = () => {
                       label: formData.section === 'antojos' ? t('sectionAntojos') : t('sectionMarketplace')
                     }}
                     onChange={(selectedOption) => {
-                      setFormData({
-                        ...formData,
+                      setFormData(prev => ({
+                        ...prev,
                         section: selectedOption.value,
                         category: [] // Clear the categories when the section changes
-                      });
+                      }));
                     }}
                     className='basic-multi-select w-full'
                     classNamePrefix='Selecciona'
@@ -204,7 +234,7 @@ const AddProduct = () => {
                 </div>
 
                 <div>
-                  <label>{t('categoryLabel')}</label>
+                  <label>{t('categoryLabel')}</label> <RequiredMark />
                   <Select
                     isMulti
                     name='category'
@@ -226,6 +256,7 @@ const AddProduct = () => {
                   value={formData.price}
                   onChange={handleChange}
                   required
+                  markRequired
                 />
                 <InputFields
                   title={t('descriptionLabel')}
@@ -234,27 +265,21 @@ const AddProduct = () => {
                   value={formData.description}
                   onChange={handleChange}
                   name='description'
+                  required
+                  markRequired
                 />
                 <div>
                   <ImageGrid
                     initialImages={formData.images}
                     onUpdateImages={handleImagesUpdate}
                     nameFolder='products'
-                    title={t('imagesTitle')}
+                    title={<>{t('imagesTitle')} <RequiredMark /></>}
                     maxImages={5}
                   />
                 </div>
-                <button
-                  type='submit'
-                  className='btn btn-primary w-full'
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <span className='loading loading-infinity loading-lg'></span>
-                  ) : (
-                    t('submit')
-                  )}
-                </button>
+                <SubmitButton className='btn-primary w-full' busy={loading}>
+                  {t('submit')}
+                </SubmitButton>
               </div>
             </form>
           </div>

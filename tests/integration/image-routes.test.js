@@ -205,6 +205,42 @@ describe('T-116 · image routes', () => {
     });
   });
 
+  describe('POST: size limit (T-197)', () => {
+    const MAX_BYTES = 4 * 1024 * 1024; // what ImageGrid sends at most
+    const send = bytes => {
+      const form = new FormData();
+      form.append('file', new File([bytes], 'grande.png', { type: 'image/png' }));
+      form.append('folder', 'products');
+      return imagesRoute.POST(
+        new Request('http://localhost/api/images', { method: 'POST', body: form })
+      );
+    };
+    // Decoders ignore what follows a PNG's last chunk, so this is still valid.
+    const pngOf = size => Buffer.concat([png, Buffer.alloc(size - png.length)]);
+
+    it('413 one byte over, naming the limit, and nothing is uploaded', async () => {
+      signInAs(BUYER);
+
+      const response = await send(pngOf(MAX_BYTES + 1));
+
+      expect(response.status).toBe(413);
+      expect((await response.json()).error).toContain('4 MB');
+      expect(media.files).toHaveLength(2);
+    });
+
+    it('is checked before decoding: too big and not an image is 413, not 400', async () => {
+      signInAs(BUYER);
+
+      expect((await send(Buffer.alloc(MAX_BYTES + 1))).status).toBe(413);
+    });
+
+    it('201 at exactly the limit', async () => {
+      signInAs(BUYER);
+
+      expect((await send(pngOf(MAX_BYTES))).status).toBe(201);
+    });
+  });
+
   it('POST keeps a portrait phone photo upright (T-193)', async () => {
     signInAs(BUYER);
     // How a phone stores it: lying down, plus "turn me" in the EXIF.

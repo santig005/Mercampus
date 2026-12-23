@@ -1,6 +1,7 @@
 import { compressImageForUpload } from '@/lib/compressImageForUpload';
 import { logger } from '@/lib/logger';
 import { useTranslations } from 'next-intl';
+import SubmitButton from '@/components/general/SubmitButton';
 import React, { useRef, useState } from 'react';
 
 export default function ImageGrid({
@@ -15,6 +16,7 @@ export default function ImageGrid({
   const t = useTranslations('ImageGrid');
   const [images, setImages] = useState(initialImages || []);
   const [loading, setLoading] = useState(false);
+  const [removingIndex, setRemovingIndex] = useState(null);
   // T-116b: the fileId each upload in this session returned, keyed by URL, and
   // sent on delete - ImageKit's search lags an upload by several seconds, so a
   // photo removed right after picking it would otherwise answer 404 and stay
@@ -82,6 +84,8 @@ export default function ImageGrid({
   };
 
   const handleRemoveImage = async (index) => {
+    if (removingIndex !== null || loading) return;
+    setRemovingIndex(index);
     const imageUrl = images[index];
     logger.debug('imageUrl', imageUrl);
     try {
@@ -116,6 +120,8 @@ export default function ImageGrid({
     } catch (error) {
       logger.error('Error eliminando imagen:', error);
       alert(t('deleteFailed'));
+    } finally {
+      setRemovingIndex(null);
     }
   };
 
@@ -126,26 +132,31 @@ export default function ImageGrid({
         {images.map((image, index) => (
           <div
             key={index}
-            className='relative w-32 h-32 border rounded-md overflow-hidden'
+            className='relative w-full max-w-32 aspect-square border rounded-md overflow-hidden'
           >
             <img
               src={image}
               alt={t('imageAlt', { index: index + 1 })}
               className='w-full h-full object-cover'
             />
-            <button
-              type='button'
-              className='absolute top-1 right-1 bg-red-500 text-white w-6 h-6 flex items-center justify-center rounded-full hover:bg-red-600 transition'
-              onClick={() => handleRemoveImage(index)}
-            >
-              ✕
-            </button>
+            {/* 6px from the corner: the box clips the button's 44px touch area. */}
+            <div className='absolute top-1.5 right-1.5'>
+              <SubmitButton
+                type='button'
+                className='btn-danger btn-circle btn-sm'
+                onClick={() => handleRemoveImage(index)}
+                busy={removingIndex === index}
+                disabled={loading || removingIndex !== null}
+              >
+                ✕
+              </SubmitButton>
+            </div>
           </div>
         ))}
 
         {/* Botón para agregar imagen */}
         {images.length < maxImages && (
-          <div className='w-32 h-32 border-2 border-dashed border-base-300 flex items-center justify-center rounded-md'>
+          <div className='w-full max-w-32 aspect-square border-2 border-dashed border-base-300 flex items-center justify-center rounded-md'>
             {loading ? (
               <p className='text-sm text-gray-500 dark:text-base-content/70'>{t('uploading')}</p>
             ) : (
@@ -158,6 +169,7 @@ export default function ImageGrid({
                   className='hidden'
                   accept='image/*'
                   onChange={handleAddImage}
+                  disabled={removingIndex !== null}
                 />
               </label>
             )}

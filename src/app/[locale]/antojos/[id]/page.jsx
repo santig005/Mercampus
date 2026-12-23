@@ -2,6 +2,7 @@ import ProductPage from '@/components/products/ProductPage'
 import React from 'react'
 import { notFound } from 'next/navigation'
 import { getProductForMetadata } from '@/server/products/getProductForMetadata'
+import { getProductForPage } from '@/server/products/getPublicProduct'
 import { buildProductMetadata } from '@/lib/metadata'
 import { buildProductJsonLd, serializeJsonLd } from '@/lib/structured-data'
 
@@ -35,8 +36,9 @@ export async function generateMetadata({ params }) {
 // running first.
 export default async function page({ params }) {
   const { id } = await params;
-  const product = await getProductForMetadata(id);
+  const product = await getProductForPage(id);
   if (!product) notFound();
+  const preview = await getProductForMetadata(id);
 
   return (
     <>
@@ -44,9 +46,9 @@ export default async function page({ params }) {
           for what it does and does not emit (no `availability`). */}
       <script
         type='application/ld+json'
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildProductJsonLd(id, product)) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildProductJsonLd(id, preview)) }}
       />
-      <ProductPage id={id}/>
+      <ProductPage product={product}/>
     </>
   )
 }

@@ -9,6 +9,8 @@ import { useRouter } from 'next/navigation';
 import Loading from '@/components/general/Loading';
 import ToggleSwitch from '@/components/availability/ToggleSwitch';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
+import FormAlert from '@/components/general/FormAlert';
+import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import { useSeller } from '@/context/SellerContext';
 import { useCheckSeller } from '@/context/SellerContext';
@@ -16,6 +18,7 @@ import UniGraphicSelector from '@/components/university/UniGraphicSelector';
 import ProfileChecklist from '@/components/seller/ProfileChecklist';
 import { MAX_AVAILABILITY_OVERRIDE_HOURS } from '@/lib/validators/seller';
 import { APP_HOME } from '@/lib/app-home';
+import { labelFields } from '@/lib/form-errors';
 
 // T-83: preset durations for "open right now" - short enough that a seller
 // who forgets to cancel it isn't stuck marked open for long, and all within
@@ -42,6 +45,11 @@ export default function EditSellerForm({ checklist }) {
   const [seller, setSeller] = useState(null);
 
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [savingAvailability, setSavingAvailability] = useState(false);
+  const [availabilityFailed, setAvailabilityFailed] = useState(false);
+  const [savingOverride, setSavingOverride] = useState(false);
   const router = useRouter();
   const {
     seller: dataSeller,
@@ -55,7 +63,19 @@ export default function EditSellerForm({ checklist }) {
   useEffect(() => {
     if (!sellerLoading) {
       if (dataSeller) {
-        setSeller(dataSeller);
+        // T-198: a switch saves on its own and changes the shared seller, which
+        // lands here. Take only what the switches own, or it would throw away
+        // whatever is typed and not saved yet.
+        setSeller(current =>
+          current && current._id === dataSeller._id
+            ? {
+                ...current,
+                availability: dataSeller.availability,
+                paused: dataSeller.paused,
+                availabilityOverrideUntil: dataSeller.availabilityOverrideUntil,
+              }
+            : dataSeller
+        );
         setSellerAvailability(dataSeller.availability);
         setSellerPaused(Boolean(dataSeller.paused));
         setOverrideUntil(dataSeller.availabilityOverrideUntil ?? null);
@@ -63,50 +83,75 @@ export default function EditSellerForm({ checklist }) {
     }
   }, [dataSeller, sellerLoading]);
 
+  // T-198: from the current state, not this render's - a photo upload keeps an
+  // old handler alive for seconds while the seller types.
+  const setField = (name, value) =>
+    setSeller(prev => ({ ...prev, [name]: value }));
+
   // T-112b: no getToken() before each write any more - updateSeller is a
   // relative browser fetch and Clerk's session cookie identifies the caller.
   const handleSubmit = async e => {
     e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError(null);
     try {
       await updateSeller(seller._id, seller);
       setDataSeller(seller);
       router.push(localizedHref(APP_HOME, locale));
     } catch (error) {
       setError(t('updateError'));
+      setFieldErrors(
+        labelFields(error?.body?.fields, {
+          businessName: t('nameLabel'),
+          university: t('universityLabel'),
+          slogan: t('sloganLabel'),
+          description: t('descriptionLabel'),
+          instagramUser: t('instagramLabel'),
+          phoneNumber: t('phoneLabel'),
+          logo: t('logoTitle'),
+        })
+      );
+      setSaving(false);
       logger.error(error);
     }
   };
   const handleImagesUpdate = updatedImages => {
-    setSeller({ ...seller, logo: updatedImages[0] });
+    setField('logo', updatedImages[0]);
   };
 
+  // Shown at once and put back in the catch: updateSeller throws on a non-2xx.
   const handleSellerAvailability = async () => {
+    if (savingAvailability) return;
+    const next = !sellerAvailability;
+    const applyAvailability = availability => {
+      setSellerAvailability(availability);
+      setField('availability', availability);
+      setDataSeller(prev => ({ ...prev, availability }));
+    };
+
+    setSavingAvailability(true);
+    setAvailabilityFailed(false);
+    applyAvailability(next);
     try {
-      setSellerAvailability(!sellerAvailability);
-      setDataSeller({ ...seller, availability: !sellerAvailability });
-      const updatedSeller = await updateSeller(seller._id, {
-        availability: !sellerAvailability,
-      });
-      //if the request is not successful, correct the availability
-      if (!updatedSeller) {
-        setDataSeller({ ...seller, availability: !sellerAvailability });
-        setSellerAvailability(!sellerAvailability);
-      }
+      await updateSeller(seller._id, { availability: next });
     } catch (error) {
+      applyAvailability(!next);
+      setAvailabilityFailed(true);
       logger.error('Error updating seller availability:', error);
     }
+    setSavingAvailability(false);
   };
-  // Optimistic like the availability toggle above, but it rolls back on the
-  // catch: updateSeller throws on a non-2xx instead of returning a falsy
-  // value, so checking the return (as handleSellerAvailability does) never
-  // catches a failed write. Keeps `seller` in sync too, or the next full-form
-  // submit would send back the pre-toggle value.
+
+  // Optimistic with a rollback, like the availability switch above. Keeps
+  // `seller` in sync too, or the next full-form submit would send back the
+  // pre-toggle value.
   const handleSellerPaused = async () => {
     const next = !sellerPaused;
     const applyPaused = paused => {
       setSellerPaused(paused);
-      setSeller(current => ({ ...current, paused }));
-      setDataSeller({ ...seller, paused });
+      setField('paused', paused);
+      setDataSeller(prev => ({ ...prev, paused }));
     };
 
     applyPaused(next);
@@ -124,11 +169,13 @@ export default function EditSellerForm({ checklist }) {
   // actually done for the day.
   const applyOverride = until => {
     setOverrideUntil(until);
-    setSeller(current => ({ ...current, availabilityOverrideUntil: until }));
-    setDataSeller({ ...seller, availabilityOverrideUntil: until });
+    setField('availabilityOverrideUntil', until);
+    setDataSeller(prev => ({ ...prev, availabilityOverrideUntil: until }));
   };
 
   const handleSetOverride = async hours => {
+    if (savingOverride) return;
+    setSavingOverride(true);
     const previous = overrideUntil;
     const until = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
 
@@ -139,9 +186,12 @@ export default function EditSellerForm({ checklist }) {
       applyOverride(previous);
       logger.error('Error setting extraordinary availability:', error);
     }
+    setSavingOverride(false);
   };
 
   const handleClearOverride = async () => {
+    if (savingOverride) return;
+    setSavingOverride(true);
     const previous = overrideUntil;
 
     applyOverride(null);
@@ -151,12 +201,12 @@ export default function EditSellerForm({ checklist }) {
       applyOverride(previous);
       logger.error('Error clearing extraordinary availability:', error);
     }
+    setSavingOverride(false);
   };
 
   const overrideActive = Boolean(overrideUntil) && new Date(overrideUntil) > new Date();
 
   if (!checkedSeller || !seller) return <Loading />;
-  if (error) return <p>{error}</p>;
 
   return (
     <div className='flex flex-col h-dvh relative'>
@@ -174,19 +224,27 @@ export default function EditSellerForm({ checklist }) {
       </div>
       <div className='h-3/4 bg-[#393939]'>
         <div className='bg-base-100 text-base-content rounded-t-3xl h-max w-full absolute px-6 pt-6 pb-16'>
+          {error && <FormAlert message={error} fields={fieldErrors} />}
           <form onSubmit={handleSubmit}>
             <div className='flex flex-col gap-7'>
               <ProfileChecklist checklist={checklist} />
 
-              <div className='flex justify-between items-center gap-4 p-2 bg-base-100 rounded shadow-md'>
-                <div>
-                  <h3>{t('availabilityHeading')}</h3>
-                  <AvailabilityBadge availability={sellerAvailability} />
+              <div className='flex flex-col gap-2 p-2 bg-base-100 rounded shadow-md'>
+                <div className='flex justify-between items-center gap-4'>
+                  <div>
+                    <h3>{t('availabilityHeading')}</h3>
+                    <AvailabilityBadge availability={sellerAvailability} />
+                  </div>
+                  <ToggleSwitch
+                    isOn={sellerAvailability}
+                    onToggle={() => handleSellerAvailability()}
+                  />
                 </div>
-                <ToggleSwitch
-                  isOn={sellerAvailability}
-                  onToggle={() => handleSellerAvailability()}
-                />
+                {availabilityFailed && (
+                  <p role='alert' className='alert alert-error p-3 text-sm text-left'>
+                    {t('availabilityError')}
+                  </p>
+                )}
               </div>
 
               {/* T-71. Separate from the availability row above on purpose:
@@ -237,25 +295,27 @@ export default function EditSellerForm({ checklist }) {
                         ),
                       })}
                     </p>
-                    <button
+                    <SubmitButton
                       type='button'
-                      className='btn btn-sm'
+                      className='btn-sm'
                       onClick={handleClearOverride}
+                      busy={savingOverride}
                     >
                       {t('cancel')}
-                    </button>
+                    </SubmitButton>
                   </div>
                 ) : (
                   <div className='flex gap-2'>
                     {OVERRIDE_PRESET_HOURS.map(hours => (
-                      <button
+                      <SubmitButton
                         key={hours}
                         type='button'
-                        className='btn btn-sm'
+                        className='btn-sm'
                         onClick={() => handleSetOverride(hours)}
+                        busy={savingOverride}
                       >
                         {t('openForHours', { hours })}
-                      </button>
+                      </SubmitButton>
                     ))}
                   </div>
                 )}
@@ -266,9 +326,7 @@ export default function EditSellerForm({ checklist }) {
                 type='text'
                 placeholder={t('namePlaceholder')}
                 value={seller.businessName || ''}
-                onChange={e =>
-                  setSeller({ ...seller, businessName: e.target.value })
-                }
+                onChange={e => setField('businessName', e.target.value)}
                 name='businessName'
                 required
               />
@@ -276,7 +334,7 @@ export default function EditSellerForm({ checklist }) {
                 <label>{t('universityLabel')}</label>
                 <UniGraphicSelector
                   value={seller.university}
-                  onUniversityChange={(selected) => setSeller({ ...seller, university: selected })}
+                  onUniversityChange={selected => setField('university', selected)}
                 />
               </div>
 
@@ -285,7 +343,7 @@ export default function EditSellerForm({ checklist }) {
                 type='text'
                 placeholder={t('sloganPlaceholder')}
                 value={seller.slogan || ''}
-                onChange={e => setSeller({ ...seller, slogan: e.target.value })}
+                onChange={e => setField('slogan', e.target.value)}
                 name='slogan'
               />
 
@@ -295,9 +353,7 @@ export default function EditSellerForm({ checklist }) {
                 name='description'
                 placeholder={t('descriptionPlaceholder')}
                 value={seller.description || ''}
-                onChange={e =>
-                  setSeller({ ...seller, description: e.target.value })
-                }
+                onChange={e => setField('description', e.target.value)}
               />
 
               <InputFields
@@ -305,9 +361,7 @@ export default function EditSellerForm({ checklist }) {
                 type='text'
                 placeholder={t('instagramPlaceholder')}
                 value={seller.instagramUser || ''}
-                onChange={e =>
-                  setSeller({ ...seller, instagramUser: e.target.value })
-                }
+                onChange={e => setField('instagramUser', e.target.value)}
                 name='instagramUser'
               />
 
@@ -316,9 +370,7 @@ export default function EditSellerForm({ checklist }) {
                 type='tel'
                 placeholder={t('phonePlaceholder')}
                 value={seller.phoneNumber || ''}
-                onChange={e =>
-                  setSeller({ ...seller, phoneNumber: e.target.value })
-                }
+                onChange={e => setField('phoneNumber', e.target.value)}
                 name='phoneNumber'
                 required
               />
@@ -332,9 +384,9 @@ export default function EditSellerForm({ checklist }) {
               />
 
               <div className='flex justify-end'>
-                <button type='submit' className='btn btn-primary'>
+                <SubmitButton className='btn-primary' busy={saving}>
                   {t('saveButton')}
-                </button>
+                </SubmitButton>
               </div>
             </div>
           </form>

@@ -388,7 +388,7 @@ product listing, the seller listing and the sitemap
 ## 6. Delivery pipeline
 
 Most changes here are written by AI agents. The pipeline is built so that they
-can move quickly up to a line only a human crosses.
+can move quickly up to a line only a human opens.
 
 ```mermaid
 flowchart TB
@@ -402,25 +402,27 @@ flowchart TB
 
   subgraph people["A person decides"]
     direction LR
-    review{{"Reviews<br/>the batch"}} --> dev["develop"] --> release{{"Releases"}} --> main["main"] --> prod(["Vercel<br/>production"])
+    review{{"Approves<br/>the batch"}} --> dev["develop"] --> release{{"Approves<br/>the release"}} --> main["main"] --> prod(["Vercel<br/>production"])
   end
 
   agents ==>|"promotion pull request"| people
 ```
 
 **What to notice:** the line between the two boxes. An agent may merge its own pull request
-into `agent/develop`, but the promotions to `develop` and `main` are opened as
-separate pull requests and merged by a person.
+into `agent/develop`, but the promotions to `develop` and `main` are separate pull
+requests. A person merges them, or explicitly tells the agent to.
 
 - **`quality`** runs lint, a dead-code check, type checking, tests and a build:
   the same `npm run verify` as on a laptop. **`e2e`** (Playwright) and
   **`lighthouse`** (performance and accessibility budgets) run as separate jobs.
+- **`visual`** compares screenshots of the public pages with the committed ones,
+  at zero tolerance ([how it works](../../tests/visual/README.md)).
 - `develop` and `main` are protected and require `quality`, for administrators
   too. On `agent/develop` the same rule is a written instruction in
   [`CLAUDE.md`](../../CLAUDE.md), not a GitHub setting.
 - Every branch gets a Vercel preview against the development database.
 - Scheduled workflows only run from `main`, so a new one does nothing until it
-  has passed both human steps.
+  has passed both promotions.
 
 ## 7. Known gaps
 
@@ -428,7 +430,6 @@ What a reviewer would find anyway:
 
 | Gap | Consequence | Entry |
 |---|---|---|
-| Listings load from the browser | The server's HTML has the page but not the products; they need an extra round trip | T-31 |
 | Nothing creates an `Order`, and the WhatsApp click is only an analytics event | The seller panel has nothing to show, and the product's one conversion is not in our data | T-40, T-144 |
 | One Clerk instance and one ImageKit account for every environment | Development and production share accounts and photos | T-64, T-118 |
 | Production runs on a Clerk *development* instance | A production instance requires a domain the project no longer owns | T-64 |
