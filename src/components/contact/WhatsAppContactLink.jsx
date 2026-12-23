@@ -1,0 +1,40 @@
+'use client';
+
+import { sendGAEvent } from '@next/third-parties/google';
+
+// T-144: the only way to build a "contact by WhatsApp" link to a seller, so no
+// screen can forget to count it. A plain <a>: the browser opens WhatsApp by
+// itself, also before this code has loaded.
+//
+// `product` is left out when the contact comes from a store.
+export default function WhatsAppContactLink({ seller, product, message, children, ...anchorProps }) {
+  const handleClick = () => {
+    if (product) {
+      sendGAEvent('event', 'click_whatsapp_product', {
+        action: 'Clicked WhatsApp Link',
+        product_name: product.name,
+        product_id: product._id,
+        seller_name: seller?.businessName,
+      });
+    } else {
+      sendGAEvent('event', 'click_whatsapp_seller', {
+        action: 'Clicked WhatsApp Link',
+        seller_name: seller?.businessName,
+        seller_id: seller?._id,
+      });
+    }
+  };
+
+  return (
+    <a
+      target='_blank'
+      {...anchorProps}
+      href={`https://wa.me/+57${encodeURIComponent(
+        seller?.phoneNumber || ''
+      )}?text=${encodeURIComponent(message)}`}
+      onClick={handleClick}
+    >
+      {children}
+    </a>
+  );
+}

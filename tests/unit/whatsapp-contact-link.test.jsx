@@ -1,0 +1,146 @@
+// @vitest-environment jsdom
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import messages from '../../messages/es.json';
+import ProductModal from '@/components/products/ProductModal';
+import ProductPage from '@/components/products/ProductPage';
+import SellerModal from '@/components/seller/index/SellerModal';
+import SellerPage from '@/components/seller/SellerPage';
+
+const { sendGAEvent } = vi.hoisted(() => ({ sendGAEvent: vi.fn() }));
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
+vi.mock('@/components/Carousel', () => ({ default: () => null }));
+vi.mock('@/components/modals/ModalStack', () => ({
+  useModalStack: () => ({ openSeller: vi.fn() }),
+}));
+vi.mock('@/components/products/share/ShareButton', () => ({ default: () => null }));
+vi.mock('@/components/reports/ReportDialog', () => ({ default: () => null }));
+vi.mock('@/components/seller/SellerProductsBySection', () => ({ default: () => null }));
+
+const seller = {
+  _id: '64b7f0c2a1b2c3d4e5f60718',
+  businessName: 'Arepas El Parche',
+  phoneNumber: 3001234567,
+  schedules: [],
+};
+const product = {
+  _id: '64b7f0c2a1b2c3d4e5f60799',
+  name: 'Arepa de queso',
+  price: 6000,
+  description: 'Con queso',
+  images: [],
+  schedules: [],
+  sellerId: seller,
+};
+
+const PRODUCT_LINK = 'Contactar a Arepas El Parche por WhatsApp';
+const PRODUCT_TEXT =
+  'Hola Arepas El Parche, te vi en Mercampus. Estoy interesado en el producto Arepa de queso. Podrías decirme dónde te encuentras?';
+const PRODUCT_EVENT = [
+  'event',
+  'click_whatsapp_product',
+  {
+    action: 'Clicked WhatsApp Link',
+    product_name: product.name,
+    product_id: product._id,
+    seller_name: seller.businessName,
+  },
+];
+const SELLER_TEXT = 'Hola Arepas El Parche, te vi en Mercampus ';
+const SELLER_EVENT = [
+  'event',
+  'click_whatsapp_seller',
+  {
+    action: 'Clicked WhatsApp Link',
+    seller_name: seller.businessName,
+    seller_id: seller._id,
+  },
+];
+
+const SCREENS = [
+  ['ProductPage', <ProductPage key='1' product={product} />, PRODUCT_LINK, PRODUCT_TEXT, PRODUCT_EVENT],
+  [
+    'ProductModal',
+    <ProductModal key='2' product={product} theKey='x' open onClose={() => {}} onOpenSeller={() => {}} />,
+    PRODUCT_LINK,
+    PRODUCT_TEXT,
+    PRODUCT_EVENT,
+  ],
+  ['SellerPage', <SellerPage key='3' seller={seller} products={[]} />, 'WhatsApp', SELLER_TEXT, SELLER_EVENT],
+  [
+    'SellerModal',
+    <SellerModal key='4' seller={seller} open onClose={() => {}} />,
+    'WhatsApp',
+    SELLER_TEXT,
+    SELLER_EVENT,
+  ],
+];
+
+const link = (screenElement, name) => {
+  render(
+    <NextIntlClientProvider locale='es' messages={messages}>
+      {screenElement}
+    </NextIntlClientProvider>
+  );
+  return screen.getByRole('link', { name, hidden: true });
+};
+
+beforeEach(() => {
+  sendGAEvent.mockClear();
+});
+afterEach(cleanup);
+
+describe.each(SCREENS)('%s · contact by WhatsApp (T-144)', (_, element, name, text, event) => {
+  it('is a plain link to the seller, with the message written', () => {
+    const anchor = link(element, name);
+
+    expect(anchor.getAttribute('href')).toBe(
+      `https://wa.me/+573001234567?text=${encodeURIComponent(text)}`
+    );
+    expect(anchor.getAttribute('target')).toBe('_blank');
+  });
+
+  it('sends the Google Analytics event, and leaves the navigation alone', () => {
+    const anchor = link(element, name);
+    sendGAEvent.mockClear();
+
+    // fireEvent returns false when something called preventDefault().
+    expect(fireEvent.click(anchor)).toBe(true);
+    expect(sendGAEvent.mock.calls).toEqual([event]);
+  });
+});
+
+// T-144: a contact link written by hand is a contact nobody counts.
+describe('no other file builds a WhatsApp contact link', () => {
+  const HOSTS = /wa\.me|whatsapp\.com|whatsapp:\/\//i;
+  // Not contacts with a seller: the Mercampus team's number, and sharing, which
+  // opens WhatsApp with no number at all.
+  const ALLOWED = {
+    'components/contact/WhatsAppContactLink.jsx': HOSTS,
+    'utils/resources/support.js': /wa\.me\/\$\{SUPPORT_WHATSAPP_NUMBER\}/,
+    'components/products/share/ShareButton.jsx': /wa\.me\/\?text=/,
+  };
+
+  const isComment = line => /^\s*(?:\/\/|\/?\*|\{\/\*)/.test(line);
+
+  it('every address of WhatsApp is in the shared component or in the two exceptions', () => {
+    const offenders = readdirSync('src', { recursive: true })
+      .map(file => file.replaceAll('\\', '/'))
+      .filter(file => /\.[jt]sx?$/.test(file))
+      .flatMap(file =>
+        readFileSync(join('src', file), 'utf8')
+          .split('\n')
+          .filter(line => HOSTS.test(line) && !isComment(line) && !ALLOWED[file]?.test(line))
+          .map(line => `${file}: ${line.trim()}`)
+      );
+
+    expect(offenders).toEqual([]);
+  });
+});
