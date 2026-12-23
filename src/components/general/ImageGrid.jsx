@@ -2,7 +2,7 @@ import { compressImageForUpload } from '@/lib/compressImageForUpload';
 import { logger } from '@/lib/logger';
 import { useTranslations } from 'next-intl';
 import SubmitButton from '@/components/general/SubmitButton';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export default function ImageGrid({
   initialImages,
@@ -23,9 +23,26 @@ export default function ImageGrid({
   // in ImageKit. Images that came in through initialImages have none and are
   // resolved by URL, as before. The parent still receives plain URLs.
   const uploadedFileIds = useRef(new Map());
+  const gridRef = useRef(null);
+  const addRef = useRef(null);
+  // The photo whose button gets focus once the current request ends: uploading
+  // or removing takes away, or disables, the control that was pressed.
+  const focusAfter = useRef(null);
+
+  useEffect(() => {
+    if (loading || removingIndex !== null || focusAfter.current === null) return;
+    const index = focusAfter.current;
+    focusAfter.current = null;
+    // Leave focus alone if they moved on to another field meanwhile.
+    const focused = document.activeElement;
+    if (focused !== document.body && !gridRef.current.contains(focused)) return;
+    const target =
+      gridRef.current.querySelectorAll('[data-remove-photo] button')[index] ?? addRef.current;
+    target?.focus({ preventScroll: true });
+  }, [images, loading, removingIndex]);
 
   const handleAddImage = async (event) => {
-    if (maxImages && images.length >= maxImages) {
+    if (loading || (maxImages && images.length >= maxImages)) {
       return;
     }
     const file = event.target.files[0];
@@ -74,6 +91,7 @@ export default function ImageGrid({
 
       const updatedImages = [...images, newImageUrl];
       setImages(updatedImages);
+      if (updatedImages.length >= maxImages) focusAfter.current = images.length;
       onUpdateImages(updatedImages); // Update parent component
     } catch (error) {
       logger.error('Error uploading image:', error);
@@ -116,9 +134,11 @@ export default function ImageGrid({
       // Update state, dropping the image from the array
       const updatedImages = images.filter((_, i) => i !== index);
       setImages(updatedImages);
+      focusAfter.current = Infinity; // no such photo: the "add" control
       onUpdateImages(updatedImages);
     } catch (error) {
       logger.error('Error eliminando imagen:', error);
+      focusAfter.current = index;
       alert(t('deleteFailed'));
     } finally {
       setRemovingIndex(null);
@@ -128,7 +148,7 @@ export default function ImageGrid({
   return (
     <div>
       <h3 className='text-lg font-semibold mb-4'>{title}</h3>
-      <div className='grid grid-cols-3 gap-4'>
+      <div ref={gridRef} className='grid grid-cols-3 gap-4'>
         {images.map((image, index) => (
           <div
             key={index}
@@ -140,9 +160,10 @@ export default function ImageGrid({
               className='w-full h-full object-cover'
             />
             {/* 6px from the corner: the box clips the button's 44px touch area. */}
-            <div className='absolute top-1.5 right-1.5'>
+            <div data-remove-photo className='absolute top-1.5 right-1.5'>
               <SubmitButton
                 type='button'
+                aria-label={t('remove', { index: index + 1 })}
                 className='btn-danger btn-circle btn-sm'
                 onClick={() => handleRemoveImage(index)}
                 busy={removingIndex === index}
@@ -156,23 +177,26 @@ export default function ImageGrid({
 
         {/* Botón para agregar imagen */}
         {images.length < maxImages && (
-          <div className='w-full max-w-32 aspect-square border-2 border-dashed border-base-300 flex items-center justify-center rounded-md'>
-            {loading ? (
-              <p className='text-sm text-gray-500 dark:text-base-content/70'>{t('uploading')}</p>
-            ) : (
-              <label className='cursor-pointer'>
-                <span className='text-gray-500 dark:text-base-content/70 text-sm font-medium'>
-                  {t('add')}
-                </span>
-                <input
-                  type='file'
-                  className='hidden'
-                  accept='image/*'
-                  onChange={handleAddImage}
-                  disabled={removingIndex !== null}
-                />
-              </label>
-            )}
+          <div className='relative w-full max-w-32 aspect-square border-2 border-dashed border-base-300 flex items-center justify-center rounded-md has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-base-content'>
+            <label className={loading ? undefined : 'cursor-pointer'}>
+              <span
+                className={`text-gray-500 dark:text-base-content/70 text-sm ${loading ? '' : 'font-medium'}`}
+              >
+                {loading ? t('uploading') : t('add')}
+              </span>
+              {/* Stays mounted and enabled while uploading, to keep focus. */}
+              <input
+                ref={addRef}
+                type='file'
+                className='sr-only'
+                accept='image/*'
+                aria-label={loading ? t('uploading') : t('addAria')}
+                aria-disabled={loading || undefined}
+                onClick={event => loading && event.preventDefault()}
+                onChange={handleAddImage}
+                disabled={removingIndex !== null}
+              />
+            </label>
           </div>
         )}
       </div>

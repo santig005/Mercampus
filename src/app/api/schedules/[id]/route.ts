@@ -15,7 +15,7 @@ import { Seller } from '@/utils/models/sellerSchema';
 // owner's exception is essential: the only caller is the schedule editor
 // (Schedule.jsx), which saves by replacing everything, so an empty answer to a
 // paused seller would make their next save erase the schedule.
-export async function GET(_req, { params }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const parsedId = sellerIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);

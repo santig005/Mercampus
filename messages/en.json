@@ -89,7 +89,12 @@
     "placeholderAntojos": "Search for your craving",
     "placeholderMarketplace": "Search the marketplace"
   },
+  "LoadError": {
+    "retry": "Try again"
+  },
   "ProductGrid": {
+    "loadError": "We couldn't load the products. Check your connection and try again.",
+    "loadMoreError": "We couldn't load more products.",
     "filterAvailabilityLabel": "Filter by availability",
     "sortLabel": "Sort products",
     "sortOptions": {
@@ -137,6 +142,7 @@
     "marketplaceTab": "🛍️ Marketplace"
   },
   "SellerGrid": {
+    "loadError": "We couldn't load the sellers. Check your connection and try again.",
     "emptyHeading": "No sellers available",
     "emptyAntojos": "There are no sellers registered in antojos for your university right now.",
     "emptyMarketplace": "There are no sellers registered in the marketplace for your university right now."
@@ -170,6 +176,13 @@
       "sat": "Saturday",
       "sun": "Sunday"
     }
+  },
+  "AuthErrors": {
+    "attention": "Attention!",
+    "connection": "We couldn't complete the request. Check your connection and try again.",
+    "unknown": "Something went wrong and we couldn't complete the request. Wait a moment and try again.",
+    "incompleteSignIn": "We couldn't sign you in: your account asks for one more step that isn't available here yet. Contact support and we'll help you.",
+    "incompleteSignUp": "We couldn't finish signing you up: there is one more step that isn't available here yet. Contact support and we'll help you."
   },
   "SignInForm": {
     "backAria": "Back to home",
@@ -241,6 +254,8 @@
     "whatsappMessage": "Hi, I am the seller {name}, I signed up on Mercampus. Could you review my application to approve me?"
   },
   "ImageGrid": {
+    "addAria": "Add photo",
+    "remove": "Remove image {index}",
     "tooLarge": "This image is too large and could not be shrunk enough to upload. Try another photo, or crop it before uploading.",
     "uploadFailed": "There was a problem uploading the image. Please try again.",
     "deleteFailed": "There was a problem deleting the image.",
@@ -249,6 +264,7 @@
     "add": "+ Add"
   },
   "UniGraphicSelector": {
+    "label": "University:",
     "infoAria": "Information",
     "disclaimer": "Mercampus is not affiliated with any of these universities; their names appear only to help filter searches."
   },
@@ -417,6 +433,7 @@
     "toggleAria": "Toggle dark mode"
   },
   "Navbar": {
+    "menu": "Menu",
     "signInAria": "Sign in"
   },
   "ProductModal": {
@@ -474,9 +491,17 @@
     "beauty": "Beauty"
   },
   "SellerProductsBySection": {
+    "loadError": "We couldn't load this seller's products. Check your connection and try again.",
     "empty": "This seller has no products available yet.",
     "antojosHeading": "🍕 Cravings ({count, plural, one {# product} other {# products}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# product} other {# products}})"
+  },
+  "Carousel": {
+    "goTo": "View photo {index}",
+    "close": "Close photo"
+  },
+  "FormErrorModal": {
+    "close": "Close"
   },
   "ReportDialog": {
     "title": "Report",

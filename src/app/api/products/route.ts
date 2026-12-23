@@ -8,7 +8,7 @@ import { errorResponse, invalidPayload } from '@/lib/api-response';
 import { listProducts } from '@/server/products/listProducts';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
 
-export async function GET(req) {
+export async function GET(req: Request) {
   const url = new URL(req.url);
   const parsedQuery = productQuerySchema.safeParse(
     Object.fromEntries(url.searchParams)
@@ -26,7 +26,7 @@ export async function GET(req) {
   }
 }
 
-export async function POST(req) {
+export async function POST(req: Request) {
   const limited = await enforceRateLimit(req, 'productWrite', {
     bodyKey: 'message',
   });

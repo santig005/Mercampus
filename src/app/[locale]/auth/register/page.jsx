@@ -10,8 +10,10 @@ import { setRequestLocale } from 'next-intl/server';
 // bare '/auth/register' (see scripts/e2e.mjs and ROADMAP.md T-81) - that bare
 // path still resolves here via next-intl's middleware rewrite for the
 // default locale.
-export default async function page({ params }) {
+export default async function page({ params, searchParams }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SignUpForm />;
+  // Unchecked here: the form validates it against its own origin (T-199).
+  const { redirect_url: redirectUrl } = await searchParams;
+  return <SignUpForm redirectUrl={redirectUrl} />;
 }

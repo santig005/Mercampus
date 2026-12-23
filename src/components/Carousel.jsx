@@ -2,9 +2,11 @@
 'use client';
 
 import CarouselModal from '@/components/CarouselModal';
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
 export default function Carousel({ images, _id: id }) {
+  const t = useTranslations('Carousel');
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const carouselRef = useRef(null);
@@ -31,6 +33,11 @@ export default function Carousel({ images, _id: id }) {
     setCurrentIndex(0); // Reset the index when the images change
   }, [images]);
 
+  const goTo = index => {
+    const carousel = carouselRef.current;
+    carousel.scrollTo({ left: index * carousel.offsetWidth, behavior: 'smooth' });
+  };
+
   return (
     <div className='relative w-full h-80'>
       {/* Indicators */}
@@ -39,6 +46,10 @@ export default function Carousel({ images, _id: id }) {
           {images.map((_, index) => (
             <button
               key={id + '-indicator-' + index}
+              type='button'
+              aria-label={t('goTo', { index: index + 1 })}
+              aria-current={index === currentIndex ? 'true' : undefined}
+              onClick={() => goTo(index)}
               className={`w-3 h-3 rounded-full ${
                 index === currentIndex ? 'bg-primary-orange' : 'bg-gray-400'
               }`}

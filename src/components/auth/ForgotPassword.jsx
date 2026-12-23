@@ -1,25 +1,25 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 import { logger } from '@/lib/logger';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth, useSignIn } from '@clerk/nextjs';
-import { useRouter } from 'next/navigation';
 import { TbChevronLeft, TbHeart } from 'react-icons/tb';
 import { FcCheckmark, FcHighPriority } from 'react-icons/fc';
-import { IoClose } from 'react-icons/io5';
+import FormErrorModal from '@/components/modals/FormErrorModal';
 import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import ForgotPasswordImg from '@/../public/images/forgot_password.svg';
-import { APP_HOME } from '@/lib/app-home';
+import { useTranslations } from 'next-intl';
+import { assertAnswered, authErrorCode, authErrorMessage } from '@/lib/auth-forms';
 
-export default function ForgotPassword({ setForgotPassword }) {
+export default function ForgotPassword({ setForgotPassword, onSignedIn }) {
+  const tErrors = useTranslations('AuthErrors');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [successfulCreation, setSuccessfulCreation] = useState(false);
-  const [secondFactor, setSecondFactor] = useState(false);
   const [loading, setLoading] = useState(false);
   const [verification, setVerification] = useState(false);
   const [parent] = useAutoAnimate();
@@ -28,7 +28,6 @@ export default function ForgotPassword({ setForgotPassword }) {
   const codeInputRefs = useRef([]);
   const [code, setCode] = useState('');
 
-  const router = useRouter();
   const { isSignedIn } = useAuth();
   const { isLoaded, signIn, setActive } = useSignIn();
 
@@ -80,14 +79,19 @@ export default function ForgotPassword({ setForgotPassword }) {
     onTrue: 'border-green-500',
   });
 
+  // Both a finished recovery and Clerk's own state report the session; leave once.
+  const hasLeft = useRef(false);
+  const leaveOnce = () => {
+    if (hasLeft.current) return;
+    hasLeft.current = true;
+    onSignedIn();
+  };
+  useEffect(() => {
+    if (isLoaded && isSignedIn) leaveOnce();
+  });
+
   if (!isLoaded) {
     return null;
-  }
-
-  // If the user is already signed in,
-  // redirect them to the home page
-  if (isSignedIn) {
-    router.push(APP_HOME);
   }
 
   const checkPasswordSecurity = password => {
@@ -122,62 +126,52 @@ export default function ForgotPassword({ setForgotPassword }) {
 
   // Send the password reset code to the user's email
   async function create(e) {
-    setLoading(true);
     e.preventDefault();
-    await signIn
-      ?.create({
+    if (loading) return;
+    setLoading(true);
+    setError('');
+    try {
+      const attempt = await signIn.create({
         strategy: 'reset_password_email_code',
         identifier: email,
-      })
-      .then(_ => {
-        setSuccessfulCreation(true);
-        setError('');
-      })
-      .catch(err => {
-        // setError(err.errors[0].longMessage);
-        setError(
-          passwordErrorMessages[
-            JSON.stringify(err.errors[0].code, null, 2).replace(/['"]+/g, '')
-          ] || JSON.stringify(err, null, 2)
-        );
       });
+      assertAnswered(attempt);
+      setSuccessfulCreation(true);
+    } catch (err) {
+      logger.warn('Recovery email failed', { code: authErrorCode(err) ?? err?.name });
+      setError(authErrorMessage(err, passwordErrorMessages, tErrors));
+    }
     setLoading(false);
   }
 
-  // Reset the user's password.
-  // Upon successful reset, the user will be
-  // signed in and redirected to the home page
+  // Reset the user's password. On success the user is signed in and taken away.
   async function reset(e) {
-    setLoading(true);
     e.preventDefault();
-    await signIn
-      ?.attemptFirstFactor({
+    if (loading) return;
+    setLoading(true);
+    setError('');
+    try {
+      const result = await signIn.attemptFirstFactor({
         strategy: 'reset_password_email_code',
         code,
         password,
-      })
-      .then(result => {
-        // Check if 2FA is required
-        if (result.status === 'needs_second_factor') {
-          setSecondFactor(true);
-          setError('');
-        } else if (result.status === 'complete') {
-          setVerification(true);
-          // Set the active session to
-          // the newly created session (user is now signed in)
-          setActive({ session: result.createdSessionId });
-          setError('');
-        } else {
-          logger.debug(result);
-        }
-      })
-      .catch(err => {
-        setError(
-          passwordErrorMessages[
-            JSON.stringify(err.errors[0].code, null, 2).replace(/['"]+/g, '')
-          ] || JSON.stringify(err, null, 2)
-        );
       });
+      if (result.status === 'complete') {
+        setVerification(true);
+        await setActive({ session: result.createdSessionId });
+        leaveOnce();
+        // Stays busy: the form is still on screen while the next page loads.
+        return;
+      } else {
+        assertAnswered(result);
+        // A second factor, usually: no screen here for it.
+        logger.error('Recovery did not complete', { status: result.status });
+        setError(tErrors('incompleteSignIn'));
+      }
+    } catch (err) {
+      logger.warn('Recovery failed', { code: authErrorCode(err) ?? err?.name });
+      setError(authErrorMessage(err, passwordErrorMessages, tErrors));
+    }
     setLoading(false);
   }
 
@@ -447,10 +441,6 @@ export default function ForgotPassword({ setForgotPassword }) {
                         )}
                       </div>
                     )}
-
-                    {secondFactor && (
-                      <p>2FA is required, but this UI does not handle that</p>
-                    )}
                   </form>
                 </div>
               </div>
@@ -460,27 +450,11 @@ export default function ForgotPassword({ setForgotPassword }) {
       </dialog>
 
       {/* Errors modal */}
-      <dialog id='errors' className={`modal ${error ? 'modal-open' : ''}`}>
-        <div className='modal-box bg-[#fde6e6] p-3'>
-          <div className='flex justify-start items-center gap-3 w-full'>
-            <div className=''>
-              <FcHighPriority className='text-red-400 text-4xl' />
-            </div>
-            <div className='w-full'>
-              <h3 className='font-bold text-lg flex justify-between'>
-                ¡Atención!
-                <form method='dialog'>
-                  {/* if there is a button in form, it will close the modal */}
-                  <button className='btn btn-ghost btn-circle btn-sm' onClick={() => setError('')}>
-                    <IoClose className='text-red-400 text-2xl' />
-                  </button>
-                </form>
-              </h3>
-              <p className='py-2'>{error}</p>
-            </div>
-          </div>
-        </div>
-      </dialog>
+      <FormErrorModal
+        attentionLabel={tErrors('attention')}
+        message={error}
+        onClose={() => setError('')}
+      />
     </div>
   );
 }

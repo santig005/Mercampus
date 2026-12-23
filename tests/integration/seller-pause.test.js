@@ -52,9 +52,9 @@ const businessNames = ({ sellers }) => sellers.map(seller => seller.businessName
 describe('T-71 · seller pause mode', () => {
   beforeAll(async () => {
     process.env.MONGO_URI = await startTestDb();
-    productsRoute = await import('@/app/api/products/route.js');
-    sellersRoute = await import('@/app/api/sellers/route.js');
-    sellerRoute = await import('@/app/api/sellers/[id]/route.js');
+    productsRoute = await import('@/app/api/products/route');
+    sellersRoute = await import('@/app/api/sellers/route');
+    sellerRoute = await import('@/app/api/sellers/[id]/route');
     ({ Seller } = await import('@/utils/models/sellerSchema'));
   }, 120_000);
 
@@ -103,7 +103,7 @@ describe('T-71 · seller pause mode', () => {
   // The other half of the same change: the pending seller did not vanish, they
   // moved. T-106 is only defensible if the admin surface still sees them.
   it('the unapproved seller is still there for the admin, at /api/sellers/admin', async () => {
-    const adminRoute = await import('@/app/api/sellers/admin/route.js');
+    const adminRoute = await import('@/app/api/sellers/admin/route');
     // T-133: the handler checks identity and role itself now.
     signInAs(OWNER);
     session.publicMetadata = { role: 'admin' };

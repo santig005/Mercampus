@@ -31,7 +31,7 @@ export default async function layout({ children, params }) {
   const { userId } = await auth();
   return (
     <div className='drawer z-40'>
-      <input id='my-dibujador' type='checkbox' className='drawer-toggle' />
+      <input id='my-dibujador' type='checkbox' className='drawer-toggle hidden' />
       <div className='drawer-content'>
         <div className='flex justify-end px-3 pt-2 sm:px-4 dark:bg-base-200'>
           <LocaleSwitcher />

@@ -196,7 +196,7 @@ describe('T-194 · a write happens once per press', () => {
 
   it('photo delete', () => {
     render(<ImageGrid title='Fotos' initialImages={['/a.png', '/b.png']} onUpdateImages={() => {}} />);
-    const [first, second] = screen.getAllByRole('button', { name: '✕' });
+    const [first, second] = screen.getAllByRole('button', { name: 'remove' });
     fireEvent.click(first);
     expect(first.getAttribute('aria-busy')).toBe('true');
     fireEvent.click(first);

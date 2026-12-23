@@ -2,6 +2,7 @@
 import { logger } from '@/lib/logger';
 import React, { useEffect, useState } from 'react';
 import { getSellerProducts } from '@/services/productService';
+import LoadError from '@/components/general/LoadError';
 import ProductCard from '@/components/products/ProductCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useTranslations } from 'next-intl';
@@ -14,6 +15,8 @@ export default function SellerProductsBySection({ sellerId, initialProducts = nu
   const [fetching, setLoading] = useState(true);
   const products = initialProducts ?? fetched;
   const loading = !initialProducts && fetching;
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // T-167b: the layout's modal stack. This used to wrap the list in its own
   // ProductModalHandler - a whole ProductModal, with its own nested
   // SellerModal, inside every seller modal - and refetch at every level.
@@ -23,12 +26,14 @@ export default function SellerProductsBySection({ sellerId, initialProducts = nu
     async function fetchProducts() {
       try {
         setLoading(true);
+        setFailed(false);
         // Every product of this seller (no section filter)
         const response = await getSellerProducts(sellerId);
         setProducts(response.products || []);
       } catch (error) {
         logger.error('Error fetching seller products:', error);
         setProducts([]);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -37,7 +42,7 @@ export default function SellerProductsBySection({ sellerId, initialProducts = nu
     if (sellerId && !initialProducts) {
       fetchProducts();
     }
-  }, [sellerId, initialProducts]);
+  }, [sellerId, initialProducts, attempt]);
 
   if (loading) {
     return (
@@ -45,6 +50,10 @@ export default function SellerProductsBySection({ sellerId, initialProducts = nu
         <span className='loading loading-spinner loading-md'></span>
       </div>
     );
+  }
+
+  if (failed) {
+    return <LoadError message={t('loadError')} onRetry={() => setAttempt(attempt + 1)} />;
   }
 
   if (!products || products.length === 0) {
@@ -85,13 +94,11 @@ export default function SellerProductsBySection({ sellerId, initialProducts = nu
           </h3>
           <div className='space-y-3 px-2'>
             {sectionProducts.map(product => (
-              <div
+              <ProductCard
                 key={product._id}
-                className='w-full'
-                onClick={() => openProduct(product)}
-              >
-                <ProductCard product={product} />
-              </div>
+                product={product}
+                onOpen={() => openProduct(product)}
+              />
             ))}
           </div>
         </div>

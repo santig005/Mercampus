@@ -8,13 +8,19 @@ import ProvidersButton from '@/components/auth/ProvidersButton';
 import { TbChevronLeft } from 'react-icons/tb';
 import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
-import { FcHighPriority } from 'react-icons/fc';
-import { IoClose } from 'react-icons/io5';
+import FormErrorModal from '@/components/modals/FormErrorModal';
 import ForgotPassword from '@/components/auth/ForgotPassword';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
+import {
+  assertAnswered,
+  authErrorCode,
+  authErrorMessage,
+  safeRedirectPath,
+  withRedirect,
+} from '@/lib/auth-forms';
 
 // T-81 (auth zone): the heading, subtitle, field labels and the cross-link
 // to /auth/register below moved into messages/{es,en}.json under
@@ -25,9 +31,10 @@ import { APP_HOME } from '@/lib/app-home';
 // this PR. ForgotPassword's own modal (heading, buttons, verification copy)
 // is untouched for the same file-count-ceiling reason the seller profile
 // zone scoped SellerPage.jsx out.
-export default function SignInForm() {
+export default function SignInForm({ redirectUrl }) {
   const router = useRouter();
   const t = useTranslations('SignInForm');
+  const tErrors = useTranslations('AuthErrors');
   const locale = useLocale();
   const { isLoaded, signIn, setActive } = useSignIn();
   const [email, setEmail] = useState('');
@@ -64,6 +71,16 @@ export default function SignInForm() {
       'Al parecer ya has creado una cuenta con google o microsoft, intenta iniciar sesión con el mismo proveedor',
   };
 
+  // Where to go once there is a session. The page they asked for gets a full
+  // load: it may be in the other language, which a client navigation would not
+  // switch, and the seller screens send away anyone the root layout has not
+  // seen sign in yet.
+  const leave = () => {
+    const wanted = safeRedirectPath(redirectUrl, window.location.origin);
+    if (wanted) window.location.assign(wanted);
+    else router.push(localizedHref(APP_HOME, locale));
+  };
+
   // Handle the submission of the sign-in form
   const handleSubmit = async e => {
     e.preventDefault();
@@ -72,6 +89,7 @@ export default function SignInForm() {
       return;
     }
     setLoading(true);
+    setErrorCode('');
 
     // Start the sign-in process using the email and password provided
     try {
@@ -84,23 +102,20 @@ export default function SignInForm() {
       // and redirect the user
       if (signInAttempt.status === 'complete') {
         await setActive({ session: signInAttempt.createdSessionId });
-        router.push(localizedHref(APP_HOME, locale));
+        leave();
         // Stays busy: the form is still on screen while the next page loads.
         return;
       } else {
-        // If the status is not complete, check why. User may need to
-        // complete further steps.
-        logger.error(JSON.stringify(signInAttempt, null, 2));
+        assertAnswered(signInAttempt);
+        // A second factor or a forced new password: no screen here for either.
+        logger.error('Sign-in did not complete', { status: signInAttempt.status });
+        setErrorCode(tErrors('incompleteSignIn'));
       }
     } catch (err) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
-      logger.error(JSON.stringify(err, null, 2));
-      setErrorCode(
-        passwordErrorMessages[
-          JSON.stringify(err.errors[0].code, null, 2).replace(/['"]+/g, '')
-        ] || JSON.stringify(err, null, 2)
-      );
+      logger.error('Sign-in failed', { code: authErrorCode(err) ?? err?.name });
+      setErrorCode(authErrorMessage(err, passwordErrorMessages, tErrors));
     }
     setLoading(false);
   };
@@ -132,37 +147,18 @@ export default function SignInForm() {
       </form> */}
       <div className='flex flex-col h-dvh'>
         {/* Errors modal */}
-        <dialog
-          id='errors'
-          className={`modal ${errorCode ? 'modal-open' : ''}`}
-        >
-          <div className='modal-box bg-[#fde6e6] p-3'>
-            <div className='flex justify-start items-center gap-3 w-full'>
-              <div className=''>
-                <FcHighPriority className='text-red-400 text-4xl' />
-              </div>
-              <div className='w-full'>
-                <h3 className='font-bold text-lg flex justify-between'>
-                  ¡Atención!
-                  <form method='dialog'>
-                    {/* if there is a button in form, it will close the modal */}
-                    <button
-                      className='btn btn-ghost btn-circle btn-sm'
-                      onClick={() => setErrorCode('')}
-                    >
-                      <IoClose className='text-red-400 text-2xl' />
-                    </button>
-                  </form>
-                </h3>
-                <p className='py-2'>{errorCode}</p>
-              </div>
-            </div>
-          </div>
-        </dialog>
+        <FormErrorModal
+          attentionLabel={tErrors('attention')}
+          message={errorCode}
+          onClose={() => setErrorCode('')}
+        />
 
         {/* Forgot password */}
         {forgotPassword && (
-          <ForgotPassword setForgotPassword={setForgotPassword} />
+          <ForgotPassword
+            setForgotPassword={setForgotPassword}
+            onSignedIn={leave}
+          />
         )}
 
         {/* content */}
@@ -239,7 +235,10 @@ export default function SignInForm() {
             </div> */}
             <div className='mt-4 flex justify-center'>
               <Link
-                href={localizedHref('/auth/register', locale)}
+                href={withRedirect(
+                  localizedHref('/auth/register', locale),
+                  redirectUrl
+                )}
                 className='text-center text-primary'
               >
                 <span className='text-black dark:text-base-content'>
