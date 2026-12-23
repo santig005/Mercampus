@@ -7,10 +7,14 @@ import ProductCard from '@/components/products/ProductCard';
 import { useModalStack } from '@/components/modals/ModalStack';
 import { useTranslations } from 'next-intl';
 
-export default function SellerProductsBySection({ sellerId }) {
+// `initialProducts`: the list when the server already read it (SellerPage,
+// T-31b). Without it, this asks the API.
+export default function SellerProductsBySection({ sellerId, initialProducts = null }) {
   const t = useTranslations('SellerProductsBySection');
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [fetched, setProducts] = useState([]);
+  const [fetching, setLoading] = useState(true);
+  const products = initialProducts ?? fetched;
+  const loading = !initialProducts && fetching;
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   // T-167b: the layout's modal stack. This used to wrap the list in its own
@@ -35,10 +39,10 @@ export default function SellerProductsBySection({ sellerId }) {
       }
     }
 
-    if (sellerId) {
+    if (sellerId && !initialProducts) {
       fetchProducts();
     }
-  }, [sellerId, attempt]);
+  }, [sellerId, initialProducts, attempt]);
 
   if (loading) {
     return (

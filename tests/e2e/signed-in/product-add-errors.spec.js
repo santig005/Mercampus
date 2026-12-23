@@ -77,9 +77,8 @@ test.describe('add-product shows which field failed (T-119)', () => {
       await expect(priceInput).toHaveValue(/15\.000|15000/);
 
       await page.getByPlaceholder('Nombre del producto').fill('Producto de prueba T-119');
-      // Description, category and images are left empty on purpose: all three
-      // are required server-side but not by the browser, so this reaches the
-      // API and comes back with three named fields in one response.
+      // Description, category and images are left empty on purpose. Since
+      // T-198 the form names all three itself, before any request.
 
       await page.getByRole('button', { name: 'Subir Producto' }).click();
 
@@ -91,8 +90,8 @@ test.describe('add-product shows which field failed (T-119)', () => {
       // have caught - a field list with at least a category/description/
       // images entry, not just "Datos inválidos" on its own.
       await expect(dialog.locator('li')).not.toHaveCount(0);
-      await expect(dialog.getByText('category:', { exact: false })).toBeVisible();
-      await expect(dialog.getByText('images:', { exact: false })).toBeVisible();
+      await expect(dialog.getByText('Categoría:', { exact: false })).toBeVisible();
+      await expect(dialog.getByText('Imágenes del Producto:', { exact: false })).toBeVisible();
 
       // T-127: the dialog's background used to be a hardcoded light pink
       // with no dark variant, and its text fell back to base-content -

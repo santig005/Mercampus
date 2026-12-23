@@ -35,11 +35,8 @@ const { router, sellerContext, signIn, signUp, setActive } = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'es',
-  useTranslations: () => (key, values) => {
-    // InputFields decides it is a phone field by its title.
-    if (key === 'phoneLabel') return 'Teléfono';
-    return values?.hours ? `${key}-${values.hours}` : key;
-  },
+  useTranslations: () => (key, values) =>
+    values?.hours ? `${key}-${values.hours}` : key,
 }));
 vi.mock('@formkit/auto-animate/react', () => ({ useAutoAnimate: () => [() => {}] }));
 vi.mock('@clerk/nextjs', () => ({
@@ -85,9 +82,33 @@ function fill(container, values) {
   }
 }
 
-const PRODUCT = { _id: 'p1', name: 'Arepa', price: 8000, description: 'Rica', category: [], images: [] };
+// T-198: an incomplete form is stopped before the request.
+async function fillRequired(container) {
+  fill(container, {
+    'input[name=name], input[name=businessName], textarea[name=description]': 'x',
+    'input[name=price]': '7000',
+    'input[name=phoneNumber]': '3001234567',
+  });
+  const category = container.querySelectorAll('input[role=combobox]')[1];
+  if (category) {
+    fireEvent.keyDown(category, { key: 'ArrowDown' });
+    fireEvent.click((await screen.findAllByRole('option'))[0]);
+  } else {
+    fireEvent.click(screen.getByText('universityPlaceholder'));
+    fireEvent.click(screen.getByText('Universidad EAFIT'));
+  }
+  fireEvent.change(container.querySelector('input[type=file]'), {
+    target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] },
+  });
+  await waitFor(() => expect(container.querySelector('img[src="/a.png"]')).toBeTruthy());
+}
+
+const PRODUCT = { _id: 'p1', name: 'Arepa', price: 8000, description: 'Rica', category: ['Dulces'], images: ['/a.png'] };
 
 beforeEach(() => {
+  // jsdom has no showModal().
+  HTMLDialogElement.prototype.showModal = () => {};
+  HTMLDialogElement.prototype.close = () => {};
   vi.stubGlobal('fetch', vi.fn(pending));
   vi.stubGlobal('alert', vi.fn());
 });
@@ -156,7 +177,11 @@ describe('T-194 · a write happens once per press', () => {
     let fail;
     deleteProduct.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
     render(<EditProductForm product={PRODUCT} />);
-    pressTwice('deleteButton');
+    fireEvent.click(button('deleteButton'));
+    fireEvent.click(button('deleteConfirm'));
+    expect(button('deleteButton').getAttribute('aria-busy')).toBe('true');
+    expect(button('deleteButton').disabled).toBe(true);
+    fireEvent.click(button('deleteButton'));
     expect(deleteProduct).toHaveBeenCalledTimes(1);
     fail(new Error('500'));
     await waitFor(() => expect(button('deleteButton').disabled).toBe(false));
@@ -185,8 +210,13 @@ describe('T-194 · a write happens once per press', () => {
     ['new product', AddProduct],
     ['seller registration', RegisterSeller],
   ])('%s: stays busy after a successful write', async (_, Form) => {
-    fetch.mockResolvedValue({ ok: true, json: async () => ({}) });
-    render(<Form />);
+    fetch.mockImplementation(async url => ({
+      ok: true,
+      json: async () => (url === '/api/images' ? { url: '/a.png' } : {}),
+    }));
+    const { container } = render(<Form />);
+    await fillRequired(container);
+    fetch.mockClear();
     fireEvent.submit(button('submit').closest('form'));
     await waitFor(() => expect(router.push).toHaveBeenCalled());
     fireEvent.submit(button('submit').closest('form'));

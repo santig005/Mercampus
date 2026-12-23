@@ -31,14 +31,13 @@ const ShareButton = forwardRef(function ShareButton({ data, type }, ref) {
   // a product (localizedHref only prefixes once the product detail zone is
   // migrated, which it now is), but never for a seller - /antojos/sellers is
   // not migrated, so a prefixed seller link would 404. See src/lib/share-url.js.
-  const url = buildShareUrl({
-    origin: window.location.origin,
-    type,
-    data,
-    locale,
-  });
+  //
+  // Called on click, not while rendering: the server has no `window` (T-31b).
+  const getUrl = () =>
+    buildShareUrl({ origin: window.location.origin, type, data, locale });
 
   const getText = () => {
+    const url = getUrl();
     if (type === 'product') {
       return t('productMessage', {
         name: data.name,
@@ -51,7 +50,6 @@ const ShareButton = forwardRef(function ShareButton({ data, type }, ref) {
     return '';
   };
 
-  const shareText = getText();
   // if (!product) return null;
 
   // const productUrl = `${window.location.origin}/antojos/${product._id}`;
@@ -59,7 +57,7 @@ const ShareButton = forwardRef(function ShareButton({ data, type }, ref) {
 
   // Share via WhatsApp
   const shareOnWhatsApp = () => {
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(getText())}`;
     window.open(whatsappUrl, '_blank');
   };
 
@@ -67,7 +65,7 @@ const ShareButton = forwardRef(function ShareButton({ data, type }, ref) {
   const copyLink = () => {
     setCopied(false);
     navigator.clipboard
-      .writeText(url)
+      .writeText(getUrl())
       .then(() => {
         setCopied(true);
         setTimeout(() => {

@@ -3,11 +3,9 @@ import { connectDB } from "@/utils/connectDB";
 import { getClerkUserId, verifySellerId } from "@/utils/lib/auth";
 import { sellerIdSchema, updateSellerSchema } from "@/lib/validators/seller";
 import { errorResponse, invalidPayload } from "@/lib/api-response";
-import { PUBLIC_SELLER_FIELDS } from '@/lib/public-visibility';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
+import { getPublicSeller } from '@/server/sellers/getPublicSeller';
 import { Seller } from "@/utils/models/sellerSchema";
-import { Schedule } from "@/utils/models/scheduleSchema";
-import { daysES } from '@/utils/resources/days';
 
 // T-112b: extractAuthHeader() used to sit here - never called, and it logged
 // the request's Authorization header (a Bearer token) at debug level. Deleted.
@@ -38,32 +36,13 @@ export async function GET(req, { params }) {
     try {
         await connectDB();
 
-        const seller = await Seller.findById(parsedId.data).select(PUBLIC_SELLER_FIELDS);
+        const seller = await getPublicSeller(parsedId.data);
 
         if (!seller) {
           return NextResponse.json({ error: "Seller not found" }, { status: 404 });
         }
-    
-        const schedules = await Schedule.find({ sellerId: seller._id });
-    
-        schedules.sort((a, b) => {
-          if (a.day !== b.day) return a.day - b.day;
-          return a.startTime.localeCompare(b.startTime);
-        });
-    
-        // Only what TableSchema renders (T-136).
-        const transformedSchedules = schedules.map(schedule => ({
-          day: daysES[schedule.day - 1],
-          startTime: schedule.startTime,
-          endTime: schedule.endTime,
-        }));
-    
-        const populatedSeller = {
-          ...seller.toObject(),
-          schedules: transformedSchedules,
-        };
-    
-        return NextResponse.json({ seller: populatedSeller }, { status: 200 });
+
+        return NextResponse.json({ seller }, { status: 200 });
       } catch (error) {
         return errorResponse(error, '[GET /api/sellers/[id]]');
       }

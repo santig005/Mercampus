@@ -106,19 +106,7 @@ test.describe('public walkthrough', () => {
   });
 
   test("the seller's profile loads their business", async ({ page }) => {
-    // T-110: SellerPage.jsx is a client component that fetches its own copy of
-    // the seller (its own `/api/sellers/:id` call, separate from the server
-    // read generateMetadata already did) in a useEffect after mount - nothing
-    // but a full-screen spinner renders until that resolves. The assertions
-    // below already retry via toBeVisible(), which covers this most of the
-    // time, but T-80 saw this spec fail once and pass 16/16 on an immediate
-    // re-run: a real, if rare, data-load race. Waiting on the response itself
-    // is the real condition, not an incidental proxy for it.
-    const sellerResponse = page.waitForResponse(
-      response => new URL(response.url()).pathname === `/api/sellers/${SELLER_ID}`
-    );
     await page.goto(`/antojos/sellers/${SELLER_ID}`);
-    await sellerResponse;
 
     await expect(page.getByText('Arepas El Parche').first()).toBeVisible();
     // Its own products, not the other seller's.
