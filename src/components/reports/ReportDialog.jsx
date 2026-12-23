@@ -22,9 +22,9 @@ const REASONS = [
 ];
 
 /**
- * T-149. The "Reportar" dialog on a product or seller page. Opened through a
- * ref (`reportRef.current.open()`), same convention as ShareButton.jsx - the
- * caller renders its own trigger button.
+ * T-149. The "Reportar" dialog of a product or seller, on its page and in its
+ * pop-up (T-215). Opened through a ref (`reportRef.current.open()`), same
+ * convention as ShareButton.jsx - DetailActions renders the trigger button.
  *
  * A native `<dialog>` (showModal/close), not a hand-rolled `modal modal-open`
  * div: the browser handles the focus trap and Escape on its own, same as
@@ -94,7 +94,12 @@ const ReportDialog = forwardRef(function ReportDialog({ targetType, targetId }, 
       className='modal invisible open:[transition-property:opacity,transform]'
       onClose={reset}
     >
-      <div className='modal-box bg-base-100 text-base-content' aria-labelledby={titleId}>
+      {/* Width and corners: inside a `modal-top`, daisyUI stretches this box
+          to the window's width too. */}
+      <div
+        className='modal-box w-11/12 max-w-lg rounded-2xl bg-base-100 text-base-content'
+        aria-labelledby={titleId}
+      >
         {status === 'success' ? (
           <>
             <h3 id={titleId} className='text-lg font-bold'>
@@ -148,7 +153,7 @@ const ReportDialog = forwardRef(function ReportDialog({ targetType, targetId }, 
               onChange={e => setDetails(e.target.value)}
               disabled={status === 'submitting'}
             />
-            <div className='text-right text-xs text-base-content/60'>
+            <div className='text-right text-xs text-base-content/70'>
               {details.length}/{DETAILS_MAX}
             </div>
 

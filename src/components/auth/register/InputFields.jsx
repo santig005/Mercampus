@@ -114,6 +114,7 @@ export default function InputFields({
         ) : type === 'tel' ? (
           <div className='flex items-center flex-grow'>
             <div className='rounded-l-md overflow-hidden h-12 w-16 pointer-events-none'>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={Flag.src} alt='' className='h-full w-full' />
             </div>
             <input

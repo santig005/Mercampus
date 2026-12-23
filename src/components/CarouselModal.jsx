@@ -7,6 +7,12 @@ import { MdCloseFullscreen } from 'react-icons/md';
 export default function CarouselModal({ ref, images, initialIndex, id, name }) {
   const t = useTranslations('Carousel');
   const [currentIndex, setCurrentIndex] = useState(initialIndex); // Current index
+  // The page's carousel moved: this one follows it.
+  const [followedIndex, setFollowedIndex] = useState(initialIndex);
+  if (followedIndex !== initialIndex) {
+    setFollowedIndex(initialIndex);
+    setCurrentIndex(initialIndex);
+  }
   const carouselRef = useRef(null); // Ref to the carousel container
 
   // Update the current index on scroll
@@ -17,9 +23,8 @@ export default function CarouselModal({ ref, images, initialIndex, id, name }) {
     setCurrentIndex(index);
   }, []);
 
-  // Set the starting index when the modal opens
+  // Scroll to the photo the page is showing
   useEffect(() => {
-    setCurrentIndex(initialIndex);
     if (carouselRef.current) {
       carouselRef.current.scrollTo({
         left: initialIndex * carouselRef.current.offsetWidth,

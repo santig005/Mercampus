@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 // F46 (docs/audits/t-67/findings.md): react-select paints its control, menu
 // and option colors as inline styles, so Tailwind's `dark:` variants (and
@@ -56,32 +56,22 @@ function readThemeColors() {
   return colors;
 }
 
-// Tracks `<html data-theme>` at runtime - the same attribute ThemeToggle
-// flips on click and layout.jsx's anti-FOUC script sets on load - so
-// consumers re-render on a theme change without a full page reload. A
-// MutationObserver, not a click listener, because the toggle isn't the only
-// thing that can change it (the anti-FOUC script also accepts a `?theme=`
-// query param).
-function useThemeAttribute() {
-  const [theme, setTheme] = useState(() =>
-    typeof document !== 'undefined'
-      ? document.documentElement.getAttribute('data-theme') || 'light'
-      : 'light'
-  );
+// `<html data-theme>` can change without React knowing: layout.jsx's anti-FOUC
+// script sets it on load (it also accepts a `?theme=` query param) and
+// ThemeToggle flips it.
+const subscribe = onChange => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  return () => observer.disconnect();
+};
 
-  useEffect(() => {
-    const root = document.documentElement;
-    setTheme(root.getAttribute('data-theme') || 'light');
+const readTheme = () => document.documentElement.getAttribute('data-theme') || 'light';
 
-    const observer = new MutationObserver(() => {
-      setTheme(root.getAttribute('data-theme') || 'light');
-    });
-    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, []);
-
-  return theme;
-}
+/** The theme on screen, or null on the server and while hydrating. */
+export const useThemeAttribute = () => useSyncExternalStore(subscribe, readTheme, () => null);
 
 // react-select's `styles` prop: one function per part, each merging into the
 // library's own base style. Re-derived whenever the theme flips.

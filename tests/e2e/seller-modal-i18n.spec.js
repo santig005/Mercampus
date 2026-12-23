@@ -71,11 +71,9 @@ test.describe('the seller page and seller modal follow the page locale', () => {
       const dialog = page.locator('dialog[open]');
 
       await expectSellerCopy(dialog, copy);
-      // Scoped to the modal's action row: the ShareButton sheet mounted in
-      // the same dialog has a "Close" of its own.
-      await expect(
-        dialog.locator('.modal-action').getByRole('button', { name: copy.close, exact: true })
-      ).toBeVisible();
+      // The share and report dialogs inside have a "Close" too, hidden while
+      // they are closed.
+      await expect(dialog.getByRole('button', { name: copy.close, exact: true })).toBeVisible();
 
       await page.screenshot({ path: `test-results/seller-modal-i18n-${locale}.png` });
     });

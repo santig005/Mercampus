@@ -12,6 +12,7 @@ import { getSellerContextData } from '@/utils/lib/auth';
 import React from 'react';
 import '../../public/css/main.css';
 import AnimationProvider from '@/components/AnimationProvider';
+import ThemeScript from '@/components/general/ThemeScript';
 import { SITE_ICONS, SITE_OG_IMAGE, SITE_URL, titleMetadata } from '@/lib/metadata';
 import { APP_HOME } from '@/lib/app-home';
 import { knownUniversity, markSavedUniversityScript, UNIVERSITY_COOKIE } from '@/lib/university';
@@ -85,24 +86,7 @@ export default async function RootLayout({ children }) {
     >
       <html lang={locale} className={`${montserrat.className} hide-scrollbar`}>
         <head>
-          {/* T-73: runs before React hydrates, so the theme is applied without
-              a light->dark flash on load. It cannot live in a component: by
-              the time React mounts, the first paint has already happened.
-              Order: `?theme=` (a one-load override, not persisted - for
-              sharing a link in a given theme, and what
-              scripts/lighthouse-dark.mjs uses), then the visitor's saved
-              choice, then their OS setting.
-              T-179: it always ends up setting data-theme. When it left the
-              attribute out, daisyUI followed the OS on its own while every
-              `dark:` class did not, and an OS-dark first visit rendered
-              half-dark. localStorage gets its own try because reading it can
-              throw (blocked storage), and that must not skip the OS check. */}
-          <script
-            dangerouslySetInnerHTML={{
-              __html:
-                "(function(){var ok=function(v){return v==='dark'||v==='light'};var t=new URLSearchParams(location.search).get('theme');if(!ok(t)){try{t=localStorage.getItem('theme')}catch(e){}}if(!ok(t)){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();",
-            }}
-          />
+          <ThemeScript />
           {!knownUniversity(universityCookie) && (
             <script dangerouslySetInnerHTML={{ __html: markSavedUniversityScript }} />
           )}

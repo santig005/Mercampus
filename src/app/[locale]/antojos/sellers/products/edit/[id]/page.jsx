@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import EditProductForm from '@/components/products/edit/EditProductForm';
 import { logger } from '@/lib/logger';
 import { getProductForEdit } from '@/server/products/getProductForEdit';
+import { privatePageTitle } from '@/lib/page-metadata';
 
 // T-97 (audit findings F28 and F29). This screen used to be one big client
 // component that fetched GET /api/products/[id] on mount and, when anything
@@ -28,6 +29,8 @@ import { getProductForEdit } from '@/server/products/getProductForEdit';
 // entry for this base, so isIntlRoute never rewrites it here and it falls
 // through to the app's own 404 instead - same trade-off the product detail
 // zone made for /antojos/<id>, see ROADMAP.md T-81.
+export const generateMetadata = privatePageTitle('product');
+
 export default async function EditProductPage({ params }) {
   const { id } = await params;
   const access = await getProductForEdit(id);

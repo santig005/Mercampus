@@ -1,12 +1,12 @@
 import { Webhook } from "svix";
 import { headers } from "next/headers";
-import { WebhookEvent } from "@clerk/nextjs/server";
+import type { WebhookEvent } from "@clerk/nextjs/server";
 import { createOrUpdateUser, deleteUser } from "@/utils/lib/createUser";
 import { logger } from '@/lib/logger';
 
 // T-154: deliberately NOT rate limited. This is Svix-signed traffic from
 // Clerk's servers; limiting it by IP would drop legitimate events in a burst.
-export async function POST(req) {
+export async function POST(req: Request) {
   // You can find this in the Clerk Dashboard -> Webhooks -> choose the endpoint
   const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
 
@@ -36,7 +36,7 @@ export async function POST(req) {
   // Create a new Svix instance with your secret.
   const wh = new Webhook(WEBHOOK_SECRET);
 
-  let evt;
+  let evt: WebhookEvent;
 
   // Verify the payload with the headers
   //
@@ -50,7 +50,7 @@ export async function POST(req) {
       "svix-id": svix_id,
       "svix-timestamp": svix_timestamp,
       "svix-signature": svix_signature,
-    });
+    }) as WebhookEvent;
   } catch (err) {
     logger.error("Error verifying webhook:", err);
     return new Response("Error occured", {
@@ -86,6 +86,8 @@ export async function POST(req) {
 
   if (eventType === "user.deleted") {
     const { id } = evt?.data;
+    // An undefined id would match the users that have no clerkId.
+    if (!id) return new Response("", { status: 200 });
     try {
       await deleteUser(id);
       return new Response("User is deleted", { status: 200 });

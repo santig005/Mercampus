@@ -1,6 +1,6 @@
 'use client';
 import { logger } from '@/lib/logger';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { updateSeller } from '@/services/sellerService';
@@ -67,27 +67,26 @@ export default function EditSellerForm({ checklist }) {
     'sellerApproved',
     '/antojos/sellers/approving'
   );
-  useEffect(() => {
-    if (!sellerLoading) {
-      if (dataSeller) {
-        // T-198: a switch saves on its own and changes the shared seller, which
-        // lands here. Take only what the switches own, or it would throw away
-        // whatever is typed and not saved yet.
-        setSeller(current =>
-          current && current._id === dataSeller._id
-            ? {
-                ...current,
-                paused: dataSeller.paused,
-                closedUntil: dataSeller.closedUntil,
-                availabilityOverrideUntil: dataSeller.availabilityOverrideUntil,
-              }
-            : dataSeller
-        );
-        setSellerPaused(Boolean(dataSeller.paused));
-        setOverrideUntil(dataSeller.availabilityOverrideUntil ?? null);
-      }
-    }
-  }, [dataSeller, sellerLoading]);
+  // Adjusted during render, as SellerProvider does with the server's data.
+  const [syncedSeller, setSyncedSeller] = useState(null);
+  if (!sellerLoading && dataSeller && dataSeller !== syncedSeller) {
+    setSyncedSeller(dataSeller);
+    // T-198: a switch saves on its own and changes the shared seller, which
+    // lands here. Take only what the switches own, or it would throw away
+    // whatever is typed and not saved yet.
+    setSeller(current =>
+      current && current._id === dataSeller._id
+        ? {
+            ...current,
+            paused: dataSeller.paused,
+            closedUntil: dataSeller.closedUntil,
+            availabilityOverrideUntil: dataSeller.availabilityOverrideUntil,
+          }
+        : dataSeller
+    );
+    setSellerPaused(Boolean(dataSeller.paused));
+    setOverrideUntil(dataSeller.availabilityOverrideUntil ?? null);
+  }
 
   // T-198: from the current state, not this render's - a photo upload keeps an
   // old handler alive for seconds while the seller types.
@@ -186,6 +185,8 @@ export default function EditSellerForm({ checklist }) {
   };
 
   const handleSetOverride = hours =>
+    // Only runs on a click, never while rendering.
+    // eslint-disable-next-line react-hooks/purity
     saveOverride(new Date(Date.now() + hours * 60 * 60 * 1000).toISOString());
 
   const handleClearOverride = () => saveOverride(null);

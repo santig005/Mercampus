@@ -419,8 +419,7 @@ test.describe('dialogs with the keyboard only (T-204)', () => {
   });
 });
 
-// T-204 (R14): the contact bar is fixed over the end of the page, which needs
-// that much room below its last row.
+// T-204 (R14): the contact bar used to cover the end of the page.
 test.describe('the schedule clears the contact bar (T-204)', () => {
   for (const width of [360, 390]) {
     for (const [name, path, dialog] of [
@@ -433,7 +432,7 @@ test.describe('the schedule clears the contact bar (T-204)', () => {
         await page.setViewportSize({ width, height: 740 });
         await page.goto(path);
         const row = page.locator(`${dialog} tbody tr`).last();
-        const bar = page.locator(`${dialog} > .fixed`);
+        const bar = page.locator(`${dialog} > [data-contact-bar]`);
         await expect(row).toBeVisible();
         await expect
           .poll(async () => {
