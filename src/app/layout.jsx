@@ -1,7 +1,7 @@
 import localFont from 'next/font/local';
 import { SellerProvider } from '@/context/SellerContext';
 import { UniversityProvider } from '@/context/UniversityContext';
-import { ClerkLoaded, ClerkLoading, ClerkProvider } from '@clerk/nextjs';
+import { ClerkProvider } from '@clerk/nextjs';
 import { esMX, enUS } from '@clerk/localizations';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -96,36 +96,26 @@ export default async function RootLayout({ children }) {
             }}
           />
           {/* T-152c: the Organization JSON-LD lives here, in the server-
-              rendered <head>, not in the landing's layout where it first
-              went. Everything under <ClerkLoaded> below is absent from the
-              HTML the server sends - it only appears once Clerk's script has
-              loaded in a browser - so a crawler got the markup only as a
-              string inside React's payload, never as an element:
-              validator.schema.org (no JavaScript) errored and Google's Rich
-              Results Test detected nothing. In the <head> it ships on every
-              page, which Google accepts for Organization. */}
+              rendered <head>, so it ships on every page, which Google
+              accepts for Organization. */}
           <script
             type='application/ld+json'
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildOrganizationJsonLd()) }}
           />
         </head>
         {/* T-179: bg-primary is a fixed near-white (public/css/main.css), so
-            the page canvas and the loading screen need their own dark stop,
-            or every dark visit opens with a white flash. */}
+            the page canvas needs its own dark stop, or every dark visit
+            opens with a white flash. */}
         <body className='bg-primary dark:bg-base-200'>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <UniversityProvider>
             <SellerProvider initialUser={initialUser} initialSeller={initialSeller}>
-              <AnimationProvider>
-                <ClerkLoading>
-                  <div className='fixed top-0 left-0 z-50 w-full h-full bg-primary dark:bg-base-200 flex items-center justify-center'>
-                    <div className='flex justify-center'>
-                      <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
-                    </div>
-                  </div>
-                </ClerkLoading>
-                <ClerkLoaded>{children}</ClerkLoaded>
-              </AnimationProvider>
+              {/* T-163: children used to wait inside <ClerkLoaded>, which
+                  renders nothing on the server, so every page's HTML was a
+                  loading screen and nothing painted until Clerk's script
+                  arrived. A component that needs Clerk's client waits for it
+                  by itself (`isLoaded`); do not wrap the tree again. */}
+              <AnimationProvider>{children}</AnimationProvider>
             </SellerProvider>
             </UniversityProvider>
           </NextIntlClientProvider>

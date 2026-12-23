@@ -4,13 +4,15 @@ import React, { useEffect, useState } from 'react';
 import { categoriesList } from '@/utils/categoriesList';
 import { marketplaceCategoriesList } from '@/utils/marketplaceCategoriesList';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useLocalStorage } from '@/utils/hooks/useLocalStorage';
+import { readLocalStorage, useLocalStorage } from '@/utils/hooks/useLocalStorage';
 import { useCategoryLabel } from '@/utils/hooks/useCategoryLabel';
+
+const DEFAULT_CATEGORY = 'Todos';
 
 export default function CategoryGrid({ section = 'antojos' }) {
   const [activeCategory, setActiveCategory] = useLocalStorage(
     `category_${section}`,
-    'Todos'
+    DEFAULT_CATEGORY
   );
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -25,11 +27,14 @@ export default function CategoryGrid({ section = 'antojos' }) {
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
     const currentCategory = params.get('category');
+    // T-163: read here, not from `activeCategory`, which is still the default
+    // when this effect runs on the first load of the page.
+    const savedCategory = readLocalStorage(`category_${section}`, DEFAULT_CATEGORY);
 
     if (currentCategory) {
       setActiveCategory(currentCategory);
-    } else if (activeCategory && activeCategory !== 'Todos') {
-      params.set('category', activeCategory);
+    } else if (savedCategory && savedCategory !== DEFAULT_CATEGORY) {
+      params.set('category', savedCategory);
       router.replace(`?${params.toString()}`);
     }
   }, [section]);
@@ -38,7 +43,7 @@ export default function CategoryGrid({ section = 'antojos' }) {
     setActiveCategory(category);
     const params = new URLSearchParams(searchParams.toString());
 
-    if (category !== 'Todos') {
+    if (category !== DEFAULT_CATEGORY) {
       params.set('category', category);
     } else {
       params.delete('category');

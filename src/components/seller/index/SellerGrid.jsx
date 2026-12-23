@@ -25,25 +25,44 @@ import { useUniversity } from '@/context/UniversityContext';
 // So there is no `isAdmin` branch left, and no reason for this component to
 // know who is looking: the server already decided what it may see.
 export default function SellerGrid({ section = 'antojos' }) {
-  const [sellers, setSellers] = useState([]);
+  // null until the first answer. T-163: the server renders this grid too, and
+  // an empty list would put "no sellers" in its HTML.
+  const [sellers, setSellers] = useState(null);
   const { university } = useUniversity();
   // T-167c: the layout's modal stack (?vendedor=), instead of its own
   // SellerModalHandler. The list already carries each seller's schedules.
   const { openSeller } = useModalStack();
 
   useEffect(() => {
+    // A slow answer for the previous university must not replace this one's.
+    // On a first load there are two requests when the saved university is not
+    // the default (see useLocalStorage).
+    let stale = false;
+
     async function fetchSellers() {
       try {
         const data = await getSellers(university, section);
-        setSellers(data.sellers);
+        if (!stale) setSellers(data.sellers);
       } catch (error) {
+        if (stale) return;
         logger.error('Error fetching sellers:', error);
         setSellers([]);
       }
     }
 
     fetchSellers();
+    return () => {
+      stale = true;
+    };
   }, [university, section]);
+
+  if (!sellers) {
+    return (
+      <div className='flex justify-center'>
+        <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
+      </div>
+    );
+  }
 
   return (
     <div className='flex flex-col gap-4'>

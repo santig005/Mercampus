@@ -27,7 +27,8 @@ const ProductPage = ({ id, section = 'antojos' }) => {
   // so the back button closes it - it used to be a nested SellerModal opened
   // by element id, one more copy of the dialog on the page.
   const { openSeller } = useModalStack();
-  const [loading, setLoading] = useState(false);
+  // T-163: true from the start, or the server renders a product with no data.
+  const [loading, setLoading] = useState(true);
 
   const router = useRouter();
   const locale = useLocale();

@@ -56,55 +56,28 @@ const InfoPage = () => {
         <div className="relative mx-auto max-w-6xl px-6 py-20 lg:py-28">
           <div className="flex flex-col lg:flex-row items-center gap-16">
             {/* Left Column - Text Content */}
-            <motion.div
-              className="flex-1 text-left space-y-8"
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-            >
+            {/* T-163: this text does not fade in. It is in the server's HTML,
+                and an entrance animation would hide it (opacity 0) until the
+                page's JavaScript runs. */}
+            <div className="flex-1 text-left space-y-8">
               <div className="space-y-4">
-                <motion.div
-                  className="inline-flex items-center px-4 py-2 bg-orange-100 text-orange-700 rounded-full text-sm font-medium"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-                >
+                <div className="inline-flex items-center px-4 py-2 bg-orange-100 text-orange-700 rounded-full text-sm font-medium">
                   <FaRocket className="mr-2" />
                   {t('hero.badge')}
-                </motion.div>
-                <motion.h1
-                  className="text-4xl sm:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-base-content leading-tight"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.4 }}
-                >
+                </div>
+                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-base-content leading-tight">
                   Mercampus
-                </motion.h1>
-                <motion.h2
-                  className="text-2xl sm:text-3xl lg:text-4xl font-light text-gray-600 dark:text-base-content/70 leading-relaxed"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.6 }}
-                >
+                </h1>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-light text-gray-600 dark:text-base-content/70 leading-relaxed">
                   {t('hero.subtitle')}
-                </motion.h2>
+                </h2>
               </div>
 
-              <motion.p
-                className="text-lg sm:text-xl text-gray-600 dark:text-base-content/70 leading-relaxed max-w-2xl"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.8 }}
-              >
+              <p className="text-lg sm:text-xl text-gray-600 dark:text-base-content/70 leading-relaxed max-w-2xl">
                 {t('hero.description')}
-              </motion.p>
+              </p>
 
-              <motion.div
-                className="flex flex-col sm:flex-row gap-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1.0 }}
-              >
+              <div className="flex flex-col sm:flex-row gap-4">
                 <Link href={registerHref} className="group inline-flex items-center px-8 py-4 bg-orange-500 text-white rounded-2xl text-lg font-semibold hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
                   {t('hero.ctaPrimary')}
                   <FaArrowRight className="ml-2 group-hover:translate-x-1 transition-transform duration-300" />
@@ -112,13 +85,13 @@ const InfoPage = () => {
                 <Link href={antojosHref} className="inline-flex items-center px-8 py-4 border-2 border-base-300 text-gray-700 dark:text-base-content rounded-2xl text-lg font-semibold hover:border-orange-500 hover:text-orange-600 transition-all duration-300">
                   {t('hero.ctaSecondary')}
                 </Link>
-              </motion.div>
+              </div>
 
               <motion.div
                 className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1.2 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
               >
                 <div className="flex items-center gap-2">
                   <FaUniversity className="text-orange-500 text-xl" />
@@ -131,7 +104,7 @@ const InfoPage = () => {
                   <span className="text-gray-600 dark:text-base-content/70">{t('hero.statApproved')}</span>
                 </div>
               </motion.div>
-            </motion.div>
+            </div>
 
             {/* Right Column - Image */}
             <motion.div

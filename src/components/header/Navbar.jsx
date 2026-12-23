@@ -2,12 +2,15 @@
 
 import { TbUserFilled } from 'react-icons/tb';
 import Hambtn from './Hambtn';
-import { UserButton, useSession } from '@clerk/nextjs';
+import { UserButton, useAuth } from '@clerk/nextjs';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import UniversitySelector from '@/components/university/UniversitySelector';
 export default function Navbar() {
-  const { session } = useSession();
+  // T-163: useAuth, not useSession. The server hands it the session, so it is
+  // right from the first render; useSession only knows once Clerk's script has
+  // loaded, and a signed-in visitor would see the sign-in button until then.
+  const { userId } = useAuth();
   const t = useTranslations('Navbar');
   return (
     <>
@@ -16,19 +19,22 @@ export default function Navbar() {
       </button> */}
       
       <Hambtn />
-      {session ? (
+      {userId ? (
         <>
           <UniversitySelector />
-          <UserButton
-            appearance={{
-              elements: {
-                userButtonAvatarBox: {
-                  width: '48px',
-                  height: '48px',
+          {/* The circle holds the avatar's place until Clerk draws it. */}
+          <div className='size-12 rounded-full bg-base-300'>
+            <UserButton
+              appearance={{
+                elements: {
+                  userButtonAvatarBox: {
+                    width: '48px',
+                    height: '48px',
+                  },
                 },
-              },
-            }}
-          />
+              }}
+            />
+          </div>
         </>
       ) : (
         <>

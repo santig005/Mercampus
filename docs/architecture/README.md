@@ -428,8 +428,7 @@ What a reviewer would find anyway:
 
 | Gap | Consequence | Entry |
 |---|---|---|
-| The root layout renders its content only once Clerk has loaded | The HTML sent by the server is a loading shell. Titles and link previews work; anything that reads the body without JavaScript sees nothing, and first paint waits on a third-party script | T-163 |
-| Listings load from the browser | An extra round trip before the first product appears | T-31 |
+| Listings load from the browser | The server's HTML has the page but not the products; they need an extra round trip | T-31 |
 | Nothing creates an `Order`, and the WhatsApp click is only an analytics event | The seller panel has nothing to show, and the product's one conversion is not in our data | T-40, T-144 |
 | One Clerk instance and one ImageKit account for every environment | Development and production share accounts and photos | T-64, T-118 |
 | Production runs on a Clerk *development* instance | A production instance requires a domain the project no longer owns | T-64 |
