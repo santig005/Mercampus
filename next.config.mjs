@@ -19,12 +19,6 @@ const nextConfig = {
       },
     ],
   },
-  experimental: {
-    // Next 14 (unlike 15+) gates src/instrumentation.ts behind this flag.
-    // Needed regardless of whether SENTRY_DSN is set - instrumentation.ts
-    // itself decides at runtime whether to call Sentry.init(), see T-60.
-    instrumentationHook: true,
-  },
   async redirects() {
     // T-152b: `/` used to be a 308 to /antojos, so the site had no home
     // page. The landing that lived at /about is now served at `/` (and

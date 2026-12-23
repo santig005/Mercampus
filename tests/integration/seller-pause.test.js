@@ -44,7 +44,7 @@ const putSeller = (id, body) =>
       body: JSON.stringify(body),
       headers: { 'content-type': 'application/json' },
     }),
-    { params: { id } }
+    { params: Promise.resolve({ id }) }
   );
 
 const businessNames = ({ sellers }) => sellers.map(seller => seller.businessName);

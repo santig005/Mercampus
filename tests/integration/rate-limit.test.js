@@ -15,7 +15,7 @@ vi.mock('@clerk/nextjs/server', () => ({
 const webhookHeaders = vi.hoisted(() => ({ current: new Map() }));
 
 vi.mock('next/headers', () => ({
-  headers: () => ({ get: name => webhookHeaders.current.get(name) ?? null }),
+  headers: async () => ({ get: name => webhookHeaders.current.get(name) ?? null }),
 }));
 
 const WEBHOOK_SECRET = `whsec_${Buffer.from('mercampus-test-secret-32bytes!!').toString('base64')}`;
@@ -216,18 +216,18 @@ describe('rate limiting · every limited handler is wired', () => {
     [
       'PUT /api/sellers/[id]',
       'sellerUpdate',
-      () => sellerByIdRoute.PUT(request('PUT'), { params: { id: PRODUCT_ID } }),
+      () => sellerByIdRoute.PUT(request('PUT'), { params: Promise.resolve({ id: PRODUCT_ID }) }),
     ],
     ['POST /api/products', 'productWrite', () => productsRoute.POST(request('POST'))],
     [
       'PUT /api/products/[id]',
       'productWrite',
-      () => productByIdRoute.PUT(request('PUT'), { params: { id: PRODUCT_ID } }),
+      () => productByIdRoute.PUT(request('PUT'), { params: Promise.resolve({ id: PRODUCT_ID }) }),
     ],
     [
       'DELETE /api/products/[id]',
       'productWrite',
-      () => productByIdRoute.DELETE(request('DELETE'), { params: { id: PRODUCT_ID } }),
+      () => productByIdRoute.DELETE(request('DELETE'), { params: Promise.resolve({ id: PRODUCT_ID }) }),
     ],
     ['POST /api/schedules', 'scheduleWrite', () => schedulesRoute.POST(request('POST'))],
     // T-149: session.userId = 'user_wired' below (set before each test in

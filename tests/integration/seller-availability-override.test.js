@@ -32,7 +32,7 @@ const putSeller = (id, body) =>
       body: JSON.stringify(body),
       headers: { 'content-type': 'application/json' },
     }),
-    { params: { id } }
+    { params: Promise.resolve({ id }) }
   );
 
 // T-83. Mirrors seller-pause.test.js (T-71): the ownership checks are the

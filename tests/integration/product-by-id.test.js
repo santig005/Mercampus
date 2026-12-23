@@ -53,7 +53,7 @@ describe('product by id (T-97)', () => {
 
   const get = id =>
     route.GET(new Request(`http://localhost/api/products/${id}`), {
-      params: { id },
+      params: Promise.resolve({ id }),
     });
 
   describe('GET /api/products/[id]', () => {
@@ -147,9 +147,9 @@ describe('product by id (T-97)', () => {
       });
 
       const [putResponse, deleteResponse] = await Promise.all([
-        route.PUT(put, { params: { id: 'not-an-id' } }),
+        route.PUT(put, { params: Promise.resolve({ id: 'not-an-id' }) }),
         route.DELETE(new Request('http://localhost/api'), {
-          params: { id: 'not-an-id' },
+          params: Promise.resolve({ id: 'not-an-id' }),
         }),
       ]);
 
