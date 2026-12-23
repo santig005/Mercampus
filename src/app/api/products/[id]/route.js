@@ -26,7 +26,7 @@ export async function GET(req, { params }) {
   // came back as a 500 carrying the CastError - internal model name included -
   // in the response body. Validated here, before connecting, like every other
   // param in this app.
-  const parsedId = productIdSchema.safeParse(params.id);
+  const parsedId = productIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);
   }
@@ -85,7 +85,7 @@ export async function PUT(req, { params }) {
   // through verifyOwnershipAndGetSellerId() here and in the DELETE, and came
   // back as a 500 with the CastError in the body. One validation, three
   // handlers.
-  const parsedId = productIdSchema.safeParse(params.id);
+  const parsedId = productIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);
   }
@@ -124,7 +124,7 @@ export async function DELETE(req, { params }) {
   const limited = await enforceRateLimit(req, 'productWrite');
   if (limited) return limited;
 
-  const parsedId = productIdSchema.safeParse(params.id);
+  const parsedId = productIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);
   }

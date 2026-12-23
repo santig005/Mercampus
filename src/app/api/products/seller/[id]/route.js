@@ -39,7 +39,7 @@ const querySchema = z.object({
 // /api/products?sellerId= answers for this same seller. The three stay
 // indistinguishable, and the page shows its "no products" text either way.
 export async function GET(req, { params }) {
-  const parsedId = sellerIdSchema.safeParse(params.id);
+  const parsedId = sellerIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return invalidPayload(parsedId.error);
   }

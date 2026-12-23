@@ -47,12 +47,12 @@ const patchApproval = (id, body) =>
       body: JSON.stringify(body),
       headers: { 'content-type': 'application/json' },
     }),
-    { params: { id } }
+    { params: Promise.resolve({ id }) }
   );
 
 const getHistory = id =>
   historyRoute.GET(new Request('http://localhost/api/sellers/admin/x/history'), {
-    params: { id },
+    params: Promise.resolve({ id }),
   });
 
 const approvedOf = async id => (await Seller.findById(id).lean()).approved;

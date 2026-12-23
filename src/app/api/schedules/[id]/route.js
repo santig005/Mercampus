@@ -9,7 +9,8 @@ export async function GET(req,{params}) {
   await connectDB();
 
   try {
-    const schedules = await Schedule.find({ sellerId: params.id });
+    const { id } = await params;
+    const schedules = await Schedule.find({ sellerId: id });
     schedules.sort((a, b) => {
       if (a.day !== b.day) return a.day - b.day;
       return a.startTime.localeCompare(b.startTime);

@@ -55,7 +55,7 @@ const productReads = [
     async () => [
       await json(
         await productRoute.GET(request(`/products/${ids.approvedProduct}`), {
-          params: { id: ids.approvedProduct },
+          params: Promise.resolve({ id: ids.approvedProduct }),
         })
       ),
     ],
@@ -66,7 +66,7 @@ const productReads = [
       (
         await json(
           await sellerProductsRoute.GET(request(`/products/seller/${ids.approvedSeller}`), {
-            params: { id: ids.approvedSeller },
+            params: Promise.resolve({ id: ids.approvedSeller }),
           })
         )
       ).products,
