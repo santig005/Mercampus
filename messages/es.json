@@ -331,6 +331,24 @@
   "ProductCard": {
     "imageAlt": "Imagen de {name}"
   },
+  "Select": {
+    "remove": "Quitar {label}",
+    "results": "{count, plural, =0 {No hay opciones} one {# opción} other {# opciones}}",
+    "filtered": "{results} para “{search}”.",
+    "guideMenu": "Muévete por las opciones con las flechas arriba y abajo, elige con Enter y cierra la lista con Escape.",
+    "guideMenuTab": "Con Tab eliges la opción y cierras la lista.",
+    "guideValue": "Muévete por lo que elegiste con las flechas izquierda y derecha, y quítalo con la tecla de borrar.",
+    "guideSearch": "Escribe para filtrar.",
+    "guideOpen": "Abre la lista con la flecha abajo.",
+    "guideChosen": "Con la flecha izquierda llegas a lo que ya elegiste.",
+    "chosen": "{count, plural, one {Opción elegida} other {Opciones elegidas}}: {labels}.",
+    "selected": "Elegiste {label}.",
+    "disabled": "{label} no se puede elegir. Elige otra opción.",
+    "removed": "Quitaste {label}.",
+    "cleared": "Quitaste todas las opciones.",
+    "onValue": "{label}, {index} de {total} que elegiste.",
+    "onOption": "{label}{state, select, selected {, elegida} disabled {, no disponible} other {}}, {index} de {total}."
+  },
   "AddProductPage": {
     "modalAttention": "¡Atención!",
     "heading": "Agrega aquí tu producto",

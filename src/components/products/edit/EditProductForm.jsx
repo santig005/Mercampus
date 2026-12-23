@@ -20,6 +20,7 @@ import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
+import { useReactSelectA11y } from '@/utils/hooks/useReactSelectA11y';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
 import { labelFields, messageFor, missingProductFields } from '@/lib/form-errors';
 
@@ -65,6 +66,7 @@ export default function EditProductForm({ product: initialProduct }) {
     '/antojos/sellers/approving'
   );
   const selectStyles = useReactSelectStyles();
+  const selectA11y = useReactSelectA11y();
 
   // The value is what gets saved and validated; only the label is translated.
   const categoryLabel = useCategoryLabel();
@@ -225,6 +227,7 @@ export default function EditProductForm({ product: initialProduct }) {
                   classNamePrefix='Selecciona'
                   isSearchable={false}
                   styles={selectStyles}
+                  {...selectA11y}
                 />
               </div>
 
@@ -280,6 +283,7 @@ export default function EditProductForm({ product: initialProduct }) {
                     className='basic-multi-select w-full'
                     classNamePrefix='select'
                     styles={selectStyles}
+                    {...selectA11y}
                   />
                   {categoryError && (
                     <p
