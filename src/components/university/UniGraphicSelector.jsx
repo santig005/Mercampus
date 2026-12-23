@@ -1,11 +1,11 @@
 'use client';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { universities } from '@/utils/resources/universities';
 import { IoLocationSharp, IoInformationCircle } from 'react-icons/io5';
 import { FaChevronDown } from 'react-icons/fa';
 
-const UniGraphicSelector = ({ value, onUniversityChange }) => {
+const UniGraphicSelector = ({ value, onUniversityChange, ref }) => {
   const t = useTranslations('UniGraphicSelector');
   const [showTooltip, setShowTooltip] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -30,6 +30,8 @@ const UniGraphicSelector = ({ value, onUniversityChange }) => {
     setActiveIndex(withKeyboard ? Math.max(universities.indexOf(value), 0) : -1);
     setIsOpen(true);
   };
+
+  useImperativeHandle(ref, () => ({ open: () => open(true) }));
 
   const close = () => {
     buttonRef.current.focus();

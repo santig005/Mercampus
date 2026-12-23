@@ -18,6 +18,7 @@ vi.mock('@/services/productService', () => ({ getSellerProducts: vi.fn() }));
 vi.mock('@/context/UniversityContext', () => ({
   useUniversity: () => ({ university: env.university }),
 }));
+vi.mock('@/context/SellerContext', () => ({ useSeller: () => ({ seller: false }) }));
 vi.mock('@/components/modals/ModalStack', () => ({ useModalStack: () => ({}) }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn() } }));
 
@@ -51,7 +52,7 @@ describe.each([
     answer: { sellers: [seller] },
     none: { sellers: [] },
     shown: 'El Parche',
-    empty: 'No hay vendedores disponibles',
+    empty: 'Todavía no hay vendedores de antojos en la Universidad EAFIT',
     failed: { es: /No pudimos cargar los vendedores/, en: /couldn't load the sellers/ },
   },
   {

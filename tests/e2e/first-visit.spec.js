@@ -93,3 +93,45 @@ test('who chose before the cookie existed never sees it', async ({ page }) => {
   await expect(page.getByText(QUESTION)).toBeAttached();
   await expect(page.getByText(QUESTION)).toBeHidden();
 });
+
+test.describe('an empty list', () => {
+  test('a university with nothing yet says so, and leads somewhere', async ({ page }) => {
+    await page.goto('/antojos');
+    await question(page).getByRole('button', { name: 'Universidad EIA' }).click();
+
+    await expect(page.getByText('Todavía no hay productos en la Universidad EIA')).toBeVisible();
+    await expect(
+      page.locator('.drawer-content').getByRole('link', { name: 'Quiero ser vendedor' })
+    ).toHaveAttribute('href', '/antojos/sellers/register');
+
+    await page.getByRole('button', { name: 'Ver otra universidad' }).click();
+    await expect(page.getByRole('listbox', { name: 'Universidad:' })).toBeFocused();
+    await page.getByRole('option', { name: 'Universidad EAFIT' }).click();
+    await expect(page.getByText('Arepa de queso').first()).toBeVisible();
+
+    await page.goto('/antojos/sellers/list');
+    await expect(page.getByText('Arepas El Parche').first()).toBeVisible();
+    await selector(page).click();
+    await page.getByRole('option', { name: 'Universidad EIA' }).click();
+    await expect(
+      page.getByText('Todavía no hay vendedores de antojos en la Universidad EIA')
+    ).toBeVisible();
+  });
+
+  test('a search with no results says what was searched, and clears it', async ({ page }) => {
+    await page.goto('/antojos?product=sushi&category=Dulces');
+    await expect(
+      page.getByText('No hay resultados en la Universidad EAFIT para: “sushi”, Dulces')
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Borrar búsqueda y filtros' }).click();
+
+    await expect(page.getByText('Arepa de queso').first()).toBeVisible();
+    await expect(page.getByRole('textbox')).toHaveValue('');
+    await expect(page).not.toHaveURL(/product|category/);
+    // Back brings the search again, box included.
+    await page.goBack();
+    await expect(page).toHaveURL(/product=sushi&category=Dulces/);
+    await expect(page.getByRole('textbox')).toHaveValue('sushi');
+  });
+});

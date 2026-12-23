@@ -28,6 +28,12 @@ const AntojosListing = ({ initialPage }) => {
   const firstName = useGreetingName();
   const t = useTranslations('Antojos');
   const listHeading = useRef(null);
+  const searchBox = useRef(null);
+  const handleClearFilters = () => {
+    searchBox.current.clear();
+    // The button that was pressed goes away with the filters.
+    listHeading.current.focus({ preventScroll: true });
+  };
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-4'>
@@ -48,7 +54,7 @@ const AntojosListing = ({ initialPage }) => {
           </h1>
         )}
         <div className='px-2'>
-          <SearchBox />
+          <SearchBox ref={searchBox} />
         </div>
         <div className='flex flex-col gap-4'>
           <div className=''>
@@ -68,7 +74,7 @@ const AntojosListing = ({ initialPage }) => {
           {t('allHeading')}
         </h2>
         <div className='px-2'>
-          <ProductGrid initialPage={initialPage} />
+          <ProductGrid initialPage={initialPage} onClearFilters={handleClearFilters} />
         </div>
       </div>
     </div>

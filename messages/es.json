@@ -107,8 +107,11 @@
       "available": "Disponibles ahora",
       "unavailable": "No disponibles"
     },
-    "emptyAvailable": "No hay productos disponibles en este momento",
-    "emptyDefault": "No se encontraron productos"
+    "emptyAntojos": "Todavía no hay productos en la {university}",
+    "emptyMarketplace": "Todavía no hay productos de marketplace en la {university}",
+    "noResults": "No hay resultados en la {university} para: {filters}",
+    "filterSeller": "un solo vendedor",
+    "clearFilters": "Borrar búsqueda y filtros"
   },
   "ProductPage": {
     "back": "Volver",
@@ -143,9 +146,8 @@
   },
   "SellerGrid": {
     "loadError": "No pudimos cargar los vendedores. Revisa tu conexión e intenta de nuevo.",
-    "emptyHeading": "No hay vendedores disponibles",
-    "emptyAntojos": "No hay vendedores registrados en antojos para tu universidad en este momento.",
-    "emptyMarketplace": "No hay vendedores registrados en el marketplace para tu universidad en este momento."
+    "emptyAntojos": "Todavía no hay vendedores de antojos en la {university}",
+    "emptyMarketplace": "Todavía no hay vendedores de marketplace en la {university}"
   },
   "AvailabilityBadge": {
     "available": "Disponible",
@@ -314,6 +316,10 @@
     "question": "¿En qué universidad estudias?",
     "notNow": "Ahora no",
     "answered": "Estás viendo la lista de la {university}."
+  },
+  "EmptyUniversity": {
+    "otherUniversity": "Ver otra universidad",
+    "becomeSeller": "Quiero ser vendedor"
   },
   "UniGraphicSelector": {
     "label": "Universidad:",

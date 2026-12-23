@@ -15,6 +15,12 @@ const MarketplaceListing = ({ initialPage }) => {
   const firstName = useGreetingName();
   const t = useTranslations('Marketplace');
   const listHeading = useRef(null);
+  const searchBox = useRef(null);
+  const handleClearFilters = () => {
+    searchBox.current.clear();
+    // The button that was pressed goes away with the filters.
+    listHeading.current.focus({ preventScroll: true });
+  };
 
   return (
     <div className='flex flex-col gap-4'>
@@ -36,7 +42,7 @@ const MarketplaceListing = ({ initialPage }) => {
           </h1>
         )}
         <div className='px-2'>
-          <SearchBox section="marketplace" />
+          <SearchBox ref={searchBox} section="marketplace" />
         </div>
         <div className='flex flex-col gap-4'>
           <div className=''>
@@ -56,7 +62,7 @@ const MarketplaceListing = ({ initialPage }) => {
           {t('allHeading')}
         </h2>
         <div className='px-2'>
-          <ProductGrid section="marketplace" initialPage={initialPage} />
+          <ProductGrid section="marketplace" initialPage={initialPage} onClearFilters={handleClearFilters} />
         </div>
       </div>
     </div>

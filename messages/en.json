@@ -107,8 +107,11 @@
       "available": "Available now",
       "unavailable": "Unavailable"
     },
-    "emptyAvailable": "No products available right now",
-    "emptyDefault": "No products found"
+    "emptyAntojos": "There are no products at {university} yet",
+    "emptyMarketplace": "There are no marketplace products at {university} yet",
+    "noResults": "No results at {university} for: {filters}",
+    "filterSeller": "a single seller",
+    "clearFilters": "Clear search and filters"
   },
   "ProductPage": {
     "back": "Back",
@@ -143,9 +146,8 @@
   },
   "SellerGrid": {
     "loadError": "We couldn't load the sellers. Check your connection and try again.",
-    "emptyHeading": "No sellers available",
-    "emptyAntojos": "There are no sellers registered in antojos for your university right now.",
-    "emptyMarketplace": "There are no sellers registered in the marketplace for your university right now."
+    "emptyAntojos": "There are no food sellers at {university} yet",
+    "emptyMarketplace": "There are no marketplace sellers at {university} yet"
   },
   "AvailabilityBadge": {
     "available": "Available",
@@ -314,6 +316,10 @@
     "question": "Which university do you study at?",
     "notNow": "Not now",
     "answered": "You are now seeing the list for {university}."
+  },
+  "EmptyUniversity": {
+    "otherUniversity": "See another university",
+    "becomeSeller": "Become a seller"
   },
   "UniGraphicSelector": {
     "label": "University:",
