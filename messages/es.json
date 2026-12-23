@@ -345,7 +345,8 @@
     "phonePlaceholder": "Número de contacto",
     "logoTitle": "Logo de tu Negocio o foto de ti",
     "saveButton": "Guardar Cambios",
-    "updateError": "Error al actualizar el perfil del vendedor."
+    "updateError": "Error al actualizar el perfil del vendedor.",
+    "availabilityError": "No se pudo cambiar tu disponibilidad, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo."
   },
   "Schedule": {
     "heading": "Agrega horarios",

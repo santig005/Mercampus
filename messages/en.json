@@ -345,7 +345,8 @@
     "phonePlaceholder": "Contact number",
     "logoTitle": "Your Business Logo or a Photo of You",
     "saveButton": "Save Changes",
-    "updateError": "There was a problem updating the seller profile."
+    "updateError": "There was a problem updating the seller profile.",
+    "availabilityError": "Your availability could not be changed, so it stays as it was. Check your connection and try again."
   },
   "Schedule": {
     "heading": "Add schedules",

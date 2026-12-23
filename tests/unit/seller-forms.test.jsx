@@ -263,3 +263,60 @@ describe('R16 · a field shows the value it is given', () => {
     }
   });
 });
+
+describe('R5 · a failed profile write', () => {
+  const failing = async () => json({ error: 'x' }, 500);
+
+  it.each(['es', 'en'])('%s: a failed save keeps the form, its values, and says so', async locale => {
+    const copy = MESSAGES[locale].EditSellerForm;
+    answer = failing;
+    show(<EditSellerForm checklist={null} />, { locale });
+    type('businessName', 'Arepas Pepe');
+    type('phoneNumber', '3009998877');
+    save(copy.saveButton);
+
+    expect((await screen.findByRole('alert')).textContent).toContain(copy.updateError);
+    expect(field('businessName').value).toBe('Arepas Pepe');
+    expect(field('phoneNumber').value).toBe('(300) 999-8877');
+    expect(shared.businessName).toBe('Arepas');
+
+    answer = async () => json({});
+    save(copy.saveButton);
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+    expect(writes()[1].body.businessName).toBe('Arepas Pepe');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('a rejected save names the field by its label', async () => {
+    answer = async () =>
+      json({ message: 'Datos inválidos', fields: [{ field: 'slogan', message: 'Muy largo' }] }, 400);
+    show(<EditSellerForm checklist={null} />);
+    save('Guardar Cambios');
+    expect((await screen.findByRole('alert')).textContent).toContain('Eslogan: Muy largo');
+  });
+
+  it.each([true, false])('a failed availability change goes back to %s and says so', async real => {
+    let fail;
+    answer = () => new Promise(resolve => (fail = () => resolve(json({ error: 'x' }, 500))));
+    show(<EditSellerForm checklist={null} />, { seller: { ...SELLER, availability: real } });
+    const toggle = screen.getAllByRole('checkbox')[0];
+    type('businessName', 'Arepas Pepe');
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(!real);
+    // A second tap waits: two writes in flight have no single value to return to.
+    fireEvent.click(toggle);
+    expect(writes()).toHaveLength(1);
+    await act(async () => fail());
+
+    expect((await screen.findByRole('alert')).textContent).toBe(es.EditSellerForm.availabilityError);
+    expect(toggle.checked).toBe(real);
+    expect(shared.availability).toBe(real);
+    expect(field('businessName').value).toBe('Arepas Pepe');
+
+    // It can be tried again, and the message leaves with the next try.
+    answer = async () => json({});
+    await act(async () => fireEvent.click(toggle));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(shared.availability).toBe(!real);
+  });
+});
