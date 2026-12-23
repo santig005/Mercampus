@@ -498,6 +498,7 @@
   },
   "Carousel": {
     "goTo": "View photo {index}",
+    "enlarge": "Enlarge photo {index}",
     "close": "Close photo"
   },
   "FormErrorModal": {

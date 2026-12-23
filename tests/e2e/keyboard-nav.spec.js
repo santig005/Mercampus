@@ -176,7 +176,7 @@ test.describe('focus ring (T-86)', () => {
 const PRODUCT_ID = process.env.E2E_PRODUCT_ID;
 const SELLER_ID = process.env.E2E_SELLER_ID;
 const openDialog = page => page.locator('dialog[open]');
-// CardLink's ring is on the ::after that covers the card.
+// CardLink's ring, and the carousel photo's, are on an ::after.
 const cardRing = link =>
   link.evaluate(element => {
     const style = getComputedStyle(element, '::after');
@@ -388,5 +388,25 @@ test.describe('dialogs with the keyboard only (T-204)', () => {
       await expect(openDialog(page)).toHaveCount(0);
       await expect(button).toBeFocused();
     }
+  });
+
+  test('the photo opens enlarged with Enter, shows its ring and gets the focus back', async ({
+    page,
+  }) => {
+    await page.goto(`/antojos/${PRODUCT_ID}`);
+    const photo = page
+      .locator('#product_modal')
+      .getByRole('button', { name: 'Ampliar foto 1' });
+    await page.getByRole('button', { name: 'Volver' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(photo).toBeFocused();
+    expectVisibleRing(await cardRing(photo));
+    await shotAround(page, photo, 'test-results/t-204-photo-ring.png');
+
+    await page.keyboard.press('Enter');
+    await expect(openDialog(page).getByRole('button', { name: 'Cerrar foto' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(openDialog(page)).toHaveCount(0);
+    await expect(photo).toBeFocused();
   });
 });

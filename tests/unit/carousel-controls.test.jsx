@@ -48,4 +48,19 @@ describe('photo carousel controls (T-201)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar foto' }));
     expect(dialog.open).toBe(false);
   });
+
+  it('the photo is a named button that opens the enlarged view and gets the focus back', () => {
+    const photo = screen.getByRole('button', { name: 'Ampliar foto 1' });
+    const dialog = document.querySelector('dialog');
+    photo.focus();
+    fireEvent.click(photo);
+    expect(dialog.open).toBe(true);
+    dialog.close();
+    expect(document.activeElement).toBe(photo);
+  });
+
+  it('only the photo showing takes a Tab stop', () => {
+    const photos = screen.getAllByRole('button', { name: /Ampliar foto/ });
+    expect(photos.map(photo => photo.tabIndex)).toEqual([0, -1, -1]);
+  });
 });

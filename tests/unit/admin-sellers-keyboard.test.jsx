@@ -65,3 +65,28 @@ describe('history dialog (T-204)', () => {
     expect((await open()).open).toBe(true);
   });
 });
+
+describe('seller card (T-204)', () => {
+  const link = () => screen.getByRole('link', { name: 'Arepas' });
+
+  it('has one link, to the seller, with no control inside another', () => {
+    expect(link().getAttribute('href')).toBe('/antojos/sellers/1');
+    expect(document.querySelectorAll('a')).toHaveLength(1);
+    expect(document.querySelector('a a, a button, button a, button button')).toBeNull();
+  });
+
+  it('opens the seller once, from the link or from the rest of the card', () => {
+    fireEvent.click(link());
+    expect(mocks.router.push.mock.calls).toEqual([['/antojos/sellers/1']]);
+
+    fireEvent.click(screen.getByText('Registrado:'));
+    expect(mocks.router.push).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a new tab to the browser', () => {
+    // jsdom cannot open one, and says so unless it is stopped here.
+    window.addEventListener('click', event => event.preventDefault(), { once: true });
+    fireEvent.click(link(), { ctrlKey: true });
+    expect(mocks.router.push).not.toHaveBeenCalled();
+  });
+});
