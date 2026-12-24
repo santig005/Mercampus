@@ -4,7 +4,7 @@ import { logger } from '@/lib/logger';
 import React, { useState } from 'react';
 import { useSignIn } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
-import ProvidersButton from '@/components/auth/ProvidersButton';
+import GoogleButton from '@/components/auth/GoogleButton';
 import { TbChevronLeft } from 'react-icons/tb';
 import SubmitButton from '@/components/general/SubmitButton';
 import InputFields from '@/components/auth/register/InputFields';
@@ -145,6 +145,7 @@ export default function SignInForm({ redirectUrl }) {
         </div>
         <div className='h-full relative bg-[#393939]'>
           <div className='bg-base-100 text-base-content rounded-t-3xl h-full w-full absolute px-6 pt-6 overflow-hidden overflow-y-auto pb-16'>
+            {showForm && <GoogleButton redirectUrl={redirectUrl} onError={setErrorCode} />}
             {/* T-163: the page is server-rendered, the form is not. Submitting
                 it before React is running would be a native GET, with the
                 password in the URL. */}
@@ -195,10 +196,6 @@ export default function SignInForm({ redirectUrl }) {
                 <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
               </div>
             )}
-            {/* <div className='divider my-6'>O también puedes</div>
-            <div className='flex flex-col gap-3'>
-              <ProvidersButton />
-            </div> */}
             <div className='mt-4 flex justify-center'>
               <Link
                 href={withRedirect(

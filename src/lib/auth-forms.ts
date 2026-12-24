@@ -1,5 +1,6 @@
 // T-199: the pure rules shared by the sign-in, sign-up and recovery forms.
 import { localizedHref, routing, stripLocalePrefix } from '@/i18n/routing';
+import { APP_HOME } from '@/lib/app-home';
 
 /** Clerk's code for a rejected request; undefined when Clerk never answered. */
 export const authErrorCode = (error: unknown): string | undefined =>
@@ -142,6 +143,31 @@ export const signInHref = (from: unknown, locale?: string): string =>
 
 export const signUpHref = (from: unknown, locale?: string): string =>
   authHref('/auth/register', from, locale);
+
+/** Clerk's return address for Google, carrying where to go afterwards. */
+export const oauthCallbackHref = (destination: string): string =>
+  withRedirect('/auth/callback', destination);
+
+/**
+ * What Clerk needs on that page. It has no locale of its own (Clerk's address,
+ * see routing.ts), so the language is the destination's.
+ *
+ * Without these, Clerk would send a new account to '/', and a cancelled attempt
+ * to the Spanish login with nowhere to go back to.
+ */
+export function oauthCallbackProps(raw: unknown) {
+  const destination = safeRedirectPath(raw, ANY_ORIGIN) ?? APP_HOME;
+  const locale = routing.locales.find(candidate => destination.startsWith(`/${candidate}/`));
+  const signUpUrl = signUpHref(destination, locale);
+  return {
+    signInForceRedirectUrl: destination,
+    signUpForceRedirectUrl: destination,
+    signInUrl: signInHref(destination, locale),
+    signUpUrl,
+    continueSignUpUrl: signUpUrl,
+    verifyEmailAddressUrl: signUpUrl,
+  };
+}
 
 const NAME_PARTICLE = /^(de|del|la|las|los|y)$/i;
 

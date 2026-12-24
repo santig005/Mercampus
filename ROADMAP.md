@@ -8635,13 +8635,19 @@ name and offers what to do next.
 **Done (2026-12-23, PR #482).**
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-220 · The Google button has been hidden since January 2025
+### [~] T-220 · The Google button has been hidden since January 2025
 **Why:** `ProvidersButton` works, but both sign-in forms have it commented out since commit
 `7e69e0c` (2025-01-30), which does not say why. T-64c says Google sign-in "works": the
 provider does, but nobody can reach it. Without it every account needs an emailed code.
 **Done when:** the owner says whether it comes back. If it does: test a real sign-in, keep the
 page the visitor came from and their language (the component always goes to `/antojos`), and
 decide on Microsoft, which it also offers. If not, delete the component.
+**State (2026-12-24):** the owner said to try it. `GoogleButton` replaces `ProvidersButton` in both
+forms, Google only: Microsoft was never asked for. It keeps the page and the language, also for a
+new account and for a cancelled attempt. Google's screen says "to continue to accounts.dev",
+because the site uses a Clerk development instance; only an own domain changes that (T-150).
+**Left:** the owner signs in once with an existing account and once with a new one. A new account
+made on a preview is saved in production, not in `mercampus_dev`: Clerk's webhook has one address.
 **Model:** `opus` · **Nightly:** no
 
 ### [ ] T-221 · Small leftovers of the second round
@@ -8654,6 +8660,8 @@ decide on Microsoft, which it also offers. If not, delete the component.
 - Removing a store's logo and saving keeps the old one without saying so.
 - A pop-up whose product fails to load draws its text under the close button.
 - `<html lang>` stays `es` on an unknown address under `/en/`.
+- `next dev` warns that `<html data-theme>` differs from the server: `ThemeScript` sets it before
+  React starts, on purpose. `suppressHydrationWarning` on `<html>` would silence it.
 - Dead code, for the owner to confirm: `ProductGridFavorite`, `ProductCardFavorite`, the
   unlinked `/antojos/game` (three e2e specs use it) and the `react-dropzone` package.
 **Model:** `sonnet` · **Nightly:** yes, except the dead code

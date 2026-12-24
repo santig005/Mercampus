@@ -338,7 +338,7 @@ describe('localizedHref for the seller profile/schedule zone (T-81)', () => {
 //
 // /auth/callback is deliberately absent from LOCALIZED_ROUTES: it is where
 // Clerk lands the user after an OAuth redirect (see
-// src/components/auth/ProvidersButton.jsx's redirectUrl), an external
+// src/components/auth/GoogleButton.jsx's redirectUrl), an external
 // contract, not just an internal route. This describe block's last test is
 // the guardrail that keeps that exclusion deliberate rather than
 // accidental - if a future edit ever added it back to LOCALIZED_ROUTES by
