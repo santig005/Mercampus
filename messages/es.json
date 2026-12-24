@@ -208,6 +208,10 @@
     "tooManyAttempts": "Hubo demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
     "captcha": "No pudimos comprobar que eres una persona. Recarga la página e inténtalo de nuevo."
   },
+  "GoogleButton": {
+    "label": "Continuar con Google",
+    "or": "o con tu correo"
+  },
   "SignInForm": {
     "backAria": "Volver al inicio",
     "heading": "Inicia Sesión",

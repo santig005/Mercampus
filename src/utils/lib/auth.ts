@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { headers } from 'next/headers';
 
+import { DatabaseUnavailableError, lostDatabase } from '@/lib/database-unavailable';
 import { logger } from '@/lib/logger';
 import { connectDB } from '@/utils/connectDB';
 import { AppError } from '@/utils/lib/errors';
@@ -154,7 +155,14 @@ export async function getSellerContextData(): Promise<{
   }
 
   await connectDB();
-  const user = await User.findOne({ clerkId: userId }).populate('sellerId').lean();
+  const user = await User.findOne({ clerkId: userId })
+    .populate('sellerId')
+    .lean()
+    // T-223: not "signed out". Telling a seller they have no store would be worse
+    // than an error page that says to come back in a moment.
+    .catch(error => {
+      throw lostDatabase(error) ? new DatabaseUnavailableError(error) : error;
+    });
   if (!user) {
     // There is a Clerk session but no user in the database (a lost webhook
     // event, see T-12b). Treated the same as "no session": there is nothing

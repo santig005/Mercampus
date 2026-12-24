@@ -10,6 +10,7 @@ import {
   signUpHref,
   splitFullName,
   withRedirect,
+  oauthCallbackProps,
 } from '@/lib/auth-forms';
 import en from '../../messages/en.json';
 import es from '../../messages/es.json';
@@ -191,5 +192,28 @@ describe('authErrorMessage', () => {
     expect(es.AuthErrors[key]).toBeTruthy();
     expect(en.AuthErrors[key]).toBeTruthy();
     expect(en.AuthErrors[key]).not.toBe(es.AuthErrors[key]);
+  });
+});
+
+describe('T-220 · the page Google sends people back to', () => {
+  it.each([
+    ['/antojos/abc?x=1', '/antojos/abc?x=1', ''],
+    ['/en/antojos/abc', '/en/antojos/abc', '/en'],
+    // Anyone can write this address, so it is checked like the forms' own.
+    ['https://evil.test/', '/antojos', ''],
+    ['/auth/callback', '/antojos', ''],
+    [undefined, '/antojos', ''],
+    [['/a', '/b'], '/antojos', ''],
+  ])('%s', (raw, destination, prefix) => {
+    const back = `?redirect_url=${encodeURIComponent(destination)}`;
+    const signUpUrl = `${prefix}/auth/register${back}`;
+    expect(oauthCallbackProps(raw)).toEqual({
+      signInForceRedirectUrl: destination,
+      signUpForceRedirectUrl: destination,
+      signInUrl: `${prefix}/auth/login${back}`,
+      signUpUrl,
+      continueSignUpUrl: signUpUrl,
+      verifyEmailAddressUrl: signUpUrl,
+    });
   });
 });

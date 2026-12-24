@@ -76,8 +76,7 @@ Nothing. Check the open PRs before starting, all the same.
 1. **A quick look closes or unblocks it:** T-178 (upload one photo, open the admin
    screens), T-149 (open `/admin/reports`), T-124 (upload one photo over 4.5 MB),
    T-12, T-77 and T-137 (confirm what is left), T-53 (close in favour of T-160?).
-2. **A decision:** T-202, T-216 (P3 and P4) and T-220 (the Google button) first, because they
-   affect what users see. Then T-186
+2. **A decision:** T-202 and T-216 (P3 and P4) first, because they affect what users see. Then T-186
    (`CLAUDE.md`), T-138 (split this file), T-150 (domain), T-139 (TypeScript pace),
    T-62b (old PRs), T-41 (chat, draft PR #446), T-185 (a licensed snacks icon),
    T-130, T-131 and T-68.
@@ -8635,13 +8634,20 @@ name and offers what to do next.
 **Done (2026-12-23, PR #482).**
 **Model:** `opus` · **Nightly:** no
 
-### [ ] T-220 · The Google button has been hidden since January 2025
+### [~] T-220 · The Google button has been hidden since January 2025
 **Why:** `ProvidersButton` works, but both sign-in forms have it commented out since commit
 `7e69e0c` (2025-01-30), which does not say why. T-64c says Google sign-in "works": the
 provider does, but nobody can reach it. Without it every account needs an emailed code.
 **Done when:** the owner says whether it comes back. If it does: test a real sign-in, keep the
 page the visitor came from and their language (the component always goes to `/antojos`), and
 decide on Microsoft, which it also offers. If not, delete the component.
+**State (2026-12-24):** the owner said to try it. `GoogleButton` replaces `ProvidersButton` in both
+forms, Google only: Microsoft was never asked for. It keeps the page and the language, also for a
+new account and for a cancelled attempt. Google's screen says "to continue to accounts.dev",
+because the site uses a Clerk development instance; only an own domain changes that (T-150).
+The owner signed in with an existing account on the preview, and it worked.
+**Left:** once with a new account, better on production right after publishing: a new account
+made on a preview is saved in production, not in `mercampus_dev`: Clerk's webhook has one address.
 **Model:** `opus` · **Nightly:** no
 
 ### [ ] T-221 · Small leftovers of the second round
@@ -8654,9 +8660,25 @@ decide on Microsoft, which it also offers. If not, delete the component.
 - Removing a store's logo and saving keeps the old one without saying so.
 - A pop-up whose product fails to load draws its text under the close button.
 - `<html lang>` stays `es` on an unknown address under `/en/`.
+- `next dev` warns that `<html data-theme>` differs from the server: `ThemeScript` sets it before
+  React starts, on purpose. `suppressHydrationWarning` on `<html>` would silence it.
+- `global-error.jsx` is always light, also for someone in dark mode.
+- With the database down, the catalogue blames the visitor's connection ("Revisa tu conexión").
 - Dead code, for the owner to confirm: `ProductGridFavorite`, `ProductCardFavorite`, the
   unlinked `/antojos/game` (three e2e specs use it) and the `react-dropzone` package.
 **Model:** `sonnet` · **Nightly:** yes, except the dead code
+
+### [x] T-222 · The login form is shown to someone already signed in
+**Done (2026-12-24, #496):** a page load of `/auth/login` or `/auth/register` with a session goes on
+to `redirect_url`, or to the catalogue. Not on moves inside the app: a seller screen that finds no
+account in our database goes to the login that way, and the two would bounce for ever.
+
+### [x] T-223 · With the database down, a page hung until Vercel's limit
+**Found:** Atlas paused the free `Mercampus-dev` cluster for lack of use, and a signed-in visit to a
+preview answered 504. It resumes from the Atlas dashboard, with its data.
+**Done (2026-12-24, #495):** `connectDB()` shares one attempt of at most 8 s, and the last-resort page
+says it is our problem. It also fixes a server that went on believing it was connected after a first
+attempt failed, so it did not recover when the database came back.
 
 ## Phase 8 — The two stories this repo can tell
 
