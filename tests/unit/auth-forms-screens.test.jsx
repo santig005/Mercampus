@@ -14,7 +14,7 @@ import es from '../../messages/es.json';
 
 const { router, signIn, signUp, setActive, session } = vi.hoisted(() => ({
   router: { push: vi.fn() },
-  signIn: { create: vi.fn(), attemptFirstFactor: vi.fn() },
+  signIn: { create: vi.fn(), attemptFirstFactor: vi.fn(), authenticateWithRedirect: vi.fn() },
   signUp: {
     create: vi.fn(),
     prepareEmailAddressVerification: vi.fn(),
@@ -307,6 +307,58 @@ describe('R11 · where people land', () => {
     const { container } = show(<Form redirectUrl={WANTED} />, locale);
     const link = container.querySelector(`a[href^="${path}"]`);
     expect(link.getAttribute('href')).toBe(`${path}?redirect_url=${encodeURIComponent(WANTED)}`);
+  });
+});
+
+describe('T-220 · Google', () => {
+  const LABEL = { es: 'Continuar con Google', en: 'Continue with Google' };
+  const press = (Form, { locale = 'es', redirectUrl } = {}) => {
+    show(<Form redirectUrl={redirectUrl} />, locale);
+    fireEvent.click(button(LABEL[locale]));
+  };
+  beforeEach(() => {
+    signIn.status = 'needs_identifier';
+  });
+
+  it.each([
+    [SignInForm, 'es', WANTED, '/en/antojos/sellers/register'],
+    [SignUpForm, 'es', WANTED, '/en/antojos/sellers/register'],
+    [SignInForm, 'es', undefined, '/antojos'],
+    [SignInForm, 'en', undefined, '/en/antojos'],
+    [SignUpForm, 'en', 'https://evil.test/', '/en/antojos'],
+  ])('comes back to where they were going (%#)', async (Form, locale, redirectUrl, destination) => {
+    press(Form, { locale, redirectUrl });
+    await waitFor(() =>
+      expect(signIn.authenticateWithRedirect.mock.calls).toEqual([
+        [
+          {
+            strategy: 'oauth_google',
+            redirectUrl: `/auth/callback?redirect_url=${encodeURIComponent(destination)}`,
+            redirectUrlComplete: destination,
+          },
+        ],
+      ])
+    );
+    expect(alertText()).toBe('');
+    expect(button(LABEL[locale]).disabled).toBe(true);
+  });
+
+  it.each([
+    ['a failed request', () => Promise.reject(new TypeError('x')), 'connection'],
+    ['a session already open', () => Promise.reject(clerkError('session_exists')), 'sessionExists'],
+    ['a request Clerk swallowed', async () => void (signIn.status = null), 'connection'],
+  ])('%s shows a message and frees the button', async (_, answer, key) => {
+    signIn.authenticateWithRedirect.mockImplementation(answer);
+    press(SignInForm);
+    await waitFor(() => expect(alertText()).toBe(es.AuthErrors[key]));
+    expect(button(LABEL.es).disabled).toBe(false);
+  });
+
+  it('works again after the back button', async () => {
+    press(SignInForm);
+    expect(button(LABEL.es).disabled).toBe(true);
+    fireEvent(window, Object.assign(new Event('pageshow'), { persisted: true }));
+    expect(button(LABEL.es).disabled).toBe(false);
   });
 });
 
