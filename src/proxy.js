@@ -14,6 +14,7 @@ import {
 } from './lib/route-guards';
 import { decideAdminAccess } from './utils/lib/adminAccess';
 import { APP_HOME } from './lib/app-home';
+import { signedInDestination } from './lib/auth-forms';
 import { isClerkAdmin } from './utils/lib/isClerkAdmin';
 
 // T-81 (middleware gate): both lists are now generated in
@@ -135,6 +136,12 @@ const isIntlRoute = createRouteMatcher(
   })
 );
 
+const isSignInOrUpRoute = createRouteMatcher(
+  routing.locales.flatMap((locale) =>
+    ['/auth/login', '/auth/register'].map((path) => localizedHref(path, locale))
+  )
+);
+
 const intlMiddleware = createIntlMiddleware(routing);
 
 // T-206: Clerk's per-request options. This only names the login that
@@ -202,6 +209,25 @@ export default clerkMiddleware(async (auth, req) => {
       const error = decision.status === 401 ? 'No autenticado.' : 'No autorizado.';
       return NextResponse.json({ error }, { status: decision.status });
     }
+  }
+
+  // T-222: whoever is already in has nothing to do on these two pages.
+  //
+  // Only when the browser loads the page itself. A seller screen that finds no
+  // account in our database (its webhook has not arrived) moves here without a
+  // page load; sending that back would bounce between the two for ever.
+  if (
+    userId &&
+    req.headers.get('sec-fetch-dest') === 'document' &&
+    isSignInOrUpRoute(req)
+  ) {
+    const { searchParams, origin, pathname } = req.nextUrl;
+    const locale =
+      nonDefaultLocales.find((candidate) => pathname.startsWith(`/${candidate}/`)) ??
+      routing.defaultLocale;
+    return NextResponse.redirect(
+      new URL(signedInDestination(searchParams.get('redirect_url'), origin, locale), origin)
+    );
   }
 
   // Last, always. See the note above the handler: everything that decides

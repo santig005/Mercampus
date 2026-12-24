@@ -144,6 +144,10 @@ export const signInHref = (from: unknown, locale?: string): string =>
 export const signUpHref = (from: unknown, locale?: string): string =>
   authHref('/auth/register', from, locale);
 
+/** Where the auth pages send someone who already has a session. */
+export const signedInDestination = (raw: unknown, origin: string, locale: string): string =>
+  safeRedirectPath(raw, origin) ?? localizedHref(APP_HOME, locale);
+
 /** Clerk's return address for Google, carrying where to go afterwards. */
 export const oauthCallbackHref = (destination: string): string =>
   withRedirect('/auth/callback', destination);
