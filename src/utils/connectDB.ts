@@ -1,5 +1,8 @@
 import { logger } from '@/lib/logger';
-import { connect, MongooseError, type Connection } from 'mongoose';
+import { connect, MongooseError } from 'mongoose';
+
+import { DatabaseUnavailableError } from '@/lib/database-unavailable';
+import { withTimeout } from '@/lib/with-timeout';
 
 // Every model, imported here for the side effect of registering it with
 // Mongoose - not used by name below.
@@ -38,12 +41,26 @@ import '@/utils/models/userSchema';
 
 const MONGODB_URI = process.env.MONGO_URI;
 
-const connected: { isConnected: boolean | Connection['readyState'] } = {
-  isConnected: false,
-};
+// The longest a request waits for a database that does not answer. The driver's
+// own default is 30 s, and a page that waits that long looks frozen. Still long
+// enough for a cold start against Atlas, which takes 1-2 s.
+const CONNECT_TIMEOUT_MS = 8000;
+
+// T-223: `opened` only after a connection that worked, and one attempt shared by
+// every caller. Mongoose answers a second connect() on the spot while the first
+// is still trying, so the old flag was set by a connection that then failed, and
+// that server went on believing it was connected after the database came back.
+let opened = false;
+let opening: Promise<void> | null = null;
+
+async function open(uri: string) {
+  const db = await connect(uri, { serverSelectionTimeoutMS: CONNECT_TIMEOUT_MS });
+  opened = true;
+  logger.debug('Database connected to:', db.connection.db?.databaseName);
+}
 
 export async function connectDB() {
-  if (connected.isConnected) {
+  if (opened) {
     logger.debug('Already connected to the database');
     return;
   }
@@ -57,7 +74,14 @@ export async function connectDB() {
     );
   }
 
-  const db = await connect(MONGODB_URI);
-  connected.isConnected = db.connections[0].readyState;
-  logger.debug('Database connected to:', db.connection.db?.databaseName);
+  opening ??= open(MONGODB_URI).finally(() => {
+    opening = null;
+  });
+
+  try {
+    // Also bounded here: looking up the address comes before the driver's limit.
+    await withTimeout(opening, CONNECT_TIMEOUT_MS, 'database connection');
+  } catch (error) {
+    throw new DatabaseUnavailableError(error);
+  }
 }
