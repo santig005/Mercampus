@@ -208,6 +208,10 @@
     "tooManyAttempts": "There were too many attempts. Wait a few minutes and try again.",
     "captcha": "We couldn't check that you are a person. Reload the page and try again."
   },
+  "GoogleButton": {
+    "label": "Continue with Google",
+    "or": "or with your email"
+  },
   "SignInForm": {
     "backAria": "Back to home",
     "heading": "Sign In",
