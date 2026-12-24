@@ -104,6 +104,25 @@ describe('the lit category (T-200, R15)', () => {
   });
 });
 
+describe('the saved category (T-188)', () => {
+  const saved = () => JSON.parse(window.localStorage.getItem('category_antojos'));
+
+  it('on arrival, the one in the address is saved', () => {
+    show('category=Galletas');
+    expect(saved()).toBe('Galletas');
+    expect(nav.replace).not.toHaveBeenCalled();
+  });
+
+  it('only applies on arrival: Back to the whole list stays there', () => {
+    show();
+    choose('Galletas');
+    act(() => go(''));
+    expect(nav.replace).not.toHaveBeenCalled();
+    expect(lit()).toEqual(['Todos']);
+    expect(saved()).toBe('Galletas');
+  });
+});
+
 it('says which category is chosen (T-204)', () => {
   const pressed = () =>
     screen.getAllByRole('button', { pressed: true }).map(chip => chip.textContent);

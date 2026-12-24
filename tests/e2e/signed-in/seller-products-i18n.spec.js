@@ -124,6 +124,6 @@ test.describe('i18n on the seller products zone (T-81)', () => {
     await page.goto('/en/antojos/sellers/products/edit/not-an-object-id');
 
     await expect(page.getByRole('button', { name: 'Save Changes' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Ver los antojos' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See the food' })).toBeVisible();
   });
 });

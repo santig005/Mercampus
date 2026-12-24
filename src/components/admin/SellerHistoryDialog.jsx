@@ -107,7 +107,7 @@ export default function SellerHistoryDialog({
                       {entry.reason ? (
                         <p className='mt-1 whitespace-pre-wrap break-words text-sm'>{entry.reason}</p>
                       ) : (
-                        <p className='mt-1 text-sm italic text-base-content/60'>Sin motivo</p>
+                        <p className='mt-1 text-sm italic text-base-content/70'>Sin motivo</p>
                       )}
                     </li>
                   );

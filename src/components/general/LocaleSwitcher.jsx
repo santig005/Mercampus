@@ -42,8 +42,8 @@ export default function LocaleSwitcher() {
           href={localizedHref(defaultLocalePath, locale)}
           className={
             locale === activeLocale
-              ? 'font-semibold text-orange-600'
-              : 'text-gray-500 dark:text-base-content/70 hover:text-orange-600'
+              ? 'font-semibold text-orange-700 dark:text-orange-600'
+              : 'text-gray-500 dark:text-base-content/70 hover:text-orange-700 dark:hover:text-orange-600'
           }
           aria-current={locale === activeLocale ? 'true' : undefined}
         >

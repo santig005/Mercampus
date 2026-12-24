@@ -15,6 +15,8 @@ import SubmitButton from '@/components/general/SubmitButton';
 import ImageGrid from '@/components/general/ImageGrid';
 import UploadWaitNote from '@/components/general/UploadWaitNote';
 import Select from 'react-select';
+import { usePhotoCleanup } from '@/utils/hooks/usePhotoCleanup';
+import { useReactSelectA11y } from '@/utils/hooks/useReactSelectA11y';
 import { useReactSelectStyles } from '@/utils/hooks/useReactSelectTheme';
 import { APP_HOME } from '@/lib/app-home';
 import { labelFields, messageFor, missingProductFields } from '@/lib/form-errors';
@@ -41,6 +43,8 @@ const AddProduct = () => {
     '/antojos/sellers/approving'
   );
   const selectStyles = useReactSelectStyles();
+  const selectA11y = useReactSelectA11y();
+  const { noteRemoved, deleteUnused } = usePhotoCleanup();
   const [formData, setFormData] = useState({
     name: '',
     category: [],
@@ -148,6 +152,7 @@ const AddProduct = () => {
       });
 
       if (response.ok) {
+        deleteUnused(data.images);
         router.push(localizedHref(APP_HOME, locale));
         // Stays busy: the form is still on screen while the next page loads,
         // and a second click there would create it twice.
@@ -243,6 +248,7 @@ const AddProduct = () => {
                     classNamePrefix='Selecciona'
                     isSearchable={false}
                     styles={selectStyles}
+                    {...selectA11y}
                   />
                 </div>
 
@@ -265,6 +271,7 @@ const AddProduct = () => {
                     className='basic-multi-select w-full'
                     classNamePrefix='Selecciona'
                     styles={selectStyles}
+                    {...selectA11y}
                   />
                   {categoryError && (
                     <p
@@ -299,6 +306,7 @@ const AddProduct = () => {
                   <ImageGrid
                     initialImages={formData.images}
                     onUpdateImages={handleImagesUpdate}
+                    onRemoveImage={noteRemoved}
                     nameFolder='products'
                     title={<>{t('imagesTitle')} <RequiredMark /></>}
                     maxImages={5}

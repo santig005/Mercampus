@@ -8,11 +8,14 @@ import React, { useEffect, useRef, useState } from 'react';
 export default function ImageGrid({
   initialImages,
   onUpdateImages,
+  // T-217: called with the address of a photo taken out and, if it was uploaded
+  // here, its fileId. See usePhotoCleanup.
+  onRemoveImage,
   nameFolder,
   title,
   maxImages,
-  // T-205: called with 'upload' or 'removal' when one starts and null when it
-  // ends, well or badly, so the form can wait for the photo.
+  // T-205: called with true when an upload starts and false when it ends, well
+  // or badly, so the form can wait for the photo.
   onUploadingChange,
 }) {
   // T-81: shared by the seller's forms, migrated and not; the root layout's
@@ -20,15 +23,10 @@ export default function ImageGrid({
   const t = useTranslations('ImageGrid');
   const [images, setImages] = useState(initialImages || []);
   const [loading, setLoading] = useState(false);
-  const [removingIndex, setRemovingIndex] = useState(null);
   const [error, setError] = useState(null);
   const setUploading = uploading => {
     setLoading(uploading);
-    onUploadingChange?.(uploading ? 'upload' : null);
-  };
-  const setRemoving = index => {
-    setRemovingIndex(index);
-    onUploadingChange?.(index === null ? null : 'removal');
+    onUploadingChange?.(uploading);
   };
   // T-116b: the fileId each upload in this session returned, keyed by URL, and
   // sent on delete - ImageKit's search lags an upload by several seconds, so a
@@ -38,12 +36,12 @@ export default function ImageGrid({
   const uploadedFileIds = useRef(new Map());
   const gridRef = useRef(null);
   const addRef = useRef(null);
-  // The photo whose button gets focus once the current request ends: uploading
-  // or removing takes away, or disables, the control that was pressed.
+  // The photo whose button gets focus next: uploading or removing takes away,
+  // or disables, the control that was pressed.
   const focusAfter = useRef(null);
 
   useEffect(() => {
-    if (loading || removingIndex !== null || focusAfter.current === null) return;
+    if (loading || focusAfter.current === null) return;
     const index = focusAfter.current;
     focusAfter.current = null;
     // Leave focus alone if they moved on to another field meanwhile.
@@ -52,7 +50,7 @@ export default function ImageGrid({
     const target =
       gridRef.current.querySelectorAll('[data-remove-photo] button')[index] ?? addRef.current;
     target?.focus({ preventScroll: true });
-  }, [images, loading, removingIndex]);
+  }, [images, loading]);
 
   const handleAddImage = async (event) => {
     if (loading || (maxImages && images.length >= maxImages)) {
@@ -115,49 +113,16 @@ export default function ImageGrid({
     }
   };
 
-  const handleRemoveImage = async (index) => {
-    if (removingIndex !== null || loading) return;
+  // T-217: only out of the form. The form deletes the file once it is saved.
+  const handleRemoveImage = index => {
+    if (loading) return;
     setError(null);
-    setRemoving(index);
     const imageUrl = images[index];
-    logger.debug('imageUrl', imageUrl);
-    try {
-      // T-116: one call with the URL; the server resolves the file itself.
-      const responseDelete = await fetch('/api/images', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: imageUrl,
-          fileId: uploadedFileIds.current.get(imageUrl),
-        }),
-      });
-
-      // 403 (not yours alone to delete, e.g. the shared default logo) and 404
-      // (no such file) leave the file untouched, but the image still leaves
-      // this form: with maxImages={1} a seller holding the default logo could
-      // otherwise never replace it. 401 and 5xx mean nothing happened, so the
-      // image stays and they can retry.
-      if (
-        !responseDelete.ok &&
-        responseDelete.status !== 403 &&
-        responseDelete.status !== 404
-      ) {
-        throw new Error(`Error al eliminar la imagen (${responseDelete.status})`);
-      }
-
-      uploadedFileIds.current.delete(imageUrl);
-      // Update state, dropping the image from the array
-      const updatedImages = images.filter((_, i) => i !== index);
-      setImages(updatedImages);
-      focusAfter.current = Infinity; // no such photo: the "add" control
-      onUpdateImages(updatedImages);
-    } catch (error) {
-      logger.error('Error eliminando imagen:', error);
-      focusAfter.current = index;
-      setError(t('deleteFailed'));
-    } finally {
-      setRemoving(null);
-    }
+    const updatedImages = images.filter((_, i) => i !== index);
+    setImages(updatedImages);
+    focusAfter.current = Infinity; // no such photo: the "add" control
+    onUpdateImages(updatedImages);
+    onRemoveImage?.(imageUrl, uploadedFileIds.current.get(imageUrl));
   };
 
   return (
@@ -169,6 +134,7 @@ export default function ImageGrid({
             key={index}
             className='relative w-full max-w-32 aspect-square border rounded-md overflow-hidden'
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
               alt={t('imageAlt', { index: index + 1 })}
@@ -181,8 +147,7 @@ export default function ImageGrid({
                 aria-label={t('remove', { index: index + 1 })}
                 className='btn-danger btn-circle btn-sm'
                 onClick={() => handleRemoveImage(index)}
-                busy={removingIndex === index}
-                disabled={loading || removingIndex !== null}
+                disabled={loading}
               >
                 ✕
               </SubmitButton>
@@ -209,7 +174,6 @@ export default function ImageGrid({
                 aria-disabled={loading || undefined}
                 onClick={event => loading && event.preventDefault()}
                 onChange={handleAddImage}
-                disabled={removingIndex !== null}
               />
             </label>
           </div>

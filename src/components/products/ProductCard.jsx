@@ -54,8 +54,8 @@ export default function ProductCard({
         <img className='img-full' src={images[0]} alt={t('imageAlt', { name })} />
       </div>
       {/* min-w-0: this column may be narrower than its text, which is then cut. */}
-      <div className='flex flex-col justify-between min-w-0'>
-        <h2 className='my-card-title leading-5 truncate w-60 max-w-full block'>
+      <div className='flex flex-col justify-between min-w-0 md:flex-1'>
+        <h2 className='my-card-title leading-5 truncate w-60 max-w-full md:w-full block'>
           {onOpen ? (
             <CardLink path={`/${product.section || 'antojos'}/${product._id}`} onOpen={onOpen}>
               {name}
@@ -65,15 +65,15 @@ export default function ProductCard({
           )}
         </h2>
         {storeName && (
-          <p className='text-xs leading-4 truncate w-60 max-w-full text-base-content/80'>
+          <p className='text-xs leading-4 truncate w-60 max-w-full md:w-full text-base-content/80'>
             {storeName}
           </p>
         )}
-        <div className='my-card-subtitle truncate w-60 max-w-full block text-orange-700 dark:text-primary/90'>
+        <div className='my-card-subtitle truncate w-60 max-w-full md:w-full block text-orange-700 dark:text-primary/90'>
           {renderCategories()}
         </div>
         <p className='text-base leading-5 font-bold'>{priceFormat(price)}</p>
-        <AvailabilityBadge availability={availability} status={availabilityStatus} size='md' />
+        <AvailabilityBadge availability={availability} status={availabilityStatus} />
       </div>
     </div>
   );

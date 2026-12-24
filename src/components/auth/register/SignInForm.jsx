@@ -2,7 +2,7 @@
 import { logger } from '@/lib/logger';
 
 import React, { useState } from 'react';
-import { ClerkLoaded, ClerkLoading, useSignIn } from '@clerk/nextjs';
+import { useSignIn } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ProvidersButton from '@/components/auth/ProvidersButton';
 import { TbChevronLeft } from 'react-icons/tb';
@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedHref } from '@/i18n/routing';
 import { APP_HOME } from '@/lib/app-home';
+import { useHydrated } from '@/utils/hooks/useHydrated';
 import {
   assertAnswered,
   authErrorCode,
@@ -28,6 +29,9 @@ export default function SignInForm({ redirectUrl }) {
   const tErrors = useTranslations('AuthErrors');
   const locale = useLocale();
   const { isLoaded, signIn, setActive } = useSignIn();
+  // T-217: Clerk can be ready before React, whose first render must still be
+  // the spinner the server sent.
+  const showForm = useHydrated() && isLoaded;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -144,12 +148,7 @@ export default function SignInForm({ redirectUrl }) {
             {/* T-163: the page is server-rendered, the form is not. Submitting
                 it before React is running would be a native GET, with the
                 password in the URL. */}
-            <ClerkLoading>
-              <div className='flex justify-center py-16'>
-                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
-              </div>
-            </ClerkLoading>
-            <ClerkLoaded>
+            {showForm ? (
               <form onSubmit={handleSubmit}>
                 <div className='flex flex-col gap-7'>
                   <InputFields
@@ -180,7 +179,7 @@ export default function SignInForm({ redirectUrl }) {
                   <div className='flex justify-center'>
                     <button
                       type='button'
-                      className='text-center text-primary'
+                      className='text-center text-orange-700 dark:text-primary'
                       onClick={() => setForgotPassword(true)}
                     >
                       <span className='text-black dark:text-base-content'>
@@ -191,7 +190,11 @@ export default function SignInForm({ redirectUrl }) {
                   </div>
                 </div>
               </form>
-            </ClerkLoaded>
+            ) : (
+              <div className='flex justify-center py-16'>
+                <span className='loading loading-infinity loading-lg bg-primary-orange'></span>
+              </div>
+            )}
             {/* <div className='divider my-6'>O también puedes</div>
             <div className='flex flex-col gap-3'>
               <ProvidersButton />
@@ -202,7 +205,7 @@ export default function SignInForm({ redirectUrl }) {
                   localizedHref('/auth/register', locale),
                   redirectUrl
                 )}
-                className='text-center text-primary'
+                className='text-center text-orange-700 dark:text-primary'
               >
                 <span className='text-black dark:text-base-content'>
                   {t('noAccountQuestion')}
