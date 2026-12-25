@@ -1,4 +1,5 @@
 import { imageFilePath, normalizeImageUrl } from '@/lib/image-url';
+import { logger } from '@/lib/logger';
 import { connectDB } from '@/utils/connectDB';
 import { getImageKit } from '@/utils/imagekit';
 import { AppError } from '@/utils/lib/errors';
@@ -120,19 +121,23 @@ async function ownsExclusively(clerkId: string, url: string): Promise<boolean> {
   const user = await User.findOne({ clerkId }).select('sellerId').lean();
   if (!user?.sellerId) return false;
 
+  const referencedBy = await sellersUsing(normalized);
+  return referencedBy.size === 1 && referencedBy.has(String(user.sellerId));
+}
+
+/** The sellers with this file in a product or as their logo. */
+async function sellersUsing(normalizedUrl: string): Promise<Set<string>> {
   // Stored URLs may carry a query string; the path is what identifies the file.
-  const stored = new RegExp(`^${escapeRegExp(normalized)}(\\?.*)?$`);
+  const stored = new RegExp(`^${escapeRegExp(normalizedUrl)}(\\?.*)?$`);
   const [products, sellers] = await Promise.all([
     Product.find({ images: stored }).select('sellerId').lean(),
     Seller.find({ logo: stored }).select('_id').lean(),
   ]);
 
-  const referencedBy = new Set([
+  return new Set([
     ...products.map(product => String(product.sellerId)),
     ...sellers.map(seller => String(seller._id)),
   ]);
-
-  return referencedBy.size === 1 && referencedBy.has(String(user.sellerId));
 }
 
 /**
@@ -148,4 +153,52 @@ export async function canDeleteImage(
   if (file.tags?.includes(uploaderTag(clerkId))) return true;
   if (await ownsExclusively(clerkId, url)) return true;
   return isClerkAdmin(clerkId);
+}
+
+/**
+ * Whether the photo of a product its owner has just deleted may go too.
+ *
+ * Stricter than canDeleteImage, because nobody asked for this file by name:
+ * somebody else's upload stays, and one from before the tags (T-116) goes only
+ * in production. Every environment shares one ImageKit account (T-118), and the
+ * test database can hold the address of a real photo.
+ */
+function isTheirs(clerkId: string, file: ImageFile): boolean {
+  if (file.tags?.includes(uploaderTag(clerkId))) return true;
+  const hasUploader = file.tags?.some(tag => tag.startsWith(uploaderTag('')));
+  return !hasUploader && process.env.VERCEL_ENV === 'production';
+}
+
+async function deleteLeftoverImage(clerkId: string, url: string): Promise<void> {
+  if (url === normalizeImageUrl(DEFAULT_SELLER_LOGO)) return;
+  if ((await sellersUsing(url)).size > 0) return;
+
+  const file = await findImageFile(url);
+  if (!file || !isTheirs(clerkId, file)) {
+    logger.warn('A deleted product left a photo behind', { url, found: Boolean(file) });
+    return;
+  }
+  await getImageKit().deleteFile(file.fileId);
+}
+
+/**
+ * T-82: the photos of a product that no longer exists. Call it once the product
+ * is gone: a file that a product or a logo still uses is kept.
+ *
+ * It never throws. The product is deleted whatever happens here, and what stays
+ * behind is logged with its address, to be deleted by hand.
+ */
+export async function deleteLeftoverImages(clerkId: string, urls: string[]): Promise<void> {
+  const files = new Set(urls.map(normalizeImageUrl).filter(url => url !== null));
+
+  await Promise.all(
+    [...files].map(url =>
+      deleteLeftoverImage(clerkId, url).catch(error => {
+        logger.error('A deleted product left a photo behind', {
+          url,
+          error: error instanceof Error ? error.message : String(error?.message ?? error),
+        });
+      })
+    )
+  );
 }
