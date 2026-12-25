@@ -98,9 +98,10 @@ describe('.env.example matches what the code actually reads', () => {
   // Set by the runtime itself, never by a human copying .env.example to
   // .env: NODE_ENV comes from the npm script / `next build` / `next start`,
   // VITEST is set by the Vitest runner, NEXT_RUNTIME is set by Next.js
-  // itself before src/instrumentation.ts's register() runs. None of these
+  // itself before src/instrumentation.ts's register() runs, and VERCEL_ENV by
+  // Vercel (the project exposes its system variables). None of these
   // belong in .env.example.
-  const SET_BY_RUNTIME = new Set(['NODE_ENV', 'VITEST', 'NEXT_RUNTIME']);
+  const SET_BY_RUNTIME = new Set(['NODE_ENV', 'VITEST', 'NEXT_RUNTIME', 'VERCEL_ENV']);
 
   // Documented in .env.example, genuinely unread anywhere under src/ today,
   // and kept on purpose rather than silently dropped by this test - CLAUDE.md
