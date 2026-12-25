@@ -84,7 +84,12 @@ export default async function RootLayout({ children }) {
         variables: { colorPrimary: '#FF7622' },
       }}
     >
-      <html lang={locale} className={`${montserrat.className} hide-scrollbar`}>
+      {/* suppressHydrationWarning: ThemeScript sets data-theme before React starts. */}
+      <html
+        lang={locale}
+        className={`${montserrat.className} hide-scrollbar`}
+        suppressHydrationWarning
+      >
         <head>
           <ThemeScript />
           {!knownUniversity(universityCookie) && (

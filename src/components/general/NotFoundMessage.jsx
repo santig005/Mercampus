@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 
 import { localizedHref, routing } from '@/i18n/routing';
 import { SITE_NAME } from '@/lib/metadata';
@@ -11,6 +12,11 @@ export default function NotFoundMessage({ texts }) {
   const prefix = usePathname().split('/')[1];
   const locale = routing.locales.find(candidate => candidate === prefix) ?? routing.defaultLocale;
   const { title, heading, body, cta } = texts[locale];
+
+  // T-221: <html> comes from the root layout, in Spanish for the same reason.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   return (
     <main

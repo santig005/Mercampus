@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 
+import ThemeScript from '@/components/general/ThemeScript';
 import { DATABASE_UNAVAILABLE } from '@/lib/database-unavailable';
 import { getErrorReporter } from '@/lib/error-reporter';
 
@@ -22,8 +23,9 @@ export default function GlobalError({ error }) {
   const databaseDown = error?.digest === DATABASE_UNAVAILABLE;
 
   return (
-    <html lang='es'>
+    <html lang='es' suppressHydrationWarning>
       <body className='bg-base-100 text-base-content'>
+        <ThemeScript />
         <main className='min-h-screen flex items-center justify-center px-6'>
           <div className='flex flex-col items-center gap-4 text-center max-w-md'>
             <p className='text-5xl font-bold text-primary'>Ups</p>
