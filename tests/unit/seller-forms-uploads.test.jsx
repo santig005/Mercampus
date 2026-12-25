@@ -336,15 +336,20 @@ describe('a photo taken out of the form', () => {
   it('a store saved without a logo keeps the one it had, and its file', async () => {
     const form = profile(OLD);
     show(form);
+    expect(screen.queryByText(es.EditSellerForm.logoKept)).toBeNull();
     removeFirst();
+    expect(screen.getByText(es.EditSellerForm.logoKept)).toBeTruthy();
     await save(form);
     // The API reads a missing logo as "no change".
     expect(form.photoIn(requests[0][1])).toBeUndefined();
     expect(deleted()).toEqual([]);
   });
 
-  it('deleting the product takes along the photos already removed from it', async () => {
+  // T-82: the server deletes the ones the product had saved.
+  it('deleting the product takes along the photos uploaded and removed unsaved', async () => {
     show(edit([OLD, OTHER]));
+    await upload();
+    fireEvent.click([...document.querySelectorAll('[data-remove-photo] button')].at(-1));
     fetch.mockImplementation(async (url, { body } = {}) => {
       if (url === '/api/images') requests.push(['DELETE', JSON.parse(body)]);
       return json({});
@@ -354,6 +359,6 @@ describe('a photo taken out of the form', () => {
     await act(async () =>
       fireEvent.click(screen.getByRole('button', { name: es.EditProductForm.deleteConfirm }))
     );
-    expect(deleted()).toEqual([{ url: OLD }]);
+    expect(deleted()).toEqual([{ url: PHOTO, fileId: 'new-file' }]);
   });
 });

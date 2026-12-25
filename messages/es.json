@@ -93,7 +93,7 @@
     "retry": "Reintentar"
   },
   "ProductGrid": {
-    "loadError": "No pudimos cargar los productos. Revisa tu conexión e intenta de nuevo.",
+    "loadError": "No pudimos cargar los productos. Puede ser tu conexión o un problema nuestro. Intenta de nuevo en un momento.",
     "loadMoreError": "No pudimos cargar más productos.",
     "filterAvailabilityLabel": "Filtrar por disponibilidad",
     "sortLabel": "Ordenar productos",
@@ -144,7 +144,7 @@
     "marketplaceTab": "🛍️ Marketplace"
   },
   "SellerGrid": {
-    "loadError": "No pudimos cargar los vendedores. Revisa tu conexión e intenta de nuevo.",
+    "loadError": "No pudimos cargar los vendedores. Puede ser tu conexión o un problema nuestro. Intenta de nuevo en un momento.",
     "emptyAntojos": "Todavía no hay vendedores de antojos en la {university}",
     "emptyMarketplace": "Todavía no hay vendedores de marketplace en la {university}"
   },
@@ -371,7 +371,7 @@
     "networkError": "Error de red. Inténtalo de nuevo."
   },
   "EditProductsPage": {
-    "loadError": "No pudimos cargar tus productos. Revisa tu conexión e intenta de nuevo.",
+    "loadError": "No pudimos cargar tus productos. Puede ser tu conexión o un problema nuestro. Intenta de nuevo en un momento.",
     "heading": "Editar tus Productos",
     "addButton": "Añadir Producto",
     "instructions": "Edita la disponibilidad de tus productos, o da click en uno en específico para editar más detalles",
@@ -403,7 +403,7 @@
     "imagesTitle": "Imágenes del Producto",
     "deleteButton": "Eliminar Producto",
     "deleteTitle": "¿Eliminar «{name}»?",
-    "deleteBody": "Se borra de tu tienda y no lo puedes recuperar.",
+    "deleteBody": "Se borra de tu tienda con sus fotos y no lo puedes recuperar.",
     "deleteConfirm": "Sí, eliminar",
     "deleteCancel": "Cancelar",
     "saveButton": "Guardar Cambios",
@@ -459,6 +459,7 @@
     "phoneLabel": "Número de Teléfono",
     "phonePlaceholder": "Número de contacto",
     "logoTitle": "Logo de tu Negocio o foto de ti",
+    "logoKept": "Si guardas sin subir otra imagen, tu tienda se queda con el logo que tenía.",
     "saveButton": "Guardar Cambios",
     "updateError": "Error al actualizar el perfil del vendedor.",
     "visibilityError": "No se pudo cambiar la visibilidad de tu tienda, así que sigue como estaba. Revisa tu conexión e inténtalo de nuevo.",
@@ -561,8 +562,7 @@
   },
   "ProductModal": {
     "close": "Cerrar",
-    "favoriteAria": "Guardar en favoritos",
-    "errorMessage": "Algo salió mal, por favor intente de nuevo",
+    "errorMessage": "No pudimos abrir este producto. Puede que ya no esté disponible. Si crees que sí, intenta de nuevo en un momento.",
     "scheduleHeading": "Horario",
     "sellerLogoAlt": "Imagen del publicador del producto",
     "contactWhatsapp": "Contactar por WhatsApp",
@@ -580,6 +580,7 @@
   },
   "SellerModal": {
     "close": "Cerrar",
+    "errorMessage": "No pudimos abrir esta tienda. Puede que ya no esté disponible. Si crees que sí, intenta de nuevo en un momento.",
     "scheduleHeading": "Horario",
     "productsHeading": "¡Conoce todos los productos de este vendedor!",
     "whatsapp": "WhatsApp",
@@ -611,7 +612,7 @@
     "logoAlt": "Logo de {name}"
   },
   "SellerProductsBySection": {
-    "loadError": "No pudimos cargar los productos de este vendedor. Revisa tu conexión e intenta de nuevo.",
+    "loadError": "No pudimos cargar los productos de este vendedor. Puede ser tu conexión o un problema nuestro. Intenta de nuevo en un momento.",
     "empty": "Este vendedor aún no tiene productos disponibles.",
     "antojosHeading": "🍕 Antojos ({count, plural, one {# producto} other {# productos}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# producto} other {# productos}})"

@@ -110,7 +110,7 @@ export function useReactSelectStyles() {
       }),
       singleValue: base => ({ ...base, color: colors.baseContent }),
       input: base => ({ ...base, color: colors.baseContent }),
-      placeholder: base => ({ ...base, color: colors.baseContent, opacity: 0.6 }),
+      placeholder: base => ({ ...base, color: colors.baseContent, opacity: 0.7 }),
       multiValue: base => ({ ...base, backgroundColor: colors.base200 }),
       multiValueLabel: base => ({ ...base, color: colors.baseContent }),
       multiValueRemove: base => ({

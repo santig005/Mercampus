@@ -89,6 +89,40 @@ test('a link to one product or one seller never asks', async ({ page }) => {
   }
 });
 
+// T-153: every seeded product is at the default university, so this one is moved.
+const moveProduct = page =>
+  page.route(`**/api/products/${PRODUCT_ID}`, async route => {
+    const response = await route.fetch();
+    const product = await response.json();
+    product.sellerId.university = 'Universidad EIA';
+    await route.fulfill({ response, json: product });
+  });
+
+test('a shared product leaves its university behind it, without saving it', async ({ page }) => {
+  await moveProduct(page);
+  await page.goto(`/antojos?producto=${PRODUCT_ID}`);
+  await expect(page.getByRole('heading', { name: 'Arepa de queso' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(selector(page)).toContainText('Universidad EIA');
+  await expect(page.getByText('Todavía no hay productos en la Universidad EIA')).toBeVisible();
+  expect((await page.context().cookies()).map(({ name }) => name)).not.toContain(
+    'selectedUniversity'
+  );
+});
+
+test('a shared product does not move who already chose', async ({ page }) => {
+  await page.goto('/antojos');
+  await question(page).getByRole('button', { name: 'Universidad Nacional' }).click();
+
+  await moveProduct(page);
+  await page.goto(`/antojos?producto=${PRODUCT_ID}`);
+  await expect(page.getByRole('heading', { name: 'Arepa de queso' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(selector(page)).toContainText('Universidad Nacional');
+});
+
 test('who chose before the cookie existed never sees it', async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('selectedUniversity', JSON.stringify('Universidad EIA'));

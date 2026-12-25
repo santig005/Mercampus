@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 
 import ProductModal from '@/components/products/ProductModal';
 import SellerModal from '@/components/seller/index/SellerModal';
+import { useSuggestedUniversity } from '@/context/UniversityContext';
 import { logger } from '@/lib/logger';
 import { PRODUCT_PARAM, SELLER_PARAM, searchWithModal, searchWithoutModal } from '@/lib/modal-url';
 
@@ -194,6 +195,7 @@ function ModalHost({ products, sellers, openers, openSeller, close }) {
   if (shownProduct !== lastProduct) setLastProduct(shownProduct);
 
   useReturnFocus(openers, productId ?? sellerId);
+  useSuggestedUniversity((product.item?.sellerId ?? seller.item)?.university);
 
   // modal-url.ts keeps at most one of the two parameters in the URL, so at
   // most one of these is open.
