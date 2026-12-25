@@ -1,11 +1,12 @@
 import { connectDB } from '@/utils/connectDB';
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { AppError } from '@/utils/lib/errors';
 import { productIdSchema, updateProductSchema } from '@/lib/validators/product';
 import { errorResponse, invalidPayload } from '@/lib/api-response';
 import { enforceRateLimit } from '@/server/rate-limit/rateLimit';
+import { deleteLeftoverImages } from '@/server/images/imageFiles';
 import { getPublicProduct } from '@/server/products/getPublicProduct';
-import { verifyOwnershipAndGetSellerId } from '@/utils/lib/auth';
+import { getClerkUserId, verifyOwnershipAndGetSellerId } from '@/utils/lib/auth';
 import { Product } from '@/utils/models/productSchema';
 
 const notFound = () =>
@@ -101,6 +102,11 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     if (!deleted) {
       throw new AppError("Producto no encontrado al eliminar.", 404);
     }
+
+    // T-82: after the answer, so the seller does not wait for ImageKit.
+    const clerkId = await getClerkUserId();
+    after(() => deleteLeftoverImages(clerkId, deleted.images));
+
     return NextResponse.json({ message: "Producto eliminado" }, { status: 200 });
   } catch (err) {
     return errorResponse(err, 'DELETE /api/products/:id');

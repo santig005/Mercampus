@@ -403,7 +403,7 @@
     "imagesTitle": "Imágenes del Producto",
     "deleteButton": "Eliminar Producto",
     "deleteTitle": "¿Eliminar «{name}»?",
-    "deleteBody": "Se borra de tu tienda y no lo puedes recuperar.",
+    "deleteBody": "Se borra de tu tienda con sus fotos y no lo puedes recuperar.",
     "deleteConfirm": "Sí, eliminar",
     "deleteCancel": "Cancelar",
     "saveButton": "Guardar Cambios",

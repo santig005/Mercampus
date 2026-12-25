@@ -21,6 +21,7 @@ vi.mock('next/navigation', () => ({
       )
     ),
 }));
+vi.mock('@/context/UniversityContext', () => ({ useSuggestedUniversity: () => {} }));
 vi.mock('@/components/products/ProductModal', () => ({
   default: ({ product, open, onOpenSeller }) =>
     product && (

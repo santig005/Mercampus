@@ -121,6 +121,7 @@ describe('GET /api/sellers/[id] (T-170)', () => {
           'phoneNumber',
           'schedules',
           'slogan',
+          'university',
         ].sort()
       );
     });

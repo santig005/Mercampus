@@ -1,7 +1,7 @@
 import { File } from 'node:buffer';
 
 import sharp from 'sharp';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { seedDatabase } from '../../scripts/seed.mjs';
 import { startTestDb, stopTestDb } from '../setup.js';
@@ -14,6 +14,7 @@ const media = vi.hoisted(() => ({
   files: [],
   nextId: 1,
   failDelete: null,
+  deleteCalls: 0,
   // T-116b: while true, new uploads stay out of listFiles, like the real
   // search index for a few seconds after an upload.
   indexLag: false,
@@ -32,6 +33,13 @@ vi.mock('@clerk/nextjs/server', () => ({
       },
     },
   }),
+}));
+
+// Outside a request `after` throws. This keeps what the route left for later.
+const later = vi.hoisted(() => []);
+vi.mock('next/server', async importOriginal => ({
+  ...(await importOriginal()),
+  after: task => later.push(task),
 }));
 
 const addFile = (filePath, tags = null) => {
@@ -67,6 +75,7 @@ vi.mock('@/utils/imagekit', () => ({
       return file;
     },
     deleteFile: async fileId => {
+      media.deleteCalls++;
       if (media.failDelete) throw media.failDelete;
       media.files = media.files.filter(file => file.fileId !== fileId);
     },
@@ -88,6 +97,7 @@ const signOut = () => {
 };
 
 let imagesRoute;
+let productRoute;
 let Product;
 let Seller;
 let User;
@@ -125,6 +135,7 @@ describe('T-116 · image routes', () => {
     process.env.MONGO_URI = await startTestDb();
     process.env.IMAGEKIT_URL_ENDPOINT = media.endpoint;
     imagesRoute = await import('@/app/api/images/route');
+    productRoute = await import('@/app/api/products/[id]/route');
     ({ Product } = await import('@/utils/models/productSchema'));
     ({ Seller, DEFAULT_SELLER_LOGO } = await import('@/utils/models/sellerSchema'));
     ({ User } = await import('@/utils/models/userSchema'));
@@ -144,6 +155,8 @@ describe('T-116 · image routes', () => {
     signOut();
     media.files = [];
     media.failDelete = null;
+    media.deleteCalls = 0;
+    later.length = 0;
     media.indexLag = false;
     media.unindexed = new Set();
 
@@ -493,6 +506,122 @@ describe('T-116 · image routes', () => {
 
       expect(response.status).toBe(500);
       expect(await response.json()).toEqual({ error: 'Error interno del servidor' });
+    });
+  });
+
+  // T-82: the photos go with the product, once it is gone.
+  describe('DELETE /api/products/[id]: its photos', () => {
+    const OLD = '/products/vieja.jpg'; // from before the uploader tags
+    const MINE = '/products/mia.jpg';
+    const urlOf = path => `${media.endpoint}${path}`;
+
+    const deleteProduct = async () => {
+      const response = await productRoute.DELETE(new Request('http://localhost/api'), {
+        params: Promise.resolve({ id: ids.approvedProduct }),
+      });
+      await Promise.all(later.map(task => task()));
+      return response;
+    };
+    const usePhotos = (...paths) =>
+      Product.findByIdAndUpdate(ids.approvedProduct, {
+        images: paths.map(path => (path.startsWith('/') ? urlOf(path) : path)),
+      });
+
+    beforeEach(async () => {
+      vi.stubEnv('VERCEL_ENV', 'production');
+      addFile(OLD);
+      addFile(MINE, [`uploader:${CARLOS}`]);
+      await usePhotos(OLD, `${urlOf(MINE)}?updatedAt=1739224183820`);
+      signInAs(CARLOS);
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('all of them go, tagged or not, and nothing else does', async () => {
+      expect((await deleteProduct()).status).toBe(200);
+
+      expect(await Product.findById(ids.approvedProduct)).toBeNull();
+      expect(media.files.map(file => file.filePath)).toEqual([CARLOS_IMAGE, LAURA_LOGO]);
+    });
+
+    it('nothing is touched when the product is not deleted', async () => {
+      signInAs(LAURA);
+      expect((await deleteProduct()).status).toBe(403);
+      signOut();
+      expect((await deleteProduct()).status).toBe(401);
+
+      expect(later).toEqual([]);
+      expect(media.deleteCalls).toBe(0);
+    });
+
+    it.each([
+      ['the same seller', () => ids.approvedSeller],
+      ['another seller', () => ids.pendingSeller],
+    ])('a photo that a product of %s still shows stays', async (_name, sellerId) => {
+      await Product.create({
+        name: 'La misma foto',
+        price: 1000,
+        description: 'Otra oferta',
+        images: [`${urlOf(OLD)}?updatedAt=1`],
+        section: 'antojos',
+        category: ['Frituras'],
+        sellerId: sellerId(),
+      });
+
+      expect((await deleteProduct()).status).toBe(200);
+
+      expect(stillThere(OLD)).toBe(true);
+      expect(stillThere(MINE)).toBe(false);
+    });
+
+    it("a photo that is a store's logo stays, and so does the shared one", async () => {
+      addFile('/sellerlogos/whisk1.png');
+      await usePhotos(LAURA_LOGO, DEFAULT_SELLER_LOGO);
+
+      await deleteProduct();
+
+      expect(media.deleteCalls).toBe(0);
+    });
+
+    it("somebody else's upload stays, though only this product used it", async () => {
+      addFile('/products/ajena.jpg', [`uploader:${LAURA}`]);
+      await usePhotos('/products/ajena.jpg');
+
+      await deleteProduct();
+
+      expect(stillThere('/products/ajena.jpg')).toBe(true);
+    });
+
+    // One ImageKit account for every environment (T-118).
+    it.each(['preview', undefined])(
+      'with VERCEL_ENV=%s only what this seller uploaded goes',
+      async environment => {
+        vi.stubEnv('VERCEL_ENV', environment);
+
+        await deleteProduct();
+
+        expect(stillThere(OLD)).toBe(true);
+        expect(stillThere(MINE)).toBe(false);
+      }
+    );
+
+    it('the product is deleted even if ImageKit fails, or never had the file', async () => {
+      media.failDelete = { message: 'ImageKit exploded' };
+      await usePhotos(OLD, 'https://example.com/otra.jpg', '/products/no-existe.jpg');
+
+      expect((await deleteProduct()).status).toBe(200);
+      expect(await Product.findById(ids.approvedProduct)).toBeNull();
+      expect(media.deleteCalls).toBe(1);
+    });
+
+    it('the same photo twice is deleted once', async () => {
+      await usePhotos(OLD, `${urlOf(OLD)}?updatedAt=1`);
+
+      await deleteProduct();
+
+      expect(media.deleteCalls).toBe(1);
     });
   });
 });

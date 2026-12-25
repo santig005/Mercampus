@@ -25,6 +25,7 @@ const PUBLIC_FIELDS = [
   'logo',
   'phoneNumber',
   'slogan',
+  'university',
 ];
 
 // T-191: the same for the product itself.
@@ -242,7 +243,6 @@ describe('public seller fields (T-184)', () => {
       find.mockRestore();
     });
 
-    // `university` is filtered on and then dropped.
     it('still filters by university', async () => {
       expect(await readSellers('?university=universidad%20eafit')).toHaveLength(1);
       expect(await readSellers('?university=Universidad%20EIA')).toEqual([]);
