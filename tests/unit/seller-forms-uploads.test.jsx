@@ -336,7 +336,9 @@ describe('a photo taken out of the form', () => {
   it('a store saved without a logo keeps the one it had, and its file', async () => {
     const form = profile(OLD);
     show(form);
+    expect(screen.queryByText(es.EditSellerForm.logoKept)).toBeNull();
     removeFirst();
+    expect(screen.getByText(es.EditSellerForm.logoKept)).toBeTruthy();
     await save(form);
     // The API reads a missing logo as "no change".
     expect(form.photoIn(requests[0][1])).toBeUndefined();

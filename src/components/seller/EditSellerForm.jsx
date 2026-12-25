@@ -230,7 +230,9 @@ export default function EditSellerForm({ checklist }) {
                     <h3>{t('visibilityHeading')}</h3>
                     <p
                       className={`text-sm font-semibold ${
-                        sellerPaused ? 'text-[#CF0303]' : 'text-[#03CF30]'
+                        sellerPaused
+                          ? 'text-[#9A3B2A] dark:text-[#E8A28F]'
+                          : 'text-[#1F6B3A] dark:text-[#8FD8A6]'
                       }`}
                     >
                       {sellerPaused ? t('visibilityPaused') : t('visibilityVisible')}
@@ -260,7 +262,7 @@ export default function EditSellerForm({ checklist }) {
                 </div>
                 {overrideActive ? (
                   <div className='flex justify-between items-center gap-4'>
-                    <p className='text-sm font-semibold text-[#03CF30]'>
+                    <p className='text-sm font-semibold text-[#1F6B3A] dark:text-[#8FD8A6]'>
                       {t(
                         'openUntil',
                         formatOpeningTime(bogotaClock(new Date(overrideUntil)).time)
@@ -358,6 +360,11 @@ export default function EditSellerForm({ checklist }) {
                 maxImages={1}
                 onUploadingChange={setUploading}
               />
+              {dataSeller.logo && !seller.logo && (
+                <p role='status' className='-mt-4 text-sm'>
+                  {t('logoKept')}
+                </p>
+              )}
 
               <div className='flex flex-col items-end'>
                 <SubmitButton className='btn-primary' busy={saving} disabled={uploading}>

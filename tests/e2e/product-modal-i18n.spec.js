@@ -29,8 +29,7 @@ const COPY = {
     recommend: 'Recomendar a un amigo',
     close: 'Cerrar',
     logoAlt: 'Imagen del publicador del producto',
-    error: 'Algo salió mal, por favor intente de nuevo',
-    favorite: 'Guardar en favoritos',
+    error: 'No pudimos abrir este producto.',
   },
   en: {
     path: '/en/antojos',
@@ -41,8 +40,7 @@ const COPY = {
     recommend: 'Recommend to a friend',
     close: 'Close',
     logoAlt: "Image of the product's seller",
-    error: 'Something went wrong, please try again',
-    favorite: 'Save to favorites',
+    error: "We couldn't open this product.",
   },
 };
 
@@ -77,10 +75,15 @@ test.describe('the product modal follows the page locale', () => {
 
       await expect(dialog.getByText(copy.error)).toBeVisible();
       await expect(closeButton(dialog, copy.close)).toBeVisible();
-      // T-93's unwired favourites placeholder: named, still not wired (T-68).
-      await expect(dialog.getByRole('button', { name: copy.favorite })).toBeVisible();
+      // T-221: the button used to be on top of the text.
+      const text = await dialog.getByText(copy.error).boundingBox();
+      const button = await closeButton(dialog, copy.close).boundingBox();
+      expect(text.y).toBeGreaterThanOrEqual(button.y + button.height);
 
       await page.screenshot({ path: `test-results/product-modal-error-i18n-${locale}.png` });
+
+      await closeButton(dialog, copy.close).click();
+      await expect(dialog).toHaveCount(0);
     });
   }
 });

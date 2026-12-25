@@ -99,7 +99,9 @@ test.describe('the 404 page follows the visitor (T-213)', () => {
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
       await expect(page).toHaveTitle(title);
       await expect(page.locator('title')).toHaveCount(1);
-      await expect(page.getByRole('main')).toHaveAttribute('lang', back === '/antojos' ? 'es' : 'en');
+      const lang = back === '/antojos' ? 'es' : 'en';
+      await expect(page.getByRole('main')).toHaveAttribute('lang', lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.getByRole('main').getByRole('link')).toHaveAttribute('href', back);
     });
   }

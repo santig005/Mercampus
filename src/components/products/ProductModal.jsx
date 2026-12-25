@@ -3,10 +3,11 @@
 import Carousel from '@/components/Carousel';
 import { parseIfJSON, priceFormat } from '@/utils/utilFn';
 import React, { memo, useEffect, useRef } from 'react';
-import { TbBrandWhatsapp, TbChevronLeft, TbHeart } from 'react-icons/tb';
+import { TbBrandWhatsapp } from 'react-icons/tb';
 import TableSchema from '@/components/seller/index/table/TableSchema';
 import ContactBar, { CONTACT_DIALOG } from '@/components/detail/ContactBar';
 import DetailActions from '@/components/detail/DetailActions';
+import DetailError from '@/components/detail/DetailError';
 import DetailView from '@/components/detail/DetailView';
 import AvailabilityBadge from '@/components/availability/AvailabilityBadge';
 import WhatsAppContactLink from '@/components/contact/WhatsAppContactLink';
@@ -22,9 +23,8 @@ import { useTranslations } from 'next-intl';
 function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
   const dialogRef = useRef(null);
   // Its own namespace, not ProductPage's, even where the copy matches: the
-  // two stopped being twins in T-167 (this one has the error state and the
-  // favourites placeholder), same convention T-81 used for AddProductPage /
-  // EditProductForm.
+  // two stopped being twins in T-167 (this one has the error state), same
+  // convention T-81 used for AddProductPage / EditProductForm.
   const t = useTranslations('ProductModal');
 
   useEffect(() => {
@@ -123,25 +123,7 @@ function ProductModal({ product, theKey, open, onClose, onOpenSeller }) {
             </ContactBar>
           </>
         ) : (
-          <div className='relative'>
-            <div className='absolute w-full z-10'>
-              <div className='modal-action m-0 justify-between p-2'>
-                <button className='btn btn-circle' aria-label={t('close')} onClick={onClose}>
-                  <TbChevronLeft className='icon' />
-                </button>
-                {/* T-93: named, not wired. This heart has no onClick and never
-                    had one - favourites are T-68, blocked on a product
-                    decision. A screen reader could already reach it and heard
-                    "button"; now it hears what it is. */}
-                <button className='btn btn-circle' aria-label={t('favoriteAria')}>
-                  <TbHeart className='icon' />
-                </button>
-              </div>
-            </div>
-            <h2 className='font-medium text-pretty'>
-              {t('errorMessage')}
-            </h2>
-          </div>
+          <DetailError message={t('errorMessage')} backLabel={t('close')} onBack={onClose} />
         )}
       </dialog>
     </div>
