@@ -11,6 +11,7 @@ import SellerProductsBySection from '@/components/seller/SellerProductsBySection
 import ContactBar, { CONTACT_DIALOG } from '@/components/detail/ContactBar';
 import DetailActions from '@/components/detail/DetailActions';
 import DetailView from '@/components/detail/DetailView';
+import { useSuggestedUniversity } from '@/context/UniversityContext';
 import { parseIfJSON } from '@/utils/utilFn';
 import { localizedHref } from '@/i18n/routing';
 
@@ -18,6 +19,7 @@ import { localizedHref } from '@/i18n/routing';
 // both read on the server (T-31b). `products` is null when that read failed.
 export default function SellerPage({ seller, products }) {
   const { schedules } = seller;
+  useSuggestedUniversity(seller.university);
 
   const router = useRouter();
   const locale = useLocale();

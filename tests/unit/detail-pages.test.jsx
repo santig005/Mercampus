@@ -12,6 +12,7 @@ import { getSellerProducts } from '@/services/productService';
 
 // T-31b: both pages render from the data the server hands them.
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/context/UniversityContext', () => ({ useSuggestedUniversity: () => {} }));
 vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 vi.mock('@/services/productService', () => ({ getSellerProducts: vi.fn() }));
 vi.mock('@/components/modals/ModalStack', () => ({

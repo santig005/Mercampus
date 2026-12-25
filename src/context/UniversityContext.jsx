@@ -12,6 +12,8 @@ export const UniversityProvider = ({ children, cookieValue }) => {
   const [chosen, setChosen] = useState(() => knownUniversity(cookieValue));
   const [stored, setStored] = useLocalStorage('selectedUniversity', null);
   const legacy = chosen ? null : knownUniversity(stored);
+  // T-153: from what a shared link opened, see useSuggestedUniversity.
+  const [suggested, setSuggested] = useState(null);
 
   useEffect(() => {
     if (legacy) document.cookie = universityCookie(legacy);
@@ -26,13 +28,13 @@ export const UniversityProvider = ({ children, cookieValue }) => {
     [setStored]
   );
 
-  const university = chosen ?? legacy ?? DEFAULT_UNIVERSITY;
-  // T-219: nobody chose yet, so `university` is only the default.
+  const university = chosen ?? legacy ?? suggested ?? DEFAULT_UNIVERSITY;
+  // T-219: nobody chose yet, so `university` is only a guess.
   const isUndecided = (chosen ?? legacy) === null;
   // T-219: the header's selector, so an empty list can open it.
   const selectorRef = useRef(null);
   const value = useMemo(
-    () => ({ university, setUniversity, isUndecided, selectorRef }),
+    () => ({ university, setUniversity, setSuggested, isUndecided, selectorRef }),
     [university, setUniversity, isUndecided]
   );
 
@@ -40,3 +42,17 @@ export const UniversityProvider = ({ children, cookieValue }) => {
 };
 
 export const useUniversity = () => useContext(UniversityContext);
+
+/**
+ * T-153: who has not chosen a university gets the one of the store they opened,
+ * so a shared link leads to a list with that store in it. Not saved: it is a
+ * guess, the list still asks, and a choice always wins.
+ */
+export function useSuggestedUniversity(storeUniversity) {
+  const { setSuggested } = useUniversity();
+  const known = knownUniversity(storeUniversity);
+
+  useEffect(() => {
+    if (known) setSuggested(known);
+  }, [known, setSuggested]);
+}
