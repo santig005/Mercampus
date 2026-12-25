@@ -92,7 +92,7 @@ Getting these wrong costs real data or real access:
 
 - **Identity and roles:** T-107, T-169, T-143, T-95, and anything that writes
   `publicMetadata`, `User.role` or the seller approval.
-- **Irreversible deletes or migrations:** T-82, T-117, T-120, T-156.
+- **Irreversible deletes or migrations:** T-117, T-120, T-156.
 - **Environments:** one Clerk instance and one ImageKit account serve every
   environment (T-64, T-118). The database is separate (T-63), and since T-112b a
   preview no longer calls production's API. Never roll production back in Vercel to
@@ -5605,7 +5605,12 @@ means deciding what the hamburger should be - it is a CSS-checkbox drawer
 today - so it is its own task.
 **Model:** `sonnet` · **Nightly:** yes
 
-### [ ] T-82 · Deleting a product leaves its images behind
+### [x] T-82 · Deleting a product leaves its images behind
+**Done (2026-12-25, #499):** the product goes first and its photos after the answer. A failure is
+logged with the photo's address and the product stays deleted. Kept: a photo that a product or a
+logo still uses, the default logo, and somebody else's upload. Outside production only the seller's
+own uploads go, because every environment shares one ImageKit account (T-118). The files that
+earlier deletes left behind are T-117.
 **Why:** rescued from GitHub issue #133 (2025-03-05, "que se borren las
 imagenes y todo asociado a ese producto"), and confirmed still true on
 2026-09-07: `DELETE /api/products/[id]` is a bare
@@ -7385,6 +7390,9 @@ university as a URL parameter that seeds the context would do it - and if
 anyone ever demos this app by sharing a link, it is the bug they will hit.
 **Depends on:** reads better after T-152 (so there is a title/`<h1>` pattern to
 follow). Coordinate with T-81, which owns the middleware matcher.
+**Half done (2026-12-25, #500):** a shared product or store starts the list at that store's
+university, for who has not chosen one. No parameter: it comes from the store, so old links work
+too. What is left is the URL per university, whose reason was search ranking.
 **Checked 2026-12-23:** still no URL per university, but the choice is no longer only in
 `localStorage`. Since T-31 (PR #441) it is also in the `selectedUniversity` cookie,
 which the server reads. The file is now `src/context/UniversityContext.jsx`, and the
@@ -8652,20 +8660,13 @@ made on a preview is saved in production, not in `mercampus_dev`: Clerk's webhoo
 
 ### [ ] T-221 · Small leftovers of the second round
 **Why:** seen by the agents of T-213, T-215, T-217 and T-188, outside their tasks.
-- Text under 4.5:1: "Visible" / "En pausa" in the profile, the states and "Universidad:" in
-  `admin/sellers`, the reject counter, and the category placeholder. Table in
-  `docs/audits/t-213/README.md`.
 - Photos from before T-116 stay in ImageKit once removed: the server only lets the uploader's
-  tag delete them. Deleting during the save, on the server, would solve it.
-- Removing a store's logo and saving keeps the old one without saying so.
-- A pop-up whose product fails to load draws its text under the close button.
-- `<html lang>` stays `es` on an unknown address under `/en/`.
-- `next dev` warns that `<html data-theme>` differs from the server: `ThemeScript` sets it before
-  React starts, on purpose. `suppressHydrationWarning` on `<html>` would silence it.
-- `global-error.jsx` is always light, also for someone in dark mode.
-- With the database down, the catalogue blames the visitor's connection ("Revisa tu conexión").
+  tag delete them. Deleting during the save, on the server, would solve it: `deleteLeftoverImages()`
+  (T-82) already has the rules.
 - Dead code, for the owner to confirm: `ProductGridFavorite`, `ProductCardFavorite`, the
   unlinked `/antojos/game` (three e2e specs use it) and the `react-dropzone` package.
+**Done (2026-12-25, #501):** the contrast, failed pop-ups, dark `global-error`, the list that blamed
+the connection, the logo note, `<html lang>` and the `data-theme` warning.
 **Model:** `sonnet` · **Nightly:** yes, except the dead code
 
 ### [x] T-222 · The login form is shown to someone already signed in
