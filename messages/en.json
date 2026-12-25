@@ -403,7 +403,7 @@
     "imagesTitle": "Product Images",
     "deleteButton": "Delete Product",
     "deleteTitle": "Delete “{name}”?",
-    "deleteBody": "It is removed from your store and you cannot get it back.",
+    "deleteBody": "It is removed from your store with its photos and you cannot get it back.",
     "deleteConfirm": "Yes, delete",
     "deleteCancel": "Cancel",
     "saveButton": "Save Changes",

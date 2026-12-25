@@ -343,8 +343,11 @@ describe('a photo taken out of the form', () => {
     expect(deleted()).toEqual([]);
   });
 
-  it('deleting the product takes along the photos already removed from it', async () => {
+  // T-82: the server deletes the ones the product had saved.
+  it('deleting the product takes along the photos uploaded and removed unsaved', async () => {
     show(edit([OLD, OTHER]));
+    await upload();
+    fireEvent.click([...document.querySelectorAll('[data-remove-photo] button')].at(-1));
     fetch.mockImplementation(async (url, { body } = {}) => {
       if (url === '/api/images') requests.push(['DELETE', JSON.parse(body)]);
       return json({});
@@ -354,6 +357,6 @@ describe('a photo taken out of the form', () => {
     await act(async () =>
       fireEvent.click(screen.getByRole('button', { name: es.EditProductForm.deleteConfirm }))
     );
-    expect(deleted()).toEqual([{ url: OLD }]);
+    expect(deleted()).toEqual([{ url: PHOTO, fileId: 'new-file' }]);
   });
 });
