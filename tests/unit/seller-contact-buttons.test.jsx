@@ -8,6 +8,7 @@ import SellerModal from '@/components/seller/index/SellerModal';
 import SellerPage from '@/components/seller/SellerPage';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/context/UniversityContext', () => ({ useSuggestedUniversity: () => {} }));
 vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 vi.mock('@/components/Carousel', () => ({ default: () => null }));
 vi.mock('@/components/products/share/ShareButton', () => ({ default: () => null }));
