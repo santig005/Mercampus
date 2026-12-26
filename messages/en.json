@@ -93,7 +93,7 @@
     "retry": "Try again"
   },
   "ProductGrid": {
-    "loadError": "We couldn't load the products. Check your connection and try again.",
+    "loadError": "We couldn't load the products. It could be your connection or a problem on our side. Try again in a moment.",
     "loadMoreError": "We couldn't load more products.",
     "filterAvailabilityLabel": "Filter by availability",
     "sortLabel": "Sort products",
@@ -144,7 +144,7 @@
     "marketplaceTab": "🛍️ Marketplace"
   },
   "SellerGrid": {
-    "loadError": "We couldn't load the sellers. Check your connection and try again.",
+    "loadError": "We couldn't load the sellers. It could be your connection or a problem on our side. Try again in a moment.",
     "emptyAntojos": "There are no food sellers at {university} yet",
     "emptyMarketplace": "There are no marketplace sellers at {university} yet"
   },
@@ -371,7 +371,7 @@
     "networkError": "Network error. Please try again."
   },
   "EditProductsPage": {
-    "loadError": "We couldn't load your products. Check your connection and try again.",
+    "loadError": "We couldn't load your products. It could be your connection or a problem on our side. Try again in a moment.",
     "heading": "Edit your Products",
     "addButton": "Add Product",
     "instructions": "Edit your products' availability, or click on one to edit more details",
@@ -403,7 +403,7 @@
     "imagesTitle": "Product Images",
     "deleteButton": "Delete Product",
     "deleteTitle": "Delete “{name}”?",
-    "deleteBody": "It is removed from your store and you cannot get it back.",
+    "deleteBody": "It is removed from your store with its photos and you cannot get it back.",
     "deleteConfirm": "Yes, delete",
     "deleteCancel": "Cancel",
     "saveButton": "Save Changes",
@@ -459,6 +459,7 @@
     "phoneLabel": "Phone Number",
     "phonePlaceholder": "Contact number",
     "logoTitle": "Your Business Logo or a Photo of You",
+    "logoKept": "If you save without uploading another image, your store keeps the logo it had.",
     "saveButton": "Save Changes",
     "updateError": "There was a problem updating the seller profile.",
     "visibilityError": "Your store's visibility could not be changed, so it stays as it was. Check your connection and try again.",
@@ -561,8 +562,7 @@
   },
   "ProductModal": {
     "close": "Close",
-    "favoriteAria": "Save to favorites",
-    "errorMessage": "Something went wrong, please try again",
+    "errorMessage": "We couldn't open this product. It may no longer be available. If you think it is, try again in a moment.",
     "scheduleHeading": "Schedule",
     "sellerLogoAlt": "Image of the product's seller",
     "contactWhatsapp": "Contact via WhatsApp",
@@ -580,6 +580,7 @@
   },
   "SellerModal": {
     "close": "Close",
+    "errorMessage": "We couldn't open this store. It may no longer be available. If you think it is, try again in a moment.",
     "scheduleHeading": "Schedule",
     "productsHeading": "Check out all of this seller's products!",
     "whatsapp": "WhatsApp",
@@ -611,7 +612,7 @@
     "logoAlt": "{name} logo"
   },
   "SellerProductsBySection": {
-    "loadError": "We couldn't load this seller's products. Check your connection and try again.",
+    "loadError": "We couldn't load this seller's products. It could be your connection or a problem on our side. Try again in a moment.",
     "empty": "This seller has no products available yet.",
     "antojosHeading": "🍕 Cravings ({count, plural, one {# product} other {# products}})",
     "marketplaceHeading": "🛍️ Marketplace ({count, plural, one {# product} other {# products}})"

@@ -12,6 +12,7 @@ import SellerPage from '@/components/seller/SellerPage';
 // T-215: what is in the contact bar and what is in the page. Its height and what
 // it leaves in sight are measured in a browser (contact-bar.spec.js).
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/context/UniversityContext', () => ({ useSuggestedUniversity: () => {} }));
 vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 vi.mock('@/components/Carousel', () => ({ default: () => null }));
 vi.mock('@/components/modals/ModalStack', () => ({ useModalStack: () => ({ openSeller() {} }) }));

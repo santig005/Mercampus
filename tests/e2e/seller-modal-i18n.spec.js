@@ -21,6 +21,7 @@ const COPY = {
     close: 'Cerrar',
     back: 'Volver',
     whatsappText: `Hola ${SELLER_NAME}, te vi en Mercampus `,
+    error: 'No pudimos abrir esta tienda.',
   },
   en: {
     prefix: '/en',
@@ -30,6 +31,7 @@ const COPY = {
     close: 'Close',
     back: 'Back',
     whatsappText: `Hi ${SELLER_NAME}, I saw you on Mercampus `,
+    error: "We couldn't open this store.",
   },
 };
 
@@ -76,6 +78,16 @@ test.describe('the seller page and seller modal follow the page locale', () => {
       await expect(dialog.getByRole('button', { name: copy.close, exact: true })).toBeVisible();
 
       await page.screenshot({ path: `test-results/seller-modal-i18n-${locale}.png` });
+    });
+
+    // T-221: this was an empty dialog, with no way out but Escape.
+    test(`${locale}: seller modal for a store that does not exist`, async ({ page }) => {
+      await page.goto(`${copy.prefix}/antojos?vendedor=${'0'.repeat(24)}`);
+      const dialog = page.locator('dialog[open]');
+
+      await expect(dialog.getByText(copy.error)).toBeVisible();
+      await dialog.getByRole('button', { name: copy.close, exact: true }).click();
+      await expect(dialog).toHaveCount(0);
     });
   }
 });

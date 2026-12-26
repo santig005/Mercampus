@@ -7,6 +7,7 @@ import WhatsAppContactLink from '@/components/contact/WhatsAppContactLink';
 import { sendGAEvent } from '@next/third-parties/google';
 import ContactBar, { CONTACT_DIALOG } from '@/components/detail/ContactBar';
 import DetailActions from '@/components/detail/DetailActions';
+import DetailError from '@/components/detail/DetailError';
 import DetailView from '@/components/detail/DetailView';
 import SellerProductsBySection from '@/components/seller/SellerProductsBySection';
 import { parseIfJSON } from '@/utils/utilFn';
@@ -57,7 +58,7 @@ export default function SellerModal({ seller, open, onClose }) {
           onClose();
         }}
       >
-        {seller && (
+        {seller ? (
           <>
             <DetailView
               backLabel={t('close')}
@@ -106,6 +107,8 @@ export default function SellerModal({ seller, open, onClose }) {
               </WhatsAppContactLink>
             </ContactBar>
           </>
+        ) : (
+          open && <DetailError message={t('errorMessage')} backLabel={t('close')} onBack={onClose} />
         )}
       </dialog>
     </>

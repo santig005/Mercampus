@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSession } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import SellerCard from '@/components/seller/index/SellerCard';
+import { TONES } from '@/components/availability/AvailabilityBadge';
 import ToggleSwitch from '@/components/availability/ToggleSwitch';
 import RejectSellerDialog from '@/components/admin/RejectSellerDialog';
 import SellerHistoryDialog from '@/components/admin/SellerHistoryDialog';
@@ -86,9 +87,9 @@ export default function AdminSellersPage() {
 
   const getApprovalStatus = (seller) => {
     if (seller.approved) {
-      return { text: 'Aprobado', color: 'text-green-600 bg-green-100' };
+      return { text: 'Aprobado', color: TONES.available };
     } else {
-      return { text: 'Pendiente', color: 'text-yellow-600 bg-yellow-100' };
+      return { text: 'Pendiente', color: TONES.closed };
     }
   };
 
@@ -294,7 +295,7 @@ export default function AdminSellersPage() {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs text-gray-500 dark:text-base-content/70">Universidad:</span>
+                    <span className="text-xs text-gray-600 dark:text-base-content/70">Universidad:</span>
                     <span className="text-sm font-medium text-gray-700 dark:text-base-content">{seller.university || 'No especificada'}</span>
                   </div>
                   <div className="flex items-center gap-2">

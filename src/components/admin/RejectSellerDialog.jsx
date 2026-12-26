@@ -94,7 +94,7 @@ function ReasonForm({ seller, submitting, onConfirm, onCancel, textareaId, texta
         onChange={e => setReason(e.target.value)}
         disabled={submitting}
       />
-      <div className='text-right text-xs text-base-content/60'>
+      <div className='text-right text-xs text-base-content/70'>
         {reason.length}/{REASON_MAX}
       </div>
       <div className='modal-action'>

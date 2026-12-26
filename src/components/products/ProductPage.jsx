@@ -8,6 +8,7 @@ import { useModalStack } from '@/components/modals/ModalStack';
 import ContactBar, { CONTACT_DIALOG } from '@/components/detail/ContactBar';
 import DetailActions from '@/components/detail/DetailActions';
 import DetailView from '@/components/detail/DetailView';
+import { useSuggestedUniversity } from '@/context/UniversityContext';
 import { localizedHref } from '@/i18n/routing';
 import { parseIfJSON, priceFormat } from '@/utils/utilFn';
 import { useLocale, useTranslations } from 'next-intl';
@@ -21,6 +22,7 @@ const ProductPage = ({ product, section = 'antojos' }) => {
   // so the back button closes it - it used to be a nested SellerModal opened
   // by element id, one more copy of the dialog on the page.
   const { openSeller } = useModalStack();
+  useSuggestedUniversity(seller.university);
 
   const router = useRouter();
   const locale = useLocale();

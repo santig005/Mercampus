@@ -149,7 +149,8 @@ export default function EditProductForm({ product: initialProduct }) {
     setError(null);
     try {
       await deleteProduct(id);
-      deleteUnused([]);
+      // The saved ones go with the product, on the server (T-82).
+      deleteUnused(initialProduct.images);
       router.push(localizedHref('/antojos/sellers/products/edit', locale));
     } catch (error) {
       setPending(null);

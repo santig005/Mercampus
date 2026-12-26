@@ -28,8 +28,8 @@ export function publicSellerFilter() {
 // WhatsApp link is built from it in the browser. Left out: `userId` (the owner's
 // User document), the moderation and pause state (`approved`, `paused`),
 // `availabilityOverrideUntil` and `closedUntil` (the badge is computed from them
-// and they stay here), `university` and the timestamps - nothing on those
-// screens reads them.
+// and they stay here) and the timestamps - nothing on those screens reads them.
+// `university` came in with T-153: the list is already public per university.
 export const PUBLIC_SELLER_FIELDS = [
   '_id',
   'businessName',
@@ -39,6 +39,7 @@ export const PUBLIC_SELLER_FIELDS = [
   'instagramUser',
   'phoneNumber',
   'availability',
+  'university',
 ] as const;
 
 type PublicSellerField = (typeof PUBLIC_SELLER_FIELDS)[number];
@@ -47,7 +48,7 @@ type PublicSellerField = (typeof PUBLIC_SELLER_FIELDS)[number];
  * T-184: a plain (lean or `.toObject()`) seller, reduced to the fields above.
  *
  * For the routes that need a private field first - `availabilityOverrideUntil`
- * and `closedUntil` for the availability badge, `university` for a filter - and so cannot leave
+ * and `closedUntil` for the availability badge - and so cannot leave
  * the trimming to the query. A field the document does not have stays absent.
  */
 export function toPublicSeller<T extends { [K in PublicSellerField]?: unknown }>(
