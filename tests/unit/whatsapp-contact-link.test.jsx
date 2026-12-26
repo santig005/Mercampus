@@ -15,6 +15,7 @@ import SellerPage from '@/components/seller/SellerPage';
 const { sendGAEvent } = vi.hoisted(() => ({ sendGAEvent: vi.fn() }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/context/UniversityContext', () => ({ useSuggestedUniversity: () => {} }));
 vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('@/components/Carousel', () => ({ default: () => null }));
 vi.mock('@/components/modals/ModalStack', () => ({

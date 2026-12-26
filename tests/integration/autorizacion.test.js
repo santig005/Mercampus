@@ -28,6 +28,10 @@ vi.mock('@clerk/nextjs/server', () => ({
   }),
 }));
 
+// Outside a request `after` throws. The photos have their own tests, in
+// image-routes.test.js.
+vi.mock('next/server', async importOriginal => ({ ...(await importOriginal()), after: vi.fn() }));
+
 const signInAs = (usuario, { admin = false } = {}) => {
   session.userId = usuario.clerkId;
   session.publicMetadata = admin ? { role: 'admin' } : {};
