@@ -8717,13 +8717,15 @@ seed and moves again.
   slowed 4 times, 54 to 59 frames per second against 59 to 60 with the flat pictures.
 - **Not verified:** a real phone.
 
-### [ ] T-227 · Music for the game, written in code
+### [~] T-227 · Music for the game, written in code
 
-Asked for by the owner. Notes played by the browser (Web Audio), so there is no file to download: a
-tune of about 3 minutes that speeds up with the game and is calmer at night. It starts with the
-"Play" button, stops with the pause and obeys the sound button. An agent cannot hear it: the owner
-decides whether it is good.
-**Model:** `opus` · **Nightly:** no
+- **What:** an original cumbia in A minor, played by the browser (Web Audio): no file to download and
+  no license to look after. The notes are in `src/lib/squirrel-game/tune.ts` and the instruments in
+  `src/components/game/band.ts`. It lasts 3:11 at the first speed and 2:41 as the squirrel speeds up.
+- **In the game:** faster with the squirrel and with a coffee, softer by night, silent on the pause and
+  the crash. Each new run starts on the next part of the tune. The sound button silences it too.
+- **Left:** an agent cannot hear it. It was measured (key, balance, no clipping), and the owner decides
+  whether it is good. Not tried on a real phone.
 
 ## Phase 8 — The two stories this repo can tell
 

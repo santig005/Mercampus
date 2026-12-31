@@ -53,6 +53,9 @@ function paletteAt(distance: number, firstHour: number) {
   };
 }
 
+/** From 0, by day, to 1. */
+export const nightAt = (distance: number, firstHour: number) => paletteAt(distance, firstHour).light;
+
 const laneWidth = ({ width, height }: Size) => Math.min(width * 0.29, height * 0.24);
 
 /** From metres on the track to pixels: the farther, the closer to the horizon. */

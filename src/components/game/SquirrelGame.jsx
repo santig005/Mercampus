@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TbBrandWhatsapp, TbPlayerPauseFilled, TbVolume, TbVolumeOff } from 'react-icons/tb';
 
+import { createMusic } from '@/components/game/band';
 import {
   addEffects,
   createEffects,
@@ -11,9 +12,18 @@ import {
   drawPower,
   moveEffects,
   NIGHT,
+  nightAt,
 } from '@/components/game/drawGame';
 import { challengeUrl, newSeed } from '@/lib/squirrel-game/challenge';
-import { autopilot, createGame, multiplier, score, STEP, step } from '@/lib/squirrel-game/engine';
+import {
+  autopilot,
+  createGame,
+  multiplier,
+  rush,
+  score,
+  STEP,
+  step,
+} from '@/lib/squirrel-game/engine';
 import { useLocalStorage } from '@/utils/hooks/useLocalStorage';
 
 const SPRITES = ['squirrel', 'cookie', 'dog', 'cone'];
@@ -58,6 +68,15 @@ const playSound = (name, rate = 1) => {
   audio.play().catch(() => {});
 };
 
+const startMusic = () => {
+  try {
+    return createMusic();
+  } catch {
+    // This browser has no Web Audio: the game goes on without music.
+    return null;
+  }
+};
+
 function PowerIcon({ kind, stage }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -87,6 +106,8 @@ export default function SquirrelGame({ challenge }) {
     effects: createEffects(),
   });
   const swipe = useRef(null);
+  // undefined until the first run.
+  const music = useRef();
   const isPlaying = phase === 'playing';
   const hasWon = Boolean(challenge && result && result.points > challenge.points);
   const mood = phase !== 'over' ? 'hello' : hasWon || result.isRecord ? 'happy' : 'sad';
@@ -106,6 +127,7 @@ export default function SquirrelGame({ challenge }) {
       actions: [],
       effects: createEffects(),
     };
+    music.current?.skip();
     setPhase('playing');
     canvasRef.current?.focus({ preventScroll: true });
   };
@@ -114,6 +136,21 @@ export default function SquirrelGame({ challenge }) {
     canvasRef.current?.focus({ preventScroll: true });
   };
   const act = useCallback(action => run.current.actions.push(action), []);
+
+  const hasMusic = isPlaying && !isMuted;
+  useEffect(() => {
+    if (!hasMusic) return undefined;
+    if (music.current === undefined) music.current = startMusic();
+    music.current?.play();
+    return () => music.current?.pause();
+  }, [hasMusic]);
+  useEffect(
+    () => () => {
+      music.current?.dispose();
+      music.current = undefined;
+    },
+    []
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -196,12 +233,18 @@ export default function SquirrelGame({ challenge }) {
         moveEffects(run.current.effects, seconds);
       }
       const { game } = run.current;
+      const firstHour = document.documentElement.dataset.theme === 'dark' ? NIGHT : 0;
+      music.current?.set({
+        rush: rush(game),
+        night: nightAt(game.distance, firstHour),
+        hasCoffee: game.coffee > 0,
+      });
       drawGame(context, {
         game,
         effects: run.current.effects,
         sprites,
         size,
-        firstHour: document.documentElement.dataset.theme === 'dark' ? NIGHT : 0,
+        firstHour,
         lead: owed,
         font,
         hasNumbers: phase !== 'ready',
