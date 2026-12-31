@@ -8693,6 +8693,70 @@ A public table of records could trust nobody's score and still work: the server 
 seed and moves again.
 **Model:** `opus` · **Nightly:** no
 
+### [x] T-225 · The squirrel of the game, in 3D
+
+- **What:** the squirrel was one flat picture that got stretched. It is now a body with joints: it
+  waves on the start card, turns round when the game starts, runs with its arms and legs, jumps,
+  leans, and sits down dizzy after a crash.
+- **How:** Three.js, chosen by the owner over a renderer of our own. The model is made of simple
+  shapes in code (`src/components/game/squirrelModel.ts`), so there is no model file. How it moves is
+  plain numbers with tests (`src/lib/squirrel-game/pose.ts`). It is drawn on its own small canvas
+  and copied to the scene. The rules of the game did not change: a challenge link is the same track.
+- **Weight:** about 135 KB compressed, loaded with `import()` by this page only; a test keeps it so.
+- **Without WebGL,** or if the browser takes it away, the flat picture is back.
+- **Not verified:** a real phone.
+
+### [x] T-226 · The rest of the game in 3D, and the squirrel wears what it picks up
+
+- **What:** the dog (it barks and wags its tail), the bin, the cone, the cookies and the three powers.
+  The squirrel holds the magnet up, carries the coffee and hangs the student card on its back while
+  they last. Models in `src/components/game/thingModels.ts`, drawn by `stage.ts`.
+- **Cost:** each thing is drawn once from each angle, while the start card is up, and those pictures
+  are used again: many cookies cost the same as they did flat. The squirrel is the only thing drawn
+  in 3D on every frame, and its shapes are joined by joint (`fuse`). In play, with the processor
+  slowed 4 times, 54 to 59 frames per second against 59 to 60 with the flat pictures.
+- **Not verified:** a real phone.
+
+### [x] T-227 · Music for the game, written in code
+
+- **What:** an original cumbia in A minor, played by the browser (Web Audio): no file to download and
+  no license to look after. The notes are in `src/lib/squirrel-game/tune.ts` and the instruments in
+  `src/components/game/band.ts`. It lasts 3:11 at the first speed and 2:41 as the squirrel speeds up.
+- **In the game:** faster with the squirrel and with a coffee, softer by night, silent on the pause and
+  the crash. Each new run starts on the next part of the tune. The sound button silences it too.
+- **Heard by the owner** (2026-12-31), who liked it. An agent cannot: it was measured (key, balance, no
+  clipping). Not tried on a real phone.
+
+### [x] T-228 · The music on an iPhone with the silent switch on
+
+The owner heard the cookies and not the music. The likely cause is the first preview, which did not
+have it yet, but there was a real one too: iOS keeps Web Audio silent with the switch on, and lets
+`<audio>` play. The page now says its sound is meant to be heard (Audio Session API), and a touch
+brings the music back if a call stopped it. A test plays 7 minutes and 30 short runs without a gap.
+**Not verified:** a real iPhone.
+
+### [x] T-229 · A jetpack
+
+A fourth power: 7 seconds over the road, where nothing can be hit, with a trail of cookies that goes
+from lane to lane. The camera goes up with the squirrel. It is always the second power of a run, and
+powers now come from a bag, so none is missing for long. Each power has a sound, made in `band.ts`.
+Tracks changed: a challenge link sent before this has the same goal on another track.
+
+### [x] T-230 · Clothes for the squirrel, found on the way
+
+Asked for by the owner. Seven things to wear: a cap, a sombrero vueltiao, a graduation cap,
+headphones, glasses, a mochila and, always the last, a crown. The squirrel puts on what it finds and
+keeps it for the next runs (`localStorage`, read by `readWardrobe`, which takes only what exists).
+Both cards show what it has, to put it on or take it off, and the shadow of what is missing. Rules in
+`src/lib/squirrel-game/wardrobe.ts`, shapes in `src/components/game/clothes.ts`.
+
+### [x] T-231 · The campus at the sides of the road
+
+A library, a faculty, stands of arepas and juice, and a billboard of Mercampus, lit by night. Made in
+code like the rest (`src/components/game/scenery.ts`), and each one is drawn four times only: from
+each side of the road, by day and by night. They are decoration: the rules do not know them. All the
+pictures of the game are now taken while nobody is playing.
+
 ## Phase 8 — The two stories this repo can tell
 
 Filed 2026-09-23, from the same conversation that set the portfolio premise on
@@ -8730,7 +8794,12 @@ the repository itself dates from 2024-08-12 (found in T-161). GitHub counts 227 
 merged into `agent/develop` today, so the 329 above is not that number. The first
 story is now written (`docs/how-it-was-built.md`). There is still no model SDK in `package.json`.
 
-### [ ] T-160 · An evaluation harness, before any model is called in product
+### [~] T-160 · An evaluation harness, before any model is called in product
+> **State (2026-12-31):** the exam, the scorer and the answers with no model are done, in
+> [evals/product-photo](evals/product-photo/README.md). **Left:** a model, with what each photo cost
+> and took. It needs a key from the owner; one run is estimated at 0.03 to 1.20 USD.
+> Found on the way: three old products keep `category` as text and not as a list, and one has none.
+>
 > **Build this with, or before, the first AI feature — not after.** It is the
 > entry that makes the difference between "called a vision API" and having done
 > AI engineering, and retrofitting it means grading a system whose behaviour has

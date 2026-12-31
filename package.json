@@ -17,6 +17,7 @@
     "test:e2e": "node --import ./scripts/register-alias.mjs ./scripts/e2e.mjs",
     "test:e2e:image-compression": "playwright test --config=tests/e2e/image-compression/playwright.config.js",
     "test:visual": "node --env-file-if-exists=.env --import ./scripts/register-alias.mjs ./scripts/visual.mjs",
+    "eval:photo": "node ./scripts/eval-product-photo.mjs",
     "budget:lighthouse": "node --import ./scripts/register-alias.mjs ./scripts/lighthouse.mjs",
     "budget:lighthouse:dark": "node --import ./scripts/register-alias.mjs ./scripts/lighthouse-dark.mjs",
     "seed": "node --env-file=.env --import ./scripts/register-alias.mjs ./scripts/seed.mjs",
@@ -49,6 +50,7 @@
     "react-select": "^5.10.0",
     "sharp": "^0.35.6",
     "svix": "^1.36.0",
+    "three": "^0.188.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {
@@ -57,6 +59,7 @@
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.4.1",
     "@types/react": "^19.3.4",
+    "@types/three": "^0.188.0",
     "daisyui": "^4.12.10",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",

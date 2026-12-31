@@ -37,6 +37,30 @@ test('Escape pauses, and the game waits', async ({ page }) => {
   await expect(button(page, 'Jugar otra vez')).toBeVisible({ timeout: 30_000 });
 });
 
+test('its clothes can be taken off and put on, and stay that way', async ({ page }) => {
+  await page.goto(TRACK);
+  await expect(page.getByText(/^Tu ropa/)).toHaveCount(0);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'squirrelWardrobe',
+      JSON.stringify({ owned: ['cap', 'crown', 'glasses'], on: ['cap', 'glasses'] })
+    )
+  );
+  await page.reload();
+
+  await expect(page.getByText(/^Tu ropa: 3 de 7/)).toBeVisible();
+  await expect(button(page, 'Gorra')).toHaveAttribute('aria-pressed', 'true');
+  // One thing on its head: the crown takes the place of the cap.
+  await button(page, 'Corona').click();
+  await expect(button(page, 'Gorra')).toHaveAttribute('aria-pressed', 'false');
+  await button(page, 'Gafas').click();
+
+  await page.reload();
+  await expect(button(page, 'Corona')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Gafas')).toHaveAttribute('aria-pressed', 'false');
+  await expect(button(page, 'Mochila')).toHaveCount(0);
+});
+
 test('the button challenges a friend on the same track', async ({ page }) => {
   await page.addInitScript(() => {
     window.open = url => {
