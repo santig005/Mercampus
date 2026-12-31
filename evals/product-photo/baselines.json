@@ -1,0 +1,291 @@
+{
+  "snapshot": "2026-12-31",
+  "missing": [],
+  "results": [
+    {
+      "id": "most-common",
+      "from": "nothing",
+      "scores": {
+        "photos": 88,
+        "category": 0.477,
+        "categoryInterval": [
+          0.2,
+          0.701
+        ],
+        "categoryByCategory": 0.148,
+        "categoryBySeller": 0.334,
+        "name": 0.246,
+        "byCategory": {
+          "Comida rápida": {
+            "photos": 4,
+            "right": 0
+          },
+          "Dulces": {
+            "photos": 4,
+            "right": 0.25
+          },
+          "Frituras": {
+            "photos": 1,
+            "right": 0
+          },
+          "Frutas": {
+            "photos": 3,
+            "right": 0
+          },
+          "Galletas": {
+            "photos": 42,
+            "right": 1
+          },
+          "Helados": {
+            "photos": 8,
+            "right": 0
+          },
+          "Otros": {
+            "photos": 2,
+            "right": 0
+          },
+          "Panadería": {
+            "photos": 1,
+            "right": 0
+          },
+          "Repostería": {
+            "photos": 24,
+            "right": 0.125
+          },
+          "Snacks": {
+            "photos": 10,
+            "right": 0.1
+          }
+        }
+      }
+    },
+    {
+      "id": "similar-colours-same-seller-allowed",
+      "from": "photo",
+      "scores": {
+        "photos": 88,
+        "category": 0.557,
+        "categoryInterval": [
+          0.382,
+          0.696
+        ],
+        "categoryByCategory": 0.458,
+        "categoryBySeller": 0.453,
+        "name": 0.266,
+        "byCategory": {
+          "Comida rápida": {
+            "photos": 4,
+            "right": 0.75
+          },
+          "Dulces": {
+            "photos": 4,
+            "right": 0.25
+          },
+          "Frituras": {
+            "photos": 1,
+            "right": 1
+          },
+          "Frutas": {
+            "photos": 3,
+            "right": 0
+          },
+          "Galletas": {
+            "photos": 42,
+            "right": 0.714
+          },
+          "Helados": {
+            "photos": 8,
+            "right": 0.25
+          },
+          "Otros": {
+            "photos": 2,
+            "right": 0.5
+          },
+          "Panadería": {
+            "photos": 1,
+            "right": 0
+          },
+          "Repostería": {
+            "photos": 24,
+            "right": 0.417
+          },
+          "Snacks": {
+            "photos": 10,
+            "right": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "similar-colours",
+      "from": "photo",
+      "scores": {
+        "photos": 88,
+        "category": 0.261,
+        "categoryInterval": [
+          0.115,
+          0.396
+        ],
+        "categoryByCategory": 0.215,
+        "categoryBySeller": 0.249,
+        "name": 0.08,
+        "byCategory": {
+          "Comida rápida": {
+            "photos": 4,
+            "right": 0
+          },
+          "Dulces": {
+            "photos": 4,
+            "right": 0.25
+          },
+          "Frituras": {
+            "photos": 1,
+            "right": 1
+          },
+          "Frutas": {
+            "photos": 3,
+            "right": 0
+          },
+          "Galletas": {
+            "photos": 42,
+            "right": 0.452
+          },
+          "Helados": {
+            "photos": 8,
+            "right": 0
+          },
+          "Otros": {
+            "photos": 2,
+            "right": 0
+          },
+          "Panadería": {
+            "photos": 1,
+            "right": 0
+          },
+          "Repostería": {
+            "photos": 24,
+            "right": 0.25
+          },
+          "Snacks": {
+            "photos": 10,
+            "right": 0.2
+          }
+        }
+      }
+    },
+    {
+      "id": "category-word-in-name",
+      "from": "name",
+      "scores": {
+        "photos": 88,
+        "category": 0.489,
+        "categoryInterval": [
+          0.22,
+          0.707
+        ],
+        "categoryByCategory": 0.16,
+        "categoryBySeller": 0.357,
+        "name": null,
+        "byCategory": {
+          "Comida rápida": {
+            "photos": 4,
+            "right": 0
+          },
+          "Dulces": {
+            "photos": 4,
+            "right": 0.25
+          },
+          "Frituras": {
+            "photos": 1,
+            "right": 0
+          },
+          "Frutas": {
+            "photos": 3,
+            "right": 0
+          },
+          "Galletas": {
+            "photos": 42,
+            "right": 1
+          },
+          "Helados": {
+            "photos": 8,
+            "right": 0.125
+          },
+          "Otros": {
+            "photos": 2,
+            "right": 0
+          },
+          "Panadería": {
+            "photos": 1,
+            "right": 0
+          },
+          "Repostería": {
+            "photos": 24,
+            "right": 0.125
+          },
+          "Snacks": {
+            "photos": 10,
+            "right": 0.1
+          }
+        }
+      }
+    },
+    {
+      "id": "learnt-from-names",
+      "from": "name",
+      "scores": {
+        "photos": 88,
+        "category": 0.614,
+        "categoryInterval": [
+          0.371,
+          0.796
+        ],
+        "categoryByCategory": 0.198,
+        "categoryBySeller": 0.43,
+        "name": null,
+        "byCategory": {
+          "Comida rápida": {
+            "photos": 4,
+            "right": 0
+          },
+          "Dulces": {
+            "photos": 4,
+            "right": 0.25
+          },
+          "Frituras": {
+            "photos": 1,
+            "right": 0
+          },
+          "Frutas": {
+            "photos": 3,
+            "right": 0
+          },
+          "Galletas": {
+            "photos": 42,
+            "right": 1
+          },
+          "Helados": {
+            "photos": 8,
+            "right": 0
+          },
+          "Otros": {
+            "photos": 2,
+            "right": 0
+          },
+          "Panadería": {
+            "photos": 1,
+            "right": 0
+          },
+          "Repostería": {
+            "photos": 24,
+            "right": 0.625
+          },
+          "Snacks": {
+            "photos": 10,
+            "right": 0.1
+          }
+        }
+      }
+    }
+  ]
+}

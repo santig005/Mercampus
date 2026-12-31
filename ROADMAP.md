@@ -8730,7 +8730,12 @@ the repository itself dates from 2024-08-12 (found in T-161). GitHub counts 227 
 merged into `agent/develop` today, so the 329 above is not that number. The first
 story is now written (`docs/how-it-was-built.md`). There is still no model SDK in `package.json`.
 
-### [ ] T-160 · An evaluation harness, before any model is called in product
+### [~] T-160 · An evaluation harness, before any model is called in product
+> **State (2026-12-31):** the exam, the scorer and the answers with no model are done, in
+> [evals/product-photo](evals/product-photo/README.md). **Left:** a model, with what each photo cost
+> and took. It needs a key from the owner; one run is estimated at 0.03 to 1.20 USD.
+> Found on the way: three old products keep `category` as text and not as a list, and one has none.
+>
 > **Build this with, or before, the first AI feature — not after.** It is the
 > entry that makes the difference between "called a vision API" and having done
 > AI engineering, and retrofitting it means grading a system whose behaviour has
