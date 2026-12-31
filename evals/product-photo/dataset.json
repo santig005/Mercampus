@@ -1,0 +1,808 @@
+{
+  "taken": "2026-12-31",
+  "items": [
+    {
+      "id": "679be5e8edea36146f49f66f",
+      "seller": "s01",
+      "name": "CHEPE PATATA",
+      "categories": [
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bcc0f222-86cf-4126-8c40-f78600df4b31_-5Z1txlqP.jpeg"
+    },
+    {
+      "id": "679cd04507145491e8e7e512",
+      "seller": "s02",
+      "name": "Adonizza: La Pizza Digna de los Dioses",
+      "categories": [
+        "Panadería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/file-MLv2SKR6KC9J43XA4YALrM_U2sAXVR2C.webp"
+    },
+    {
+      "id": "679cd1ff07145491e8e7e52a",
+      "seller": "s02",
+      "name": "Adonieve: El Helado de los Dioses ❄️✨",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/1738330541417_Bsyn2cYkk.jpg"
+    },
+    {
+      "id": "67a11e0f78e3ed932dfa7a05",
+      "seller": "s03",
+      "name": "Mango",
+      "categories": [
+        "Frutas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_5629_CgVyCYRTQG.jpeg"
+    },
+    {
+      "id": "67a3a02597bf93434f2f6aad",
+      "seller": "s04",
+      "name": "Galleta rellena Brownie",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0653_yrIn9iPOr.jpeg"
+    },
+    {
+      "id": "67a3a15d97bf93434f2f6b2a",
+      "seller": "s05",
+      "name": "Kokki clasic",
+      "categories": [
+        "Comida rápida"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0429_p6c3D0qd3-.jpeg"
+    },
+    {
+      "id": "67a3a25197bf93434f2f6b80",
+      "seller": "s04",
+      "name": "Galleta rellena Kinder",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0661_O_G9NZ0DK.jpeg"
+    },
+    {
+      "id": "67a3a2c397bf93434f2f6b95",
+      "seller": "s04",
+      "name": "Galleta rellena Nutella",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0663_p8047XTzy.jpeg"
+    },
+    {
+      "id": "67a3a31397bf93434f2f6bab",
+      "seller": "s04",
+      "name": "Trufa de cookie dough cubierta de chocolate",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0658_YXwUnzXD9.jpeg"
+    },
+    {
+      "id": "67a3a37597bf93434f2f6bbc",
+      "seller": "s04",
+      "name": "Galleta rellena Biscoff",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0656_V8wBEh8gK.jpeg"
+    },
+    {
+      "id": "67a3a3a797bf93434f2f6bd9",
+      "seller": "s04",
+      "name": "Galleta de Oreo",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0655_0eWcYtamL.jpeg"
+    },
+    {
+      "id": "67a3a42097bf93434f2f6bf7",
+      "seller": "s04",
+      "name": "Galletas de Birthday cake",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0665_4B8jepXczf.jpeg"
+    },
+    {
+      "id": "67a43063fbc1d4aec217151e",
+      "seller": "s06",
+      "name": "Crema de mango biche 🥭",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/PHOTO-2025-02-02-12-45-44_j4l8HWKpK.jpeg"
+    },
+    {
+      "id": "67a430bafbc1d4aec217158d",
+      "seller": "s06",
+      "name": "Crema de maracumango 💛",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/PHOTO-2025-02-02-12-45-44_10_vVQT9lMWZ.jpeg"
+    },
+    {
+      "id": "67a434fffbc1d4aec2171845",
+      "seller": "s06",
+      "name": "Postre de Milo Dulcia",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/f3612c10-2e25-43e9-a11a-d1f0307107f9_6YZv4tHBu2.jpeg"
+    },
+    {
+      "id": "67a4e6313b769d11d2eb4d3c",
+      "seller": "s07",
+      "name": "Galleta de Avena con Chocolate",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_20250206_113501_1uQbm5zNgl.jpg"
+    },
+    {
+      "id": "67a4e69a1ee0e026cfb95561",
+      "seller": "s07",
+      "name": "Galleta de Avena con Almendras",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_20250206_113832_a-U1L4vso.jpg"
+    },
+    {
+      "id": "67a4e6d51ee0e026cfb95595",
+      "seller": "s07",
+      "name": "Galleta de Avena",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_20250206_113714_eNWYowOGJy.jpg"
+    },
+    {
+      "id": "67a4f1751ee0e026cfb95c87",
+      "seller": "s08",
+      "name": "Galleta Rellena Red Velvet",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/BAE0A64C-85BC-4E7C-9981-27BF3EFC411D_smheb4zqs1.jpeg"
+    },
+    {
+      "id": "67a517e7bd7093387699e4cd",
+      "seller": "s09",
+      "name": "Postre de Milo",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_3877_ivA4Da3vwh.jpeg"
+    },
+    {
+      "id": "67a51aacbd7093387699e71f",
+      "seller": "s09",
+      "name": "Postre de limón",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_3890_LIW2IjVTFi.jpeg"
+    },
+    {
+      "id": "67a51d1aeba1ab0eb9635799",
+      "seller": "s09",
+      "name": "Postrecito de limón",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_3860_8dPHx8iFfy.jpeg"
+    },
+    {
+      "id": "67a93ed63ef3621e5fbb2d30",
+      "seller": "s10",
+      "name": "Galletas",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG-20250209-WA0015_oCGvyxfjq.jpg"
+    },
+    {
+      "id": "67a93f243ef3621e5fbb2d77",
+      "seller": "s10",
+      "name": "Brownies",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG-20250209-WA0016_qz9KzfR0l.jpg"
+    },
+    {
+      "id": "67a93f563ef3621e5fbb2dbf",
+      "seller": "s10",
+      "name": "Blondies",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG-20250209-WA0017_t_IzaIM25.jpg"
+    },
+    {
+      "id": "67a93f9a3ef3621e5fbb2e08",
+      "seller": "s10",
+      "name": "Cake Pops de red velvet",
+      "categories": [
+        "Repostería",
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG-20250209-WA0018_TpcsBMEzuT.jpg"
+    },
+    {
+      "id": "67a955b8edd598e53d299c20",
+      "seller": "s11",
+      "name": "Brownie pequeño melcochudo de milo",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_2700_mEM7Yt8gR.jpeg"
+    },
+    {
+      "id": "67a95688edd598e53d299d2a",
+      "seller": "s11",
+      "name": "Galleta de macadamia",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_TQGOlp8zu.jpeg"
+    },
+    {
+      "id": "67a956bbedd598e53d299d76",
+      "seller": "s11",
+      "name": "Galleta de nutella",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_8EPolJJ_h.jpeg"
+    },
+    {
+      "id": "67a956ebedd598e53d299dc3",
+      "seller": "s11",
+      "name": "Galleta de red velvet",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_Kipu9m5SP.jpeg"
+    },
+    {
+      "id": "67a9571dedd598e53d299e11",
+      "seller": "s11",
+      "name": "Galleta de oreo",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_jA2l2Frqp.jpeg"
+    },
+    {
+      "id": "67a95750edd598e53d299e80",
+      "seller": "s11",
+      "name": "Galleta de cinnamon",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_HwVibkdbE.jpeg"
+    },
+    {
+      "id": "67a957ecedd598e53d299f54",
+      "seller": "s11",
+      "name": "Galleta de milo",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_m_0thWif8.jpeg"
+    },
+    {
+      "id": "67a9582aedd598e53d299fc7",
+      "seller": "s11",
+      "name": "Galleta de leche klim",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_ws_Qsq1SEv.jpeg"
+    },
+    {
+      "id": "67a958a3edd598e53d29a044",
+      "seller": "s11",
+      "name": "Galleta de triple chocolate",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_PT978QkfH.jpeg"
+    },
+    {
+      "id": "67a95914edd598e53d29a0fb",
+      "seller": "s11",
+      "name": "Galleta de Birthday cake",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_B_rAysIBs.jpeg"
+    },
+    {
+      "id": "67a95949edd598e53d29a1ab",
+      "seller": "s11",
+      "name": "Galleta de alfajor con arequipe",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/bf2b4799-f305-4594-ad60-ec6cd5715360_2KoIdMKMZ.jpeg"
+    },
+    {
+      "id": "67a95bdfedd598e53d29a57a",
+      "seller": "s11",
+      "name": "Brownie grande melcochudo de milo",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_2700_QBdtj4Qokq.jpeg"
+    },
+    {
+      "id": "67a96ebe21ea21a7c18e7f3f",
+      "seller": "s09",
+      "name": "Postrecito de Milo",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_4263_t71_FEsEa6.jpeg"
+    },
+    {
+      "id": "67a9701421ea21a7c18e809a",
+      "seller": "s09",
+      "name": "Red velvet",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_4237_A4rbtAKFF.jpeg"
+    },
+    {
+      "id": "67a971f221ea21a7c18e823a",
+      "seller": "s09",
+      "name": "Mini velvet",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_4214_BF9Vcaj8L.jpeg"
+    },
+    {
+      "id": "67a9fee8e06c3f86cbfc4f99",
+      "seller": "s06",
+      "name": "Postre de Limón Dulcia",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_9281_GgA-q_goF.jpeg"
+    },
+    {
+      "id": "67aa3683e53a8dbcbdd9bd5a",
+      "seller": "s12",
+      "name": "Burrito de Pollo",
+      "categories": [
+        "Comida rápida"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_8208_n4Dl73Fis.jpeg"
+    },
+    {
+      "id": "67aa3718e53a8dbcbdd9be79",
+      "seller": "s12",
+      "name": "Burritos de cerdo",
+      "categories": [
+        "Comida rápida"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_8206_ARDhPG1Ks.jpeg"
+    },
+    {
+      "id": "67aa3758e53a8dbcbdd9bed1",
+      "seller": "s12",
+      "name": "Burritos de cerdo con chicharron",
+      "categories": [
+        "Comida rápida"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_8207_fWMsYnpMi.jpeg"
+    },
+    {
+      "id": "67aabd09c704fd31946ed095",
+      "seller": "s08",
+      "name": "Galleta Rellena Nutella",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/BB63C15D-F86A-4040-A6DD-E0E525CC9956_9grs0Jsfj.jpeg"
+    },
+    {
+      "id": "67aabd65c704fd31946ed0f7",
+      "seller": "s08",
+      "name": "Galleta Rellena Ferrero",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/8CDC7DE6-97A0-44BD-9580-B529A3BA94A3_CYZ9Q05gIB.jpeg"
+    },
+    {
+      "id": "67aabddac704fd31946ed189",
+      "seller": "s08",
+      "name": "Galleta de Oreo",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/7F8A5BDE-9FE2-4975-B3DC-8F0D3E078A39_16aXWcXBJ.jpeg"
+    },
+    {
+      "id": "67aabe41c704fd31946ed220",
+      "seller": "s08",
+      "name": "Galleta Rellena Churro",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/F128AAB9-E28C-441F-82E9-18186338A2DE_VAioG0OAW.jpeg"
+    },
+    {
+      "id": "67aabeb7c704fd31946ed2b5",
+      "seller": "s08",
+      "name": "Galleta Rellena Birthday Cake",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/E9BCB838-81B0-488A-AFFB-648380A47EF3_KjsF1Kin6e.jpeg"
+    },
+    {
+      "id": "67aabf67c704fd31946ed380",
+      "seller": "s08",
+      "name": "Galleta S’more",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/1173E752-5CD0-421D-A7BF-F03A7282E4E8_xsW-TNlkF.jpeg"
+    },
+    {
+      "id": "67aabfbbc704fd31946ed3e6",
+      "seller": "s08",
+      "name": "Galleta de Hershey",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/995CFBA9-6413-41BC-8AFC-C617912F72CE_OULJv9QoM.jpeg"
+    },
+    {
+      "id": "67aabffec704fd31946ed47d",
+      "seller": "s08",
+      "name": "Galleta Monster",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/2DF05BBE-83C6-48A6-AC44-C3FB5EDCF74C__21jDCMAm.jpeg"
+    },
+    {
+      "id": "67ad0c472434be8bda5dbfb8",
+      "seller": "s13",
+      "name": "Brownies de chocolate",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/B5AB48E5-2C03-4951-92AB-CA38F81B9D0C_YSwOTAGho.jpeg"
+    },
+    {
+      "id": "67ae167be2b612d3bc6877f7",
+      "seller": "s14",
+      "name": "Papitas Mayo Limon",
+      "categories": [
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-02-13_at_10.57.18_AM_9PTuSv5eB.jpeg"
+    },
+    {
+      "id": "67ae17dee2b612d3bc687879",
+      "seller": "s14",
+      "name": "Papitas Limon",
+      "categories": [
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-02-13_at_11.03.19_AM_ke1AewwqN.jpeg"
+    },
+    {
+      "id": "67ae187ee2b612d3bc6878ba",
+      "seller": "s14",
+      "name": "Papitas Miel-Limon",
+      "categories": [
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-02-13_at_11.06.00_AM_D-w9F6WmQ.jpeg"
+    },
+    {
+      "id": "67ae1947e2b612d3bc6878f4",
+      "seller": "s14",
+      "name": "Papitas Barbi-Miel",
+      "categories": [
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-02-13_at_11.09.20_AM_a3sgC1XMx.jpeg"
+    },
+    {
+      "id": "67ae1ad8e2b612d3bc68796f",
+      "seller": "s14",
+      "name": "Papitas Pimienta-Limon",
+      "categories": [
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-02-13_at_11.16.04_AM_32v8-4IR9.jpeg"
+    },
+    {
+      "id": "67ae1c0ce2b612d3bc6879bb",
+      "seller": "s14",
+      "name": "Papitas Mayonesa",
+      "categories": [
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-02-13_at_11.21.08_AM_nRuuBxIe7S.jpeg"
+    },
+    {
+      "id": "67aebfcc1f5b1a272c81d7dc",
+      "seller": "s06",
+      "name": "Postre de Barquillo Dulcia",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/331ba8f0-6313-4b42-a129-8329976dd67f_6HtrDcnJo.jpeg"
+    },
+    {
+      "id": "67aec0041f5b1a272c81d822",
+      "seller": "s06",
+      "name": "Postre de Oreo Dulcia",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_9280_NAftWUI6q.jpeg"
+    },
+    {
+      "id": "67aec0991f5b1a272c81d8fb",
+      "seller": "s06",
+      "name": "Crema de coco 🥥",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/PHOTO-2025-02-02-12-45-44_5_ciw6osjGp.jpeg"
+    },
+    {
+      "id": "67aeca13bb3feb02455f6ac7",
+      "seller": "s06",
+      "name": "Crema de fresa 🍓",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/PHOTO-2025-02-02-12-45-44_4_lFtxQHNOL.jpeg"
+    },
+    {
+      "id": "67aecfecbb3feb02455f6d34",
+      "seller": "s06",
+      "name": "Crema de queso con bocadillo 🧀",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/PHOTO-2025-02-02-12-45-44_2_D6IkJXiE0.jpeg"
+    },
+    {
+      "id": "67aed1bc150453a977e8cc8f",
+      "seller": "s06",
+      "name": "Crema de guanábana ⚪️",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/PHOTO-2025-02-02-12-45-44_8_ttmruv_8V.jpeg"
+    },
+    {
+      "id": "67b758b102b93127757c81dd",
+      "seller": "s08",
+      "name": "Galleta de Almendras Saludable",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_0853_PKarCin3w.jpeg"
+    },
+    {
+      "id": "67bba51699195c217f749eef",
+      "seller": "s08",
+      "name": "Brookie",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_1081_XHJL3LuTH.jpeg"
+    },
+    {
+      "id": "67c08cff4ae07b1700e806b3",
+      "seller": "s15",
+      "name": "Guacamole artesanal 500gr",
+      "categories": [
+        "Otros"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_8330_He1M1DMcG.jpeg"
+    },
+    {
+      "id": "67c08d8e4ae07b1700e80705",
+      "seller": "s15",
+      "name": "Guacamole artesanal 250gr",
+      "categories": [
+        "Otros"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_1667_zvK73YVN1.jpeg"
+    },
+    {
+      "id": "67c3a0b15c7e7cc565e230dd",
+      "seller": "s16",
+      "name": "vaso de fresas con crema 1 toping una salsa",
+      "categories": [
+        "Dulces",
+        "Frutas",
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-03-01_at_6.53.19_PM_PQiU0UBVd3.jpeg"
+    },
+    {
+      "id": "67c3a2448529f7cc9004aba6",
+      "seller": "s16",
+      "name": "Vaso de fresas con crema dos topping una salsa",
+      "categories": [
+        "Dulces",
+        "Frutas",
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-03-01_at_6.53.18_PM_Ip9MDXtyK.jpeg"
+    },
+    {
+      "id": "67c4d8cae4740184f5ee6f37",
+      "seller": "s08",
+      "name": "Galleta Ferrero de Chocolate",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_1219_ONd0ToQi3Z.jpeg"
+    },
+    {
+      "id": "67c5e4109dc3cd8425a4e498",
+      "seller": "s17",
+      "name": "Brownie de Milo",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_9170_O8smT-eok.jpeg"
+    },
+    {
+      "id": "67c5e49a9dc3cd8425a4e612",
+      "seller": "s17",
+      "name": "Galletas de brownie",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/image_9V1703Vzv.jpg"
+    },
+    {
+      "id": "67c5e5759dc3cd8425a4e6b9",
+      "seller": "s17",
+      "name": "Blondie",
+      "categories": [
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/image_9m4LievAn.jpg"
+    },
+    {
+      "id": "67c738bb62240b7be0f9d9c8",
+      "seller": "s18",
+      "name": "Barquillos",
+      "categories": [
+        "Dulces"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_1920_jTyDLNxD6.jpeg"
+    },
+    {
+      "id": "67c8b0f792ebca2bcf7759a6",
+      "seller": "s08",
+      "name": "Galleta de Leche Klim",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_1275_fQWTwQ7EL.jpeg"
+    },
+    {
+      "id": "67ca13b3398c54adf764f852",
+      "seller": "s19",
+      "name": "Galletas Tres Moras",
+      "categories": [
+        "Dulces",
+        "Galletas",
+        "Repostería",
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_9432_TquYGQJAU.jpeg"
+    },
+    {
+      "id": "67ca3e4a0f4344897b31a877",
+      "seller": "s20",
+      "name": "Limoncitas",
+      "categories": [
+        "Frituras",
+        "Snacks"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/1000061278_xJk3Ux4Hi.jpg"
+    },
+    {
+      "id": "67cb3887afc9934a9771baab",
+      "seller": "s21",
+      "name": "Galleta De Nutella",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-03-07_at_1.16.32_PM_lU-lpyRYA.jpeg"
+    },
+    {
+      "id": "67cb39a2afc9934a9771bbbf",
+      "seller": "s21",
+      "name": "Alfajores de arequipe",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-03-07_at_1.22.53_PM_q3Q7cppGm.jpeg"
+    },
+    {
+      "id": "67cb3accafc9934a9771bc36",
+      "seller": "s21",
+      "name": "Galleta Party",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/WhatsApp_Image_2025-03-07_at_1.27.26_PM__1__PmBxhWj-e.jpeg"
+    },
+    {
+      "id": "67cb51e2cfd9500fe8f5bc50",
+      "seller": "s22",
+      "name": "Galletas de mantequilla",
+      "categories": [
+        "Galletas",
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_6862_tTJCpuAbT.jpeg"
+    },
+    {
+      "id": "67cb58a4755b29facec5e684",
+      "seller": "s22",
+      "name": "Chocolate chunk cookies",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_4170_SPOREqrEZ.jpeg"
+    },
+    {
+      "id": "67cb591f755b29facec5e700",
+      "seller": "s22",
+      "name": "Lemon sugar cookies",
+      "categories": [
+        "Galletas",
+        "Repostería"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_6858_3gyyra-YP1.jpeg"
+    },
+    {
+      "id": "67f56d2242377f3e8684720e",
+      "seller": "s08",
+      "name": "Bites de Galletas de Chips",
+      "categories": [
+        "Galletas"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/IMG_1936__n2EcuPAR.jpeg"
+    },
+    {
+      "id": "6808f3131a3d7ca60150dfbd",
+      "seller": "s06",
+      "name": "Crema de chicle 🍦",
+      "categories": [
+        "Helados"
+      ],
+      "image": "https://ik.imagekit.io/iebk3hngu/products/1000049610_OYd_3uKiM.jpg"
+    }
+  ]
+}

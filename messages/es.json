@@ -683,12 +683,24 @@
     "canvas": "Juego: la ardilla corre por el campus. Flechas izquierda y derecha para cambiar de carril, espacio para saltar, Escape para pausar.",
     "goal": "Corre por el campus, recoge galletas y esquiva todo lo demás. Los conos se pueden saltar.",
     "powers": {
-      "magnet": "Imán: atrae las galletas de los otros carriles.",
-      "coffee": "Tinto: puntos dobles por 8 segundos.",
-      "card": "Carné: te salva de un golpe."
+      "magnet": "Imán: atrae galletas",
+      "coffee": "Tinto: puntos dobles",
+      "card": "Carné: te salva una vez",
+      "jetpack": "Jetpack: ¡a volar!"
     },
+    "garments": {
+      "cap": "Gorra",
+      "vueltiao": "Sombrero vueltiao",
+      "graduation": "Birrete",
+      "headphones": "Audífonos",
+      "crown": "Corona",
+      "glasses": "Gafas",
+      "mochila": "Mochila"
+    },
+    "wardrobe": "Tu ropa: {owned} de {all}",
+    "found": "Encontraste: {names}",
     "keys": "Muévete con ← → y salta con la barra espaciadora.",
-    "touch": "Desliza a los lados para moverte y hacia arriba para saltar. También puedes tocar los lados o el centro.",
+    "touch": "Desliza a los lados para moverte y hacia arriba para saltar, o toca los lados y el centro.",
     "start": "Jugar",
     "pauseTitle": "En pausa",
     "resume": "Seguir",

@@ -1,5 +1,18 @@
-import { isObstacle, multiplier, POWER_SECONDS, score, VIEW } from '@/lib/squirrel-game/engine';
-import type { Game, Kind, Power } from '@/lib/squirrel-game/engine';
+import {
+  FLY_HEIGHT,
+  FLY_SECONDS,
+  isObstacle,
+  multiplier,
+  POWER_SECONDS,
+  score,
+  VIEW,
+} from '@/lib/squirrel-game/engine';
+import type { Game, Power, Thing } from '@/lib/squirrel-game/engine';
+import { isGarment } from '@/lib/squirrel-game/wardrobe';
+import type { Garment } from '@/lib/squirrel-game/wardrobe';
+import { PLACES, SCENERY } from '@/lib/squirrel-game/campus';
+import type { Scenery } from '@/lib/squirrel-game/campus';
+import type { Stage } from '@/components/game/stage';
 
 // T-224: everything the squirrel game paints. It only reads the game; what is
 // pure decoration (crumbs, floating points, the shake) lives in `Effects`.
@@ -8,7 +21,12 @@ export type Sprites = Record<'squirrel' | 'cookie' | 'dog' | 'cone', HTMLImageEl
 type Crumb = { x: number; y: number; vx: number; vy: number; life: number };
 type Label = { text: string; x: number; y: number; life: number };
 export type Effects = { crumbs: Crumb[]; labels: Label[]; shake: number; time: number };
-type Size = { width: number; height: number };
+type Size = {
+  width: number;
+  height: number;
+  /** How far up our eyes have gone, in the same unit as the height of the squirrel. */
+  up?: number;
+};
 type Point = { x: number; y: number; scale: number };
 type Context = CanvasRenderingContext2D;
 
@@ -19,7 +37,20 @@ const ORANGE = '#ff7622';
 const POWER_COLORS: Record<Power, string> = {
   magnet: '#e5383b',
   coffee: '#8b5a2b',
+  jetpack: '#7b3fe4',
   card: '#2a7de1',
+};
+
+const GARMENT_COLOR = '#ffc83d';
+/** Where the browser cannot draw them in 3D. */
+const EMOJI: Record<Garment, string> = {
+  cap: '🧢',
+  vueltiao: '👒',
+  graduation: '🎓',
+  headphones: '🎧',
+  crown: '👑',
+  glasses: '🕶️',
+  mochila: '🎒',
 };
 
 // The hours of the campus: the run goes from one to the next, and round again.
@@ -52,16 +83,26 @@ function paletteAt(distance: number, firstHour: number) {
   };
 }
 
+/** From 0, by day, to 1. */
+export const nightAt = (distance: number, firstHour: number) => paletteAt(distance, firstHour).light;
+
 const laneWidth = ({ width, height }: Size) => Math.min(width * 0.29, height * 0.24);
 
+/** A jump does not move the camera. */
+const HIGHEST_JUMP = 2.3;
+
+/** In a flight we go up with the squirrel, so that it stays in the picture. */
+const eyesUp = ({ y }: Game) =>
+  Math.min(1, Math.max(0, (y - HIGHEST_JUMP) / (FLY_HEIGHT - HIGHEST_JUMP))) * 1.7;
+
 /** From metres on the track to pixels: the farther, the closer to the horizon. */
-function project({ width, height }: Size, x: number, y: number, z: number): Point {
+function project({ width, height, up = 0 }: Size, x: number, y: number, z: number): Point {
   const scale = 8 / (8 + z);
   const lane = laneWidth({ width, height });
   const horizon = height * 0.36;
   return {
     x: width / 2 + x * lane * scale,
-    y: horizon + (height * 0.84 - horizon) * scale - y * lane * 0.5 * scale,
+    y: horizon + (height * 0.84 - horizon) * scale - (y - up) * lane * 0.5 * scale,
     scale,
   };
 }
@@ -179,6 +220,14 @@ function drawTree(ctx: Context, at: Point, unit: number, n: number, light: numbe
   }
 }
 
+/** One every six trees at each side, in turns, and all of them before any comes again. */
+function placeAt(n: number, side: number): Scenery | null {
+  const turn = n + (side > 0 ? 3 : 0);
+  if (turn % 6 !== 0) return null;
+  const count = Math.floor(n / 3);
+  return SCENERY[(count * 2) % SCENERY.length];
+}
+
 function drawLamp(ctx: Context, at: Point, unit: number, side: number, light: number) {
   ctx.fillStyle = '#3c3f4c';
   ctx.fillRect(at.x - unit * 0.03, at.y - unit * 1.7, unit * 0.06, unit * 1.7);
@@ -232,7 +281,14 @@ function drawBin(ctx: Context, at: Point, unit: number) {
 }
 
 /** A power's picture, centred on (x, y). The start screen uses it as well. */
-export function drawPower(ctx: Context, kind: Power, x: number, y: number, radius: number) {
+export function drawPower(
+  ctx: Context,
+  stage: Stage | null,
+  kind: Power,
+  x: number,
+  y: number,
+  radius: number
+) {
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = '#fffaf2';
@@ -243,7 +299,9 @@ export function drawPower(ctx: Context, kind: Power, x: number, y: number, radiu
   ctx.fill();
   ctx.stroke();
   const r = radius * 0.5;
-  if (kind === 'magnet') {
+  if (stage) {
+    stage.drawThing(ctx, kind, 0, 0, radius * 2.1, 0.06);
+  } else if (kind === 'magnet') {
     ctx.lineWidth = r * 0.52;
     ctx.beginPath();
     ctx.arc(0, r * 0.1, r * 0.68, 0, Math.PI);
@@ -271,6 +329,21 @@ export function drawPower(ctx: Context, kind: Power, x: number, y: number, radiu
       ctx.quadraticCurveTo(dx * r + r * 0.24, -r * 0.8, dx * r, -r * 1.05);
       ctx.stroke();
     }
+  } else if (kind === 'jetpack') {
+    ctx.fillStyle = POWER_COLORS.jetpack;
+    for (const dx of [-0.5, 0.5]) {
+      ctx.beginPath();
+      ctx.roundRect(dx * r - r * 0.36, -r, r * 0.72, r * 1.4, r * 0.36);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ff7a1a';
+    for (const dx of [-0.5, 0.5]) {
+      ctx.beginPath();
+      ctx.moveTo(dx * r - r * 0.24, r * 0.48);
+      ctx.lineTo(dx * r + r * 0.24, r * 0.48);
+      ctx.lineTo(dx * r, r * 1.1);
+      ctx.fill();
+    }
   } else {
     ctx.fillStyle = POWER_COLORS.card;
     ctx.beginPath();
@@ -287,9 +360,48 @@ export function drawPower(ctx: Context, kind: Power, x: number, y: number, radiu
   ctx.restore();
 }
 
-function drawThing(ctx: Context, sprites: Sprites, kind: Kind, at: Point, ground: Point, unit: number, time: number) {
+/** Something to wear, centred on (x, y). The cards use it as well. */
+export function drawGarment(
+  ctx: Context,
+  stage: Stage | null,
+  kind: Garment,
+  x: number,
+  y: number,
+  side: number
+) {
+  if (stage) return stage.drawThing(ctx, kind, x, y, side * 1.5, 0.04);
+  ctx.font = `${side * 0.62}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#000';
+  ctx.fillText(EMOJI[kind], x, y + side * 0.05);
+  ctx.textBaseline = 'alphabetic';
+}
+
+/** The light around a power: from far away it says "take me", and which one it is. */
+function drawGlow(ctx: Context, colour: string, x: number, y: number, radius: number) {
+  const glow = ctx.createRadialGradient(x, y, radius * 0.2, x, y, radius);
+  glow.addColorStop(0, '#fffbe8');
+  glow.addColorStop(0.55, `${colour}88`);
+  glow.addColorStop(1, `${colour}00`);
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawThing(
+  ctx: Context,
+  { sprites, stage, effects: { time } }: Frame,
+  { id, kind }: Thing,
+  at: Point,
+  ground: Point,
+  unit: number
+) {
   if (isObstacle(kind)) {
     shadow(ctx, ground.x, ground.y, unit * 0.4);
+    // Each dog barks in its own time.
+    if (stage) return stage.drawThing(ctx, kind, at.x, at.y, unit, time * 0.9 + id * 0.37);
     if (kind === 'bin') return drawBin(ctx, at, unit);
     const image = sprites[kind];
     const tall = unit * (kind === 'dog' ? 0.98 : 0.72);
@@ -301,7 +413,13 @@ function drawThing(ctx: Context, sprites: Sprites, kind: Kind, at: Point, ground
   }
   const float = unit * (0.42 + Math.sin(time * 4 + at.x) * 0.03);
   shadow(ctx, ground.x, ground.y, unit * 0.17);
-  if (kind === 'cookie') {
+  if (stage) {
+    if (kind !== 'cookie') {
+      const colour = isGarment(kind) ? GARMENT_COLOR : POWER_COLORS[kind];
+      drawGlow(ctx, colour, at.x, at.y - float, unit * 0.5);
+    }
+    stage.drawThing(ctx, kind, at.x, at.y - float, unit, time * 0.55 + id * 0.05);
+  } else if (kind === 'cookie') {
     const side = unit * 0.44;
     ctx.save();
     ctx.translate(at.x, at.y - float);
@@ -309,34 +427,96 @@ function drawThing(ctx: Context, sprites: Sprites, kind: Kind, at: Point, ground
     ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(time * 3)), 1);
     ctx.drawImage(sprites.cookie, -side / 2, -side / 2, side, side);
     ctx.restore();
+  } else if (isGarment(kind)) {
+    drawGlow(ctx, GARMENT_COLOR, at.x, at.y - float, unit * 0.45);
+    drawGarment(ctx, null, kind, at.x, at.y - float, unit * 0.6);
   } else {
-    drawPower(ctx, kind, at.x, at.y - float, unit * 0.36);
+    drawPower(ctx, null, kind, at.x, at.y - float, unit * 0.36);
   }
 }
 
-function drawSquirrel(ctx: Context, sprites: Sprites, size: Size, game: Game, time: number) {
-  if (game.safe > 0 && Math.floor(time * 12) % 2 === 0) return;
+/** What the jetpack leaves behind. */
+function drawSmoke(ctx: Context, at: Point, unit: number, time: number) {
+  for (let i = 0; i < 8; i++) {
+    const t = (time * 1.6 + i / 8) % 1;
+    const side = i % 2 ? 1 : -1;
+    ctx.fillStyle = `rgba(255,255,255,${(1 - t) * 0.5})`;
+    ctx.beginPath();
+    ctx.arc(
+      at.x + side * unit * (0.1 + t * 0.12) + Math.sin(i * 5 + time * 3) * unit * 0.04,
+      at.y + unit * (t * 0.75 - 0.1),
+      unit * (0.05 + t * 0.13),
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+}
+
+/** Until the 3D one is here, and where the browser cannot draw it. */
+function drawFlatSquirrel(
+  ctx: Context,
+  image: HTMLImageElement,
+  at: Point,
+  unit: number,
+  tall: number,
+  game: Game,
+  time: number
+) {
+  const isRunning = game.y === 0 && !game.isOver;
+  const beat = Math.sin(time * 18);
+  const squash = isRunning ? beat * 0.05 : Math.min(0.1, game.y * 0.05);
+  const wide = (tall * image.width) / image.height;
+  ctx.save();
+  ctx.translate(at.x, at.y - (isRunning ? Math.abs(beat) * unit * 0.06 : 0));
+  ctx.rotate(game.isOver ? -1.25 : (game.lane - game.x) * 0.3 + (isRunning ? Math.sin(time * 9) * 0.04 : 0));
+  ctx.scale(1 - squash, 1 + squash);
+  ctx.drawImage(image, -wide / 2, -tall, wide, tall);
+  ctx.restore();
+}
+
+function drawSquirrel(ctx: Context, frame: Frame, distance: number, night: number) {
+  const { sprites, size, game, stage, turn, seconds } = frame;
+  const { time } = frame.effects;
   const unit = laneWidth(size);
   const ground = project(size, game.x, 0, 0);
   const at = project(size, game.x, game.y, 0);
   shadow(ctx, ground.x, ground.y, unit * 0.36 * (1 - Math.min(0.5, game.y * 0.2)));
 
-  const isRunning = game.y === 0 && !game.isOver;
-  const beat = Math.sin(time * 18);
-  const squash = isRunning ? beat * 0.05 : Math.min(0.1, game.y * 0.05);
-  const tall = unit * 0.98;
-  const wide = (tall * sprites.squirrel.width) / sprites.squirrel.height;
-  ctx.save();
-  ctx.translate(at.x, at.y - (isRunning ? Math.abs(beat) * unit * 0.06 : 0));
-  ctx.rotate(game.isOver ? -1.25 : (game.lane - game.x) * 0.3 + (isRunning ? Math.sin(time * 9) * 0.04 : 0));
-  ctx.scale(1 - squash, 1 + squash);
-  ctx.drawImage(sprites.squirrel, -wide / 2, -tall, wide, tall);
-  ctx.restore();
+  // For a moment nothing can hurt it.
+  if (game.safe > 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.4;
+  const tall = unit * (stage ? 1.12 : 0.98);
+  const isFlying = game.jetpack > 0;
+  if (isFlying) drawSmoke(ctx, at, unit, time);
+  if (stage) {
+    // The last second and a half of a power, it comes and goes.
+    const has = (left: number) => left > 1.5 || (left > 0 && Math.floor(left * 8) % 2 === 0);
+    stage.drawSquirrel(ctx, at.x, at.y, tall, {
+      mood: game.isOver ? 'dizzy' : isFlying ? 'fly' : game.y > 0 ? 'jump' : 'run',
+      time,
+      metres: distance,
+      turn,
+      lean: game.isOver ? 0 : game.lane - game.x,
+      night,
+      wears: [
+        ...(['magnet', 'coffee', 'jetpack'] as const).filter(
+          kind => !game.isOver && has(game[kind])
+        ),
+        // On its back there is room for one thing.
+        ...(game.hasCard && !isFlying ? (['card'] as const) : []),
+        ...frame.outfit,
+      ],
+      seconds,
+    });
+  } else {
+    drawFlatSquirrel(ctx, sprites.squirrel, at, unit, tall, game, time);
+  }
+  ctx.globalAlpha = 1;
 
   const middle = at.y - tall * 0.5;
   if (game.hasCard) {
     ctx.strokeStyle = 'rgba(80,160,255,0.9)';
-    ctx.fillStyle = 'rgba(80,160,255,0.16)';
+    ctx.fillStyle = `rgba(80,160,255,${stage ? 0.07 : 0.16})`;
     ctx.lineWidth = unit * 0.03;
     ctx.beginPath();
     ctx.arc(at.x, middle, unit * 0.62, 0, Math.PI * 2);
@@ -359,7 +539,7 @@ function drawSquirrel(ctx: Context, sprites: Sprites, size: Size, game: Game, ti
     ctx.textAlign = 'center';
     for (let i = 0; i < 3; i++) {
       const angle = time * 3 + (i * Math.PI * 2) / 3;
-      ctx.fillText('★', at.x + Math.cos(angle) * unit * 0.45, at.y - unit * 0.72 + Math.sin(angle) * unit * 0.12);
+      ctx.fillText('★', at.x + Math.cos(angle) * unit * 0.45, at.y - unit * (stage ? 0.98 : 0.72) + Math.sin(angle) * unit * 0.12);
     }
   }
 }
@@ -371,7 +551,7 @@ function pill(ctx: Context, x: number, y: number, width: number, height: number)
   ctx.fill();
 }
 
-function drawNumbers(ctx: Context, sprites: Sprites, size: Size, game: Game, font: string) {
+function drawNumbers(ctx: Context, { sprites, stage, size, game, font }: Frame) {
   const { width } = size;
   ctx.textBaseline = 'middle';
   pill(ctx, 12, 12, 128, 44);
@@ -381,7 +561,8 @@ function drawNumbers(ctx: Context, sprites: Sprites, size: Size, game: Game, fon
   ctx.fillText(String(score(game)).padStart(5, '0'), 28, 35);
 
   pill(ctx, 12, 62, 86, 34);
-  ctx.drawImage(sprites.cookie, 20, 68, 22, 22);
+  if (stage) stage.drawThing(ctx, 'cookie', 31, 79, 50, 0.04);
+  else ctx.drawImage(sprites.cookie, 20, 68, 22, 22);
   ctx.fillStyle = '#fff';
   ctx.font = `700 17px ${font}`;
   ctx.fillText(String(game.cookies), 50, 80);
@@ -399,14 +580,14 @@ function drawNumbers(ctx: Context, sprites: Sprites, size: Size, game: Game, fon
   }
 
   let x = width / 2;
-  const powers = (['magnet', 'coffee'] as const).filter(kind => game[kind] > 0);
+  const powers = (['jetpack', 'magnet', 'coffee'] as const).filter(kind => game[kind] > 0);
   x -= ((powers.length - 1) * 56) / 2;
   for (const kind of powers) {
-    drawPower(ctx, kind, x, 130, 20);
+    drawPower(ctx, stage, kind, x, 130, 20);
     ctx.strokeStyle = POWER_COLORS[kind];
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(x, 130, 25, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * game[kind]) / POWER_SECONDS);
+    ctx.arc(x, 130, 25, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * game[kind]) / (kind === 'jetpack' ? FLY_SECONDS : POWER_SECONDS));
     ctx.stroke();
     x += 56;
   }
@@ -414,7 +595,8 @@ function drawNumbers(ctx: Context, sprites: Sprites, size: Size, game: Game, fon
 }
 
 /** Decoration for what just happened. */
-export function addEffects(effects: Effects, size: Size, game: Game, gained: string) {
+export function addEffects(effects: Effects, screen: Size, game: Game, text: string, life = 0.7) {
+  const size = { ...screen, up: eyesUp(game) };
   const at = project(size, game.x, game.y, 0);
   const unit = laneWidth(size);
   for (let i = 0; i < 9; i++) {
@@ -428,7 +610,7 @@ export function addEffects(effects: Effects, size: Size, game: Game, gained: str
       life: 0.5,
     });
   }
-  effects.labels.push({ text: gained, x: at.x + unit * 0.4, y: at.y - unit, life: 0.7 });
+  effects.labels.push({ text, x: at.x + unit * 0.4, y: at.y - unit, life });
 }
 
 export function moveEffects(effects: Effects, seconds: number) {
@@ -458,10 +640,19 @@ type Frame = {
   lead: number;
   font: string;
   hasNumbers: boolean;
+  /** The 3D, once it has loaded. */
+  stage: Stage | null;
+  hasSquirrel: boolean;
+  /** The clothes it has on. */
+  outfit: readonly Garment[];
+  /** Where it looks: 0 at us, PI to the track. */
+  turn: number;
+  seconds: number;
 };
 
-export function drawGame(ctx: Context, frame: Frame) {
-  const { game, effects, sprites, size, firstHour, lead, font, hasNumbers } = frame;
+export function drawGame(ctx: Context, { size: screen, ...rest }: Frame) {
+  const frame = { ...rest, size: { ...screen, up: eyesUp(rest.game) } };
+  const { game, effects, size, firstHour, lead, font, hasNumbers, hasSquirrel } = frame;
   const ahead = game.isOver ? 0 : game.speed * lead;
   const distance = game.distance + ahead;
   const colours = paletteAt(distance, firstHour);
@@ -482,6 +673,23 @@ export function drawGame(ctx: Context, frame: Frame) {
   for (let n = Math.ceil((distance - 3) / gap); n * gap < distance + VIEW; n++) {
     const z = n * gap - distance;
     for (const side of [-1, 1]) {
+      const place = frame.stage && placeAt(n, side);
+      if (place) {
+        // As close to the road as it fits.
+        const foot = project(size, side * (1.95 + PLACES[place].half), 0, z);
+        drawings.push({
+          z,
+          draw: () => {
+            ctx.globalAlpha = Math.min(1, (VIEW - z) / 14);
+            const { x, y, scale } = foot;
+            frame.stage!.drawPlace(ctx, place, x, y, unit * scale, side, colours.light);
+            ctx.globalAlpha = 1;
+          },
+        });
+        continue;
+      }
+      // No tree in front of it.
+      if (frame.stage && placeAt(n + 1, side)) continue;
       const at = project(size, side * (2.15 + steady(n * 2 + side) * 0.5), 0, z);
       drawings.push({
         z,
@@ -502,12 +710,14 @@ export function drawGame(ctx: Context, frame: Frame) {
       draw: () => {
         // Out of the distance, not out of nowhere.
         ctx.globalAlpha = Math.min(1, (VIEW - z) / 14);
-        drawThing(ctx, sprites, thing.kind, at, ground, unit * at.scale, time);
+        drawThing(ctx, frame, thing, at, ground, unit * at.scale);
         ctx.globalAlpha = 1;
       },
     });
   }
-  drawings.push({ z: -0.01, draw: () => drawSquirrel(ctx, sprites, size, game, time) });
+  if (hasSquirrel) {
+    drawings.push({ z: -0.01, draw: () => drawSquirrel(ctx, frame, distance, colours.light) });
+  }
   drawings.sort((a, b) => b.z - a.z).forEach(({ draw }) => draw());
 
   ctx.fillStyle = '#c98a45';
@@ -521,12 +731,15 @@ export function drawGame(ctx: Context, frame: Frame) {
   ctx.strokeStyle = INK;
   for (const label of effects.labels) {
     ctx.globalAlpha = Math.min(1, label.life * 3);
-    ctx.strokeText(label.text, label.x, label.y);
+    // A long name, whole also in the lane of the edge.
+    const half = ctx.measureText(label.text).width / 2 + 8;
+    const x = Math.max(half, Math.min(size.width - half, label.x));
+    ctx.strokeText(label.text, x, label.y);
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(label.text, label.x, label.y);
+    ctx.fillText(label.text, x, label.y);
   }
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  if (hasNumbers) drawNumbers(ctx, sprites, size, game, font);
+  if (hasNumbers) drawNumbers(ctx, frame);
 }

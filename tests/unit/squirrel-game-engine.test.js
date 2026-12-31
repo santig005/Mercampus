@@ -3,13 +3,17 @@ import { describe, expect, it } from 'vitest';
 import {
   autopilot,
   createGame,
+  FLY_HEIGHT,
+  FLY_SECONDS,
   isObstacle,
   multiplier,
   POWER_SECONDS,
+  POWERS,
   score,
   STEP,
   step,
 } from '@/lib/squirrel-game/engine';
+import { GARMENTS } from '@/lib/squirrel-game/wardrobe';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i * 7919 + 1);
 const seconds = n => Math.round(n / STEP);
@@ -59,7 +63,8 @@ describe('the track', () => {
   it('forgets what was left behind', () => {
     const game = createGame(5);
     for (let i = 0; i < seconds(60); i++) step(game, autopilot(game));
-    expect(game.things.length).toBeLessThan(60);
+    // A flight has close to fifty cookies of its own.
+    expect(game.things.length).toBeLessThan(120);
   });
 });
 
@@ -119,6 +124,91 @@ describe('hitting something', () => {
   });
 });
 
+describe('the jetpack', () => {
+  const takeOff = () => {
+    const game = emptyTrack();
+    put(game, 'jetpack');
+    expect(run(game, 10)).toEqual(['power']);
+    return game;
+  };
+
+  it('flies over everything, and lands on its feet', () => {
+    const game = takeOff();
+    for (let z = 5; z < 320; z += 5) put(game, 'dog', { z });
+    run(game, seconds(FLY_SECONDS / 2));
+    expect(game.y).toBeCloseTo(FLY_HEIGHT, 1);
+    // There is a dog every five metres, also where it comes down.
+    run(game, seconds(FLY_SECONDS / 2 + 0.8));
+    expect(game).toMatchObject({ isOver: false, y: 0, jetpack: 0 });
+    run(game, seconds(1));
+    expect(game.isOver).toBe(true);
+  });
+
+  it('finds cookies up there, all within reach', () => {
+    const game = takeOff();
+    const inTheSky = game.things.filter(({ kind }) => kind === 'cookie').length;
+    expect(inTheSky).toBeGreaterThan(20);
+    while (game.jetpack > 0) step(game, autopilot(game));
+    expect(game.cookies / inTheSky).toBeGreaterThan(0.9);
+    // And none is left for the ground.
+    expect(game.things.filter(({ z }) => z > 0).length).toBeLessThanOrEqual(3);
+  });
+
+  it('does not change the track for whoever takes it', () => {
+    const luckAfter = hasIt => {
+      const game = { ...createGame(9), nextPower: Infinity };
+      if (hasIt) put(game, 'jetpack');
+      for (let i = 0; i < seconds(FLY_SECONDS); i++) step(game, autopilot(game));
+      expect(game.isOver).toBe(false);
+      return game.random;
+    };
+    expect(luckAfter(true)).toBe(luckAfter(false));
+  });
+
+  it('comes in the first minute on every track, and no power is forgotten', () => {
+    for (const seed of SEEDS) {
+      const game = createGame(seed);
+      const seen = new Map();
+      for (let i = 0; i < seconds(100); i++) {
+        step(game, autopilot(game));
+        for (const { kind } of game.things) {
+          if (POWERS.includes(kind) && !seen.has(kind)) seen.set(kind, i * STEP);
+        }
+      }
+      expect([...seen.keys()].sort(), `seed ${seed}`).toEqual([...POWERS].sort());
+      expect(seen.get('jetpack'), `seed ${seed}`).toBeLessThan(40);
+    }
+  });
+});
+
+describe('clothes', () => {
+  it('are found on the way, for some points', () => {
+    const game = emptyTrack();
+    put(game, 'cap');
+    const without = emptyTrack();
+    expect(run(game, 10)).toEqual(['garment']);
+    run(without, 10);
+    expect(game.found).toEqual(['cap']);
+    expect(Math.round(game.points - without.points)).toBe(100);
+  });
+
+  it('come early, each once, and the crown is the last', () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      const game = createGame(seed);
+      const seen = new Map();
+      while (seen.size < GARMENTS.length && game.tick < seconds(240)) {
+        game.hasCard = true;
+        step(game, autopilot(game));
+        for (const { id, kind } of game.things) if (GARMENTS.includes(kind)) seen.set(id, kind);
+        if (seen.size === 0) expect(game.distance, `seed ${seed}`).toBeLessThan(420);
+      }
+      const kinds = [...seen.values()];
+      expect(kinds.toSorted(), `seed ${seed}`).toEqual(GARMENTS.toSorted());
+      expect(kinds.at(-1)).toBe('crown');
+    }
+  });
+});
+
 describe('points', () => {
   const pointsFromCookie = game => {
     const [withCookie, without] = [game, structuredClone(game)];
@@ -157,10 +247,8 @@ describe('points', () => {
   });
 
   it('only obstacles are obstacles', () => {
-    expect(['cone', 'bin', 'dog', 'cookie', 'magnet', 'coffee', 'card'].filter(isObstacle)).toEqual([
-      'cone',
-      'bin',
-      'dog',
-    ]);
+    expect(
+      ['cone', 'bin', 'dog', 'cookie', 'magnet', 'coffee', 'card', 'jetpack'].filter(isObstacle)
+    ).toEqual(['cone', 'bin', 'dog']);
   });
 });

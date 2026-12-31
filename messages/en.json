@@ -683,10 +683,22 @@
     "canvas": "Game: the squirrel runs across campus. Left and right arrows change lane, space jumps, Escape pauses.",
     "goal": "Run across campus, collect cookies and dodge everything else. You can jump over the cones.",
     "powers": {
-      "magnet": "Magnet: pulls in the cookies from the other lanes.",
-      "coffee": "Coffee: double points for 8 seconds.",
-      "card": "Student card: saves you from one hit."
+      "magnet": "Magnet: pulls cookies",
+      "coffee": "Coffee: double points",
+      "card": "Card: saves you once",
+      "jetpack": "Jetpack: fly!"
     },
+    "garments": {
+      "cap": "Cap",
+      "vueltiao": "Vueltiao hat",
+      "graduation": "Graduation cap",
+      "headphones": "Headphones",
+      "crown": "Crown",
+      "glasses": "Glasses",
+      "mochila": "Mochila bag"
+    },
+    "wardrobe": "Your clothes: {owned} of {all}",
+    "found": "You found: {names}",
     "keys": "Move with ← → and jump with the space bar.",
     "touch": "Swipe sideways to move and up to jump. You can also tap the sides or the middle.",
     "start": "Play",
