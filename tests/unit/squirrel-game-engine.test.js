@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  autopilot,
+  createGame,
+  isObstacle,
+  multiplier,
+  POWER_SECONDS,
+  score,
+  STEP,
+  step,
+} from '@/lib/squirrel-game/engine';
+
+const SEEDS = Array.from({ length: 60 }, (_, i) => i * 7919 + 1);
+const seconds = n => Math.round(n / STEP);
+
+/** A game with an empty track, to place one thing at a time. */
+const emptyTrack = () => ({ ...createGame(1), things: [], nextRow: Infinity });
+const put = (game, kind, { x = 0, y = 0, z = 1 } = {}) =>
+  game.things.push({ id: game.nextId++, kind, x, y, z });
+const run = (game, ticks, actions = {}) => {
+  const events = [];
+  for (let i = 0; i < ticks; i++) events.push(...step(game, actions[i]));
+  return events;
+};
+
+describe('the track', () => {
+  it('can always be passed: the autopilot runs two minutes on every seed', () => {
+    for (const seed of SEEDS) {
+      const game = createGame(seed);
+      for (let i = 0; i < seconds(120) && !game.isOver; i++) {
+        // Without the card, so that a bad row cannot hide behind it.
+        game.hasCard = false;
+        step(game, autopilot(game));
+      }
+      expect(game.isOver, `seed ${seed} at ${Math.floor(game.distance)} m`).toBe(false);
+    }
+  });
+
+  it('ends the game of whoever does not move', () => {
+    const still = SEEDS.filter(seed => {
+      const game = createGame(seed);
+      run(game, seconds(60));
+      return game.isOver;
+    });
+    expect(still).toEqual(SEEDS);
+  });
+
+  it('is the same for the same seed and moves, and another for another seed', () => {
+    const play = seed => {
+      const game = createGame(seed);
+      for (let i = 0; i < seconds(30); i++) step(game, autopilot(game));
+      return game;
+    };
+    expect(play(42)).toEqual(play(42));
+    expect(score(play(42))).not.toBe(score(play(43)));
+  });
+
+  it('forgets what was left behind', () => {
+    const game = createGame(5);
+    for (let i = 0; i < seconds(60); i++) step(game, autopilot(game));
+    expect(game.things.length).toBeLessThan(60);
+  });
+});
+
+describe('moving', () => {
+  it('stays inside the three lanes', () => {
+    const game = emptyTrack();
+    run(game, 30, { 0: ['left', 'left', 'left'] });
+    expect(game.x).toBe(-1);
+    run(game, 40, { 0: ['right', 'right', 'right', 'right'] });
+    expect(game.x).toBe(1);
+  });
+
+  it('jumps, lands, and keeps a jump asked for just before landing', () => {
+    const game = emptyTrack();
+    expect(run(game, 1, { 0: ['jump'] })).toEqual(['jump']);
+    while (game.y > 0.5 || game.rise > 0) step(game);
+    expect(run(game, 10, { 0: ['jump'] })).toEqual(['jump']);
+    run(game, seconds(1));
+    expect(game.y).toBe(0);
+  });
+});
+
+describe('hitting something', () => {
+  it.each(['cone', 'bin', 'dog'])('ends the game: %s', kind => {
+    const game = emptyTrack();
+    put(game, kind);
+    expect(run(game, 10)).toEqual(['crash']);
+    const points = score(game);
+    run(game, 60);
+    expect(score(game)).toBe(points);
+  });
+
+  it('a jump clears a cone, but not a bin or a dog', () => {
+    for (const kind of ['cone', 'bin', 'dog']) {
+      const game = emptyTrack();
+      put(game, kind, { z: 4 });
+      run(game, seconds(1), { 0: ['jump'] });
+      expect(game.isOver, kind).toBe(kind !== 'cone');
+    }
+  });
+
+  it('does not count in another lane', () => {
+    const game = emptyTrack();
+    put(game, 'dog', { x: 1 });
+    run(game, 30);
+    expect(game.isOver).toBe(false);
+  });
+
+  it('the student card saves one hit, and only one', () => {
+    const game = { ...emptyTrack(), hasCard: true, streak: 20 };
+    put(game, 'dog');
+    expect(run(game, 10)).toEqual(['saved']);
+    expect(game).toMatchObject({ isOver: false, hasCard: false, streak: 0 });
+    run(game, seconds(1.1));
+    put(game, 'dog');
+    expect(run(game, 10)).toEqual(['crash']);
+  });
+});
+
+describe('points', () => {
+  const pointsFromCookie = game => {
+    const [withCookie, without] = [game, structuredClone(game)];
+    put(withCookie, 'cookie');
+    run(withCookie, 5);
+    run(without, 5);
+    return Math.round(withCookie.points - without.points);
+  };
+
+  it('a cookie is worth more every ten in a row, up to five times', () => {
+    expect(pointsFromCookie(emptyTrack())).toBe(10);
+    expect(pointsFromCookie({ ...emptyTrack(), streak: 9 })).toBe(20);
+    expect(pointsFromCookie({ ...emptyTrack(), streak: 500 })).toBe(50);
+    expect(multiplier({ ...emptyTrack(), streak: 500 })).toBe(5);
+  });
+
+  it('coffee doubles them while it lasts', () => {
+    const game = emptyTrack();
+    put(game, 'coffee');
+    expect(run(game, 5)).toEqual(['power']);
+    expect(pointsFromCookie(game)).toBe(20);
+    run(game, seconds(POWER_SECONDS));
+    expect(pointsFromCookie(game)).toBe(10);
+  });
+
+  it('the magnet brings cookies from the other lanes', () => {
+    const cookies = magnet => {
+      const game = { ...emptyTrack(), magnet };
+      put(game, 'cookie', { x: 1, z: 12 });
+      put(game, 'cookie', { x: -1, z: 12 });
+      run(game, seconds(2));
+      return game.cookies;
+    };
+    expect(cookies(0)).toBe(0);
+    expect(cookies(POWER_SECONDS)).toBe(2);
+  });
+
+  it('only obstacles are obstacles', () => {
+    expect(['cone', 'bin', 'dog', 'cookie', 'magnet', 'coffee', 'card'].filter(isObstacle)).toEqual([
+      'cone',
+      'bin',
+      'dog',
+    ]);
+  });
+});

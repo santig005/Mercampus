@@ -677,5 +677,32 @@
     "heading": "This is no longer here",
     "body": "The product or seller you are looking for does not exist, or is no longer published. The link you were given may be old.",
     "cta": "See the food"
+  },
+  "SquirrelGame": {
+    "title": "Mercampus Squirrel Run",
+    "canvas": "Game: the squirrel runs across campus. Left and right arrows change lane, space jumps, Escape pauses.",
+    "goal": "Run across campus, collect cookies and dodge everything else. You can jump over the cones.",
+    "powers": {
+      "magnet": "Magnet: pulls in the cookies from the other lanes.",
+      "coffee": "Coffee: double points for 8 seconds.",
+      "card": "Student card: saves you from one hit."
+    },
+    "keys": "Move with ← → and jump with the space bar.",
+    "touch": "Swipe sideways to move and up to jump. You can also tap the sides or the middle.",
+    "start": "Play",
+    "pauseTitle": "Paused",
+    "resume": "Continue",
+    "pause": "Pause",
+    "mute": "Mute",
+    "over": "You crashed!",
+    "newRecord": "New record!",
+    "won": "You won the challenge!",
+    "summary": "{cookies, plural, one {# cookie} other {# cookies}} in {metres} metres",
+    "record": "Your record: {points}",
+    "missing": "{points, plural, one {# point} other {# points}} short of winning the challenge.",
+    "again": "Play again",
+    "share": "Challenge a friend",
+    "challenge": "You have been challenged: beat {points} points on this same track.",
+    "shareText": "I scored {points} points with the Mercampus squirrel 🐿️🍪 Can you beat me on the same track? {url}"
   }
 }
