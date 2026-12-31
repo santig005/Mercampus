@@ -8750,6 +8750,13 @@ keeps it for the next runs (`localStorage`, read by `readWardrobe`, which takes 
 Both cards show what it has, to put it on or take it off, and the shadow of what is missing. Rules in
 `src/lib/squirrel-game/wardrobe.ts`, shapes in `src/components/game/clothes.ts`.
 
+### [x] T-231 · The campus at the sides of the road
+
+A library, a faculty, stands of arepas and juice, and a billboard of Mercampus, lit by night. Made in
+code like the rest (`src/components/game/scenery.ts`), and each one is drawn four times only: from
+each side of the road, by day and by night. They are decoration: the rules do not know them. All the
+pictures of the game are now taken while nobody is playing.
+
 ## Phase 8 — The two stories this repo can tell
 
 Filed 2026-09-23, from the same conversation that set the portfolio premise on

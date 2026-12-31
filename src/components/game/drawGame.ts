@@ -10,6 +10,8 @@ import {
 import type { Game, Power, Thing } from '@/lib/squirrel-game/engine';
 import { isGarment } from '@/lib/squirrel-game/wardrobe';
 import type { Garment } from '@/lib/squirrel-game/wardrobe';
+import { PLACES, SCENERY } from '@/lib/squirrel-game/campus';
+import type { Scenery } from '@/lib/squirrel-game/campus';
 import type { Stage } from '@/components/game/stage';
 
 // T-224: everything the squirrel game paints. It only reads the game; what is
@@ -216,6 +218,14 @@ function drawTree(ctx: Context, at: Point, unit: number, n: number, light: numbe
     ctx.arc(at.x + dx * unit, at.y - tall * dy, r * unit, 0, Math.PI * 2);
     ctx.fill();
   }
+}
+
+/** One every six trees at each side, in turns, and all of them before any comes again. */
+function placeAt(n: number, side: number): Scenery | null {
+  const turn = n + (side > 0 ? 3 : 0);
+  if (turn % 6 !== 0) return null;
+  const count = Math.floor(n / 3);
+  return SCENERY[(count * 2) % SCENERY.length];
 }
 
 function drawLamp(ctx: Context, at: Point, unit: number, side: number, light: number) {
@@ -663,6 +673,23 @@ export function drawGame(ctx: Context, { size: screen, ...rest }: Frame) {
   for (let n = Math.ceil((distance - 3) / gap); n * gap < distance + VIEW; n++) {
     const z = n * gap - distance;
     for (const side of [-1, 1]) {
+      const place = frame.stage && placeAt(n, side);
+      if (place) {
+        // As close to the road as it fits.
+        const foot = project(size, side * (1.95 + PLACES[place].half), 0, z);
+        drawings.push({
+          z,
+          draw: () => {
+            ctx.globalAlpha = Math.min(1, (VIEW - z) / 14);
+            const { x, y, scale } = foot;
+            frame.stage!.drawPlace(ctx, place, x, y, unit * scale, side, colours.light);
+            ctx.globalAlpha = 1;
+          },
+        });
+        continue;
+      }
+      // No tree in front of it.
+      if (frame.stage && placeAt(n + 1, side)) continue;
       const at = project(size, side * (2.15 + steady(n * 2 + side) * 0.5), 0, z);
       drawings.push({
         z,

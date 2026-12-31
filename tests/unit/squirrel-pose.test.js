@@ -76,12 +76,13 @@ describe('the weight of Three.js', () => {
 
   it('is only loaded with import(), by the game', () => {
     const importers = files('src').filter(path =>
-      /^(import (?!type)|} ).*from '(three|@\/components\/game\/(stage|toon|clothes|\w+Models?))/m.test(
+      /^(import (?!type)|} ).*from '(three|@\/components\/game\/(stage|toon|clothes|scenery|\w+Models?))/m.test(
         readFileSync(path, 'utf8')
       )
     );
     expect(importers.map(path => path.replaceAll('\\', '/').split('/').pop()).sort()).toEqual([
       'clothes.ts',
+      'scenery.ts',
       'squirrelModel.ts',
       'stage.ts',
       'thingModels.ts',
