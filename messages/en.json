@@ -688,6 +688,17 @@
       "card": "Card: saves you once",
       "jetpack": "Jetpack: fly!"
     },
+    "garments": {
+      "cap": "Cap",
+      "vueltiao": "Vueltiao hat",
+      "graduation": "Graduation cap",
+      "headphones": "Headphones",
+      "crown": "Crown",
+      "glasses": "Glasses",
+      "mochila": "Mochila bag"
+    },
+    "wardrobe": "Your clothes: {owned} of {all}",
+    "found": "You found: {names}",
     "keys": "Move with ← → and jump with the space bar.",
     "touch": "Swipe sideways to move and up to jump. You can also tap the sides or the middle.",
     "start": "Play",

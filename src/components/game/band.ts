@@ -187,6 +187,7 @@ export function createBand(context: BaseAudioContext) {
 const SOUNDS = {
   power: ['A5', 'C6', 'E6', 'A6'],
   saved: ['E5', 'C5', 'A4'],
+  garment: ['C5', 'E5', 'G5', 'C6', 'G5', 'C6'],
 } as const;
 export type Sound = keyof typeof SOUNDS | 'fly';
 

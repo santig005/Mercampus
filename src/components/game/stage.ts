@@ -10,11 +10,13 @@ import {
 } from 'three';
 
 import { buildSquirrel, hold, wear } from '@/components/game/squirrelModel';
+import type { Wearable } from '@/components/game/squirrelModel';
 import { THINGS } from '@/components/game/thingModels';
 import { fuse } from '@/components/game/toon';
 import type { Model } from '@/components/game/thingModels';
 import { POWERS } from '@/lib/squirrel-game/engine';
-import type { Kind, Power } from '@/lib/squirrel-game/engine';
+import type { Kind } from '@/lib/squirrel-game/engine';
+import { GARMENTS } from '@/lib/squirrel-game/wardrobe';
 import { carrying, poseFor, towards } from '@/lib/squirrel-game/pose';
 import type { Mood, Pose } from '@/lib/squirrel-game/pose';
 
@@ -43,14 +45,15 @@ export type Look = {
   lean?: number;
   /** 0 by day, 1 at night. */
   night?: number;
-  carries?: Record<Power, boolean>;
+  /** The powers it has now, and its clothes. */
+  wears?: readonly Wearable[];
   /** Seconds since the last drawing; 0 takes the pose at once. */
   seconds: number;
 };
 type Context = CanvasRenderingContext2D;
-type Body = { pose: Pose; worn: Record<Power, number> };
+type Body = { pose: Pose; worn: Record<Wearable, number> };
 
-const NOTHING = { magnet: 0, coffee: 0, card: 0, jetpack: 0 };
+const WEARABLES: Wearable[] = [...POWERS, ...GARMENTS];
 
 /** Throws if the browser has no WebGL: whoever calls it keeps the flat drawings. */
 export function createStage() {
@@ -137,9 +140,9 @@ export function createStage() {
     /** Draws it with its feet on (x, y), and `tall` pixels of the target for each squirrel. */
     drawSquirrel(ctx: Context, x: number, y: number, tall: number, look: Look) {
       const before = look.seconds > 0 ? bodies.get(ctx) : undefined;
-      const worn = { ...NOTHING };
-      for (const kind of POWERS) {
-        const target = look.carries?.[kind] ? 1 : 0;
+      const worn = {} as Body['worn'];
+      for (const kind of WEARABLES) {
+        const target = look.wears?.includes(kind) ? 1 : 0;
         const from = before?.worn[kind] ?? target;
         worn[kind] = from + (target - from) * (1 - Math.exp(-look.seconds * 14));
       }
