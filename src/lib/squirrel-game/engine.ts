@@ -68,6 +68,9 @@ export const isObstacle = (kind: Kind): kind is Obstacle =>
 export const multiplier = (game: Game) =>
   Math.min(MAX_MULTIPLIER, 1 + Math.floor(game.streak / COOKIES_PER_LEVEL));
 
+/** How fast it goes, from 0 at the start to 1 at the top. */
+export const rush = (game: Game) => (game.speed - START_SPEED) / (TOP_SPEED - START_SPEED);
+
 export const score = (game: Game) => Math.floor(game.points);
 
 export function createGame(seed: number): Game {
