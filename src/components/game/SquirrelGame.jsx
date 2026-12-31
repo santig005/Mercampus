@@ -18,7 +18,9 @@ import { challengeUrl, newSeed } from '@/lib/squirrel-game/challenge';
 import {
   autopilot,
   createGame,
+  FLY_SECONDS,
   multiplier,
+  POWERS,
   rush,
   score,
   STEP,
@@ -27,7 +29,6 @@ import {
 import { useLocalStorage } from '@/utils/hooks/useLocalStorage';
 
 const SPRITES = ['squirrel', 'cookie', 'dog', 'cone'];
-const POWERS = ['magnet', 'coffee', 'card'];
 const KEYS = {
   ArrowLeft: 'left',
   a: 'left',
@@ -182,6 +183,8 @@ export default function SquirrelGame({ challenge }) {
         const gained = `+${10 * multiplier(game) * (game.coffee > 0 ? 2 : 1)}`;
         if (!isStill.matches) addEffects(effects, size, game, gained);
       }
+      if (event === 'power') music.current?.sound(game.jetpack === FLY_SECONDS ? 'fly' : 'power');
+      if (event === 'saved') music.current?.sound('saved');
       if (event === 'saved' && !isStill.matches) effects.shake = 0.25;
       if (event !== 'crash') return;
 
@@ -237,7 +240,7 @@ export default function SquirrelGame({ challenge }) {
       music.current?.set({
         rush: rush(game),
         night: nightAt(game.distance, firstHour),
-        hasCoffee: game.coffee > 0,
+        isFast: game.coffee > 0 || game.jetpack > 0,
       });
       drawGame(context, {
         game,
@@ -428,7 +431,7 @@ export default function SquirrelGame({ challenge }) {
                       </p>
                     )}
                     <p className='text-sm'>{t('goal')}</p>
-                    <ul className='my-3 grid grid-cols-3 gap-2 text-xs'>
+                    <ul className='my-3 grid grid-cols-4 gap-1 text-xs'>
                       {POWERS.map(kind => (
                         <li key={kind} className='flex flex-col items-center gap-1'>
                           <PowerIcon kind={kind} stage={stage} />

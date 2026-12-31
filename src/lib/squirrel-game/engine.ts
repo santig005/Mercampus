@@ -12,6 +12,9 @@ export const STEP = 1 / 60;
 /** How far ahead things appear. */
 export const VIEW = 90;
 export const POWER_SECONDS = 8;
+/** With the jetpack: how long, and how high over the road. */
+export const FLY_SECONDS = 7;
+export const FLY_HEIGHT = 4;
 export const MAX_MULTIPLIER = 5;
 const COOKIES_PER_LEVEL = 10;
 
@@ -28,7 +31,8 @@ const BEHIND = -4;
 const FIRST_ROW = 38;
 
 export type Obstacle = 'cone' | 'bin' | 'dog';
-export type Power = 'magnet' | 'coffee' | 'card';
+export const POWERS = ['magnet', 'coffee', 'card', 'jetpack'] as const;
+export type Power = (typeof POWERS)[number];
 export type Kind = Obstacle | Power | 'cookie';
 export type Action = 'left' | 'right' | 'jump';
 export type Thing = { id: number; kind: Kind; x: number; y: number; z: number };
@@ -52,13 +56,16 @@ export type Game = {
   jumpWanted: number;
   magnet: number;
   coffee: number;
+  jetpack: number;
   hasCard: boolean;
-  /** Seconds left without collisions after the card saved a hit. */
+  /** Seconds left without collisions, after the card saved a hit and after a flight. */
   safe: number;
   isOver: boolean;
   /** Metres left until the next row appears, and until the next power. */
   nextRow: number;
   nextPower: number;
+  /** The powers to come, so that none takes too long to appear. */
+  bag: Power[];
   things: Thing[];
 };
 
@@ -90,11 +97,13 @@ export function createGame(seed: number): Game {
     jumpWanted: 0,
     magnet: 0,
     coffee: 0,
+    jetpack: 0,
     hasCard: false,
     safe: 0,
     isOver: false,
     nextRow: 0,
     nextPower: 160,
+    bag: [],
     things: [],
   };
   let z = FIRST_ROW;
@@ -107,7 +116,7 @@ export function createGame(seed: number): Game {
 const rowGap = (game: Game) => game.speed * 0.62 + 8;
 
 /** mulberry32: whole numbers only, so every browser gets the same track. */
-function random(game: Game): number {
+function random(game: Pick<Game, 'random'>): number {
   game.random = (game.random + 0x6d2b79f5) >>> 0;
   let t = game.random;
   t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -115,11 +124,31 @@ function random(game: Game): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-const pick = <T>(game: Game, options: readonly T[]): T =>
+const pick = <T>(game: Pick<Game, 'random'>, options: readonly T[]): T =>
   options[Math.floor(random(game) * options.length)];
 
 const add = (game: Game, kind: Kind, x: number, z: number, y = 0) =>
   game.things.push({ id: game.nextId++, kind, x, y, z });
+
+function shuffle<T>(game: Game, items: T[]): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random(game) * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+/** One of each before any comes again; the first time, the jetpack is the second. */
+function nextPower(game: Game): Power {
+  if (game.bag.length === 0) {
+    game.bag = shuffle(game, [...POWERS]);
+    if (game.distance < 1000) {
+      game.bag = game.bag.filter(kind => kind !== 'jetpack');
+      game.bag.splice(1, 0, 'jetpack');
+    }
+  }
+  return game.bag.shift()!;
+}
 
 /**
  * One row across the three lanes. It can always be passed: a lane is free, or
@@ -127,12 +156,8 @@ const add = (game: Game, kind: Kind, x: number, z: number, y = 0) =>
  */
 function addRow(game: Game, far = VIEW) {
   const difficulty = Math.min(1, game.distance / 1500);
-  const lanes = [-1, 0, 1];
-  // Shuffled: the first ones get the obstacles, the last one is the way through.
-  for (let i = 2; i > 0; i--) {
-    const j = Math.floor(random(game) * (i + 1));
-    [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
-  }
+  // The first ones get the obstacles, the last one is the way through.
+  const lanes = shuffle(game, [-1, 0, 1]);
 
   const roll = random(game);
   const isWall = roll < 0.05 + 0.13 * difficulty;
@@ -148,11 +173,24 @@ function addRow(game: Game, far = VIEW) {
 
   if (!isWall && game.nextPower <= 0) {
     game.nextPower = 240 + random(game) * 160;
-    add(game, pick(game, ['magnet', 'coffee', 'card'] as const), way, far);
+    add(game, nextPower(game), way, far);
   } else if (random(game) < 0.65) {
     // Over a cone they draw the jump that clears it.
     const heights = isWall ? [0.9, 1.8, 2.2, 1.8, 0.9] : [0, 0, 0, 0, 0];
     heights.forEach((y, i) => add(game, 'cookie', way, far + (i - 2) * 2.2, y));
+  }
+}
+
+/** Cookies up in the air for the whole flight, that go from lane to lane. */
+function addSkyTrail(game: Game) {
+  // With a copy of the luck: whoever does not take the jetpack has the same track ahead.
+  const luck = { random: game.random };
+  let lane = game.lane;
+  let z = game.speed * 0.9;
+  while (z < game.speed * (FLY_SECONDS - 0.7)) {
+    for (let i = 0; i < 5; i++, z += 3) add(game, 'cookie', lane, z, FLY_HEIGHT);
+    lane = lane === 0 ? pick(luck, [-1, 1]) : 0;
+    z += game.speed * 0.12;
   }
 }
 
@@ -166,7 +204,10 @@ function collect(game: Game, thing: Thing, events: GameEvent[]) {
   }
   if (thing.kind === 'card') game.hasCard = true;
   else if (thing.kind === 'magnet') game.magnet = POWER_SECONDS;
-  else game.coffee = POWER_SECONDS;
+  else if (thing.kind === 'jetpack') {
+    game.jetpack = FLY_SECONDS;
+    addSkyTrail(game);
+  } else game.coffee = POWER_SECONDS;
   events.push('power');
 }
 
@@ -189,6 +230,11 @@ export function step(game: Game, actions: readonly Action[] = []): GameEvent[] {
   game.magnet = Math.max(0, game.magnet - STEP);
   game.coffee = Math.max(0, game.coffee - STEP);
   game.safe = Math.max(0, game.safe - STEP);
+  if (game.jetpack > 0) {
+    game.jetpack = Math.max(0, game.jetpack - STEP);
+    // Whatever is under it when it comes down does not count.
+    if (game.jetpack === 0) game.safe = 1.3;
+  }
 
   const side = game.lane - game.x;
   game.x += Math.max(-LANE_SPEED * STEP, Math.min(LANE_SPEED * STEP, side));
@@ -199,13 +245,17 @@ export function step(game: Game, actions: readonly Action[] = []): GameEvent[] {
     events.push('jump');
   }
   game.jumpWanted = Math.max(0, game.jumpWanted - STEP);
-  if (game.rise !== 0 || game.y > 0) {
+  if (game.jetpack > 0) {
+    game.rise = 0;
+    game.y += (FLY_HEIGHT - game.y) * 0.08;
+  } else if (game.rise !== 0 || game.y > 0) {
     game.y = Math.max(0, game.y + game.rise * STEP);
     game.rise = game.y === 0 ? 0 : game.rise - GRAVITY * STEP;
   }
 
   const gone = new Set<number>();
-  for (const thing of game.things) {
+  // A copy: the jetpack adds things in the middle of it.
+  for (const thing of [...game.things]) {
     thing.z -= advance;
     if (thing.z < BEHIND) {
       gone.add(thing.id);
@@ -222,7 +272,11 @@ export function step(game: Game, actions: readonly Action[] = []): GameEvent[] {
         collect(game, thing, events);
         gone.add(thing.id);
       }
-    } else if (game.safe === 0 && !(thing.kind === 'cone' && game.y > CONE_HEIGHT)) {
+    } else if (
+      game.jetpack === 0 &&
+      game.safe === 0 &&
+      !(thing.kind === 'cone' && game.y > CONE_HEIGHT)
+    ) {
       game.streak = 0;
       if (game.hasCard) {
         game.hasCard = false;
@@ -252,6 +306,11 @@ export function step(game: Game, actions: readonly Action[] = []): GameEvent[] {
  * that no track is impossible.
  */
 export function autopilot(game: Game): Action[] {
+  if (game.jetpack > 1) {
+    const cookie = game.things.find(({ y, z }) => y > 2.5 && z > 0);
+    if (!cookie || cookie.x === game.lane) return [];
+    return [cookie.x < game.lane ? 'left' : 'right'];
+  }
   const ahead = game.things.filter(({ kind, z }) => isObstacle(kind) && z > -0.8);
   if (ahead.length === 0) return [];
 
@@ -259,7 +318,8 @@ export function autopilot(game: Game): Action[] {
   const row = ahead.filter(({ z }) => z - nearest < 1);
   const inLane = (lane: number) => row.find(({ x }) => x === lane);
   const lanes = [-1, 0, 1].sort((a, b) => Math.abs(a - game.lane) - Math.abs(b - game.lane));
-  const target = lanes.find(lane => !inLane(lane)) ?? lanes.find(lane => inLane(lane)?.kind === 'cone');
+  const target =
+    lanes.find(lane => !inLane(lane)) ?? lanes.find(lane => inLane(lane)?.kind === 'cone');
 
   if (target !== undefined && target !== game.lane) return [target < game.lane ? 'left' : 'right'];
   if (inLane(game.lane) && nearest < game.speed * 0.25 && game.y === 0) return ['jump'];

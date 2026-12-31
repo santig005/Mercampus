@@ -13,6 +13,7 @@ import { buildSquirrel, hold, wear } from '@/components/game/squirrelModel';
 import { THINGS } from '@/components/game/thingModels';
 import { fuse } from '@/components/game/toon';
 import type { Model } from '@/components/game/thingModels';
+import { POWERS } from '@/lib/squirrel-game/engine';
 import type { Kind, Power } from '@/lib/squirrel-game/engine';
 import { carrying, poseFor, towards } from '@/lib/squirrel-game/pose';
 import type { Mood, Pose } from '@/lib/squirrel-game/pose';
@@ -49,7 +50,7 @@ export type Look = {
 type Context = CanvasRenderingContext2D;
 type Body = { pose: Pose; worn: Record<Power, number> };
 
-const NOTHING = { magnet: 0, coffee: 0, card: 0 };
+const NOTHING = { magnet: 0, coffee: 0, card: 0, jetpack: 0 };
 
 /** Throws if the browser has no WebGL: whoever calls it keeps the flat drawings. */
 export function createStage() {
@@ -137,7 +138,7 @@ export function createStage() {
     drawSquirrel(ctx: Context, x: number, y: number, tall: number, look: Look) {
       const before = look.seconds > 0 ? bodies.get(ctx) : undefined;
       const worn = { ...NOTHING };
-      for (const kind of ['magnet', 'coffee', 'card'] as const) {
+      for (const kind of POWERS) {
         const target = look.carries?.[kind] ? 1 : 0;
         const from = before?.worn[kind] ?? target;
         worn[kind] = from + (target - from) * (1 - Math.exp(-look.seconds * 14));
@@ -151,7 +152,7 @@ export function createStage() {
       // It looks a little to where it goes, and leans into it.
       facing.rotation.set(0, look.turn - lean * 0.55, 0);
       squirrel.root.rotation.z = lean * 0.3;
-      wear(squirrel, worn);
+      wear(squirrel, worn, look.time);
       // From behind, the game looks from above; to say hello, we are at its height.
       const above = 0.06 + 0.12 * (1 - Math.cos(look.turn));
       const ground = shoot(SQUIRREL_VIEW, 0.6, above, look.night ?? 0, PIXELS);
