@@ -58,13 +58,13 @@ const playSound = (name, rate = 1) => {
   audio.play().catch(() => {});
 };
 
-function PowerIcon({ kind }) {
+function PowerIcon({ kind, stage }) {
   const ref = useRef(null);
   useEffect(() => {
     const context = ref.current.getContext('2d');
     context.clearRect(0, 0, 72, 72);
-    drawPower(context, kind, 36, 36, 34);
-  }, [kind]);
+    drawPower(context, stage ?? null, kind, 36, 36, 34);
+  }, [kind, stage]);
   return <canvas ref={ref} width={72} height={72} aria-hidden='true' className='size-9 shrink-0' />;
 }
 
@@ -75,7 +75,8 @@ export default function SquirrelGame({ challenge }) {
   const [result, setResult] = useState(null);
   const [record, setRecord] = useLocalStorage('squirrelRecord', 0);
   const [isMuted, setIsMuted] = useLocalStorage('squirrelMuted', false);
-  const [has3d, setHas3d] = useState(true);
+  // undefined while the 3D loads, null if this browser cannot draw it.
+  const [stage, setStage] = useState();
   const canvasRef = useRef(null);
   const helloRef = useRef(null);
   const againRef = useRef(null);
@@ -128,11 +129,10 @@ export default function SquirrelGame({ challenge }) {
     let fall = 0;
     let clock = 0;
     let fellAt = 0;
-    // undefined while it loads, null if this browser cannot draw it.
-    let squirrel;
-    const flatten = () => {
-      squirrel = null;
-      setHas3d(false);
+    let stage;
+    const use = value => {
+      stage = value;
+      setStage(value);
     };
 
     run.current.game ??= createGame(newSeed());
@@ -176,11 +176,12 @@ export default function SquirrelGame({ challenge }) {
       before = now;
       if (size.width === 0) return;
 
-      if (squirrel?.isLost()) flatten();
+      if (stage?.isLost()) use(null);
+      stage?.prepare();
       if (!isStill.matches) clock += seconds;
 
       // Without the squirrel saying hello, the start screen has a game that plays by itself.
-      const isDemo = phase === 'ready' && squirrel === null;
+      const isDemo = phase === 'ready' && stage === null;
       const isMoving = phase === 'playing' || (isDemo && !isStill.matches);
       if (isMoving) {
         owed += seconds;
@@ -204,7 +205,7 @@ export default function SquirrelGame({ challenge }) {
         lead: owed,
         font,
         hasNumbers: phase !== 'ready',
-        squirrel: squirrel ?? null,
+        stage: stage ?? null,
         hasSquirrel: phase !== 'ready' || isDemo,
         turn: isStill.matches
           ? Math.PI
@@ -214,13 +215,13 @@ export default function SquirrelGame({ challenge }) {
         seconds,
       });
 
-      if (!squirrel || !helloRef.current) return;
+      if (!stage || !helloRef.current) return;
       const hello = helloRef.current.getContext('2d');
       hello.setTransform(2, 0, 0, 2, 0, 0);
       hello.clearRect(0, 0, HELLO.width, HELLO.height);
       // On a very short screen it would be a dot.
       if (helloRef.current.clientHeight < 70) return;
-      squirrel.draw(hello, HELLO.width / 2, HELLO.feet, HELLO.tall, {
+      stage.drawSquirrel(hello, HELLO.width / 2, HELLO.feet, HELLO.tall, {
         mood: latest.current.mood,
         time: isStill.matches ? 1 : clock,
         turn: 0,
@@ -245,18 +246,18 @@ export default function SquirrelGame({ challenge }) {
       frame = requestAnimationFrame(paint);
     });
     // Three.js is only for this page, and the game does not wait for it.
-    import('@/components/game/squirrelModel')
-      .then(({ createSquirrel }) => {
-        if (!isGone) squirrel = createSquirrel();
+    import('@/components/game/stage')
+      .then(({ createStage }) => {
+        if (!isGone) use(createStage());
       })
-      .catch(() => !isGone && flatten());
+      .catch(() => !isGone && use(null));
 
     return () => {
       isGone = true;
       cancelAnimationFrame(frame);
       window.clearTimeout(fall);
       resize.disconnect();
-      squirrel?.dispose();
+      stage?.dispose();
     };
   }, []);
 
@@ -365,7 +366,7 @@ export default function SquirrelGame({ challenge }) {
         {(phase === 'ready' || phase === 'paused' || phase === 'over') && (
           <div className='absolute inset-0 flex items-center justify-center overflow-y-auto bg-black/40 p-4'>
             <div className='my-auto flex max-h-full w-full max-w-sm flex-col'>
-              {has3d && phase !== 'paused' && (
+              {stage !== null && phase !== 'paused' && (
                 <canvas
                   ref={helloRef}
                   width={HELLO.width * 2}
@@ -387,7 +388,7 @@ export default function SquirrelGame({ challenge }) {
                     <ul className='my-3 grid grid-cols-3 gap-2 text-xs'>
                       {POWERS.map(kind => (
                         <li key={kind} className='flex flex-col items-center gap-1'>
-                          <PowerIcon kind={kind} />
+                          <PowerIcon kind={kind} stage={stage} />
                           <span>{t(`powers.${kind}`)}</span>
                         </li>
                       ))}

@@ -8706,6 +8706,25 @@ seed and moves again.
 - **Without WebGL,** or if the browser takes it away, the flat picture is back.
 - **Not verified:** a real phone.
 
+### [x] T-226 · The rest of the game in 3D, and the squirrel wears what it picks up
+
+- **What:** the dog (it barks and wags its tail), the bin, the cone, the cookies and the three powers.
+  The squirrel holds the magnet up, carries the coffee and hangs the student card on its back while
+  they last. Models in `src/components/game/thingModels.ts`, drawn by `stage.ts`.
+- **Cost:** each thing is drawn once from each angle, while the start card is up, and those pictures
+  are used again: many cookies cost the same as they did flat. The squirrel is the only thing drawn
+  in 3D on every frame, and its shapes are joined by joint (`fuse`). In play, with the processor
+  slowed 4 times, 54 to 59 frames per second against 59 to 60 with the flat pictures.
+- **Not verified:** a real phone.
+
+### [ ] T-227 · Music for the game, written in code
+
+Asked for by the owner. Notes played by the browser (Web Audio), so there is no file to download: a
+tune of about 3 minutes that speeds up with the game and is calmer at night. It starts with the
+"Play" button, stops with the pause and obeys the sound button. An agent cannot hear it: the owner
+decides whether it is good.
+**Model:** `opus` · **Nightly:** no
+
 ## Phase 8 — The two stories this repo can tell
 
 Filed 2026-09-23, from the same conversation that set the portfolio premise on
