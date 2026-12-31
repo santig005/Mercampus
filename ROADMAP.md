@@ -8717,15 +8717,23 @@ seed and moves again.
   slowed 4 times, 54 to 59 frames per second against 59 to 60 with the flat pictures.
 - **Not verified:** a real phone.
 
-### [~] T-227 · Music for the game, written in code
+### [x] T-227 · Music for the game, written in code
 
 - **What:** an original cumbia in A minor, played by the browser (Web Audio): no file to download and
   no license to look after. The notes are in `src/lib/squirrel-game/tune.ts` and the instruments in
   `src/components/game/band.ts`. It lasts 3:11 at the first speed and 2:41 as the squirrel speeds up.
 - **In the game:** faster with the squirrel and with a coffee, softer by night, silent on the pause and
   the crash. Each new run starts on the next part of the tune. The sound button silences it too.
-- **Left:** an agent cannot hear it. It was measured (key, balance, no clipping), and the owner decides
-  whether it is good. Not tried on a real phone.
+- **Heard by the owner** (2026-12-31), who liked it. An agent cannot: it was measured (key, balance, no
+  clipping). Not tried on a real phone.
+
+### [x] T-228 · The music on an iPhone with the silent switch on
+
+The owner heard the cookies and not the music. The likely cause is the first preview, which did not
+have it yet, but there was a real one too: iOS keeps Web Audio silent with the switch on, and lets
+`<audio>` play. The page now says its sound is meant to be heard (Audio Session API), and a touch
+brings the music back if a call stopped it. A test plays 7 minutes and 30 short runs without a gap.
+**Not verified:** a real iPhone.
 
 ## Phase 8 — The two stories this repo can tell
 

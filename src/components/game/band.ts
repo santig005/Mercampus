@@ -161,6 +161,15 @@ type Scene = {
   hasCoffee: boolean;
 };
 
+/**
+ * An iPhone with the silent switch on plays the cookies (`<audio>`) but not this, unless
+ * the page says that its sound is meant to be heard. Only Safari has it.
+ */
+function beHeard(type: 'playback' | 'auto') {
+  const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
+  if (audioSession) audioSession.type = type;
+}
+
 /** Create it when someone presses a button: before that, browsers keep it silent. */
 export function createMusic() {
   const context = new AudioContext();
@@ -183,8 +192,13 @@ export function createMusic() {
       nextAt += (until - note.at) * step;
     }
   }
+  // A call, or a browser that wanted another touch: the next one brings it back.
+  const wake = () => {
+    if (context.state !== 'running') context.resume().catch(() => {});
+  };
   const stop = () => {
     window.clearInterval(timer);
+    window.removeEventListener('pointerdown', wake);
     timer = 0;
   };
   const fade = (volume: number, seconds: number) => {
@@ -198,8 +212,10 @@ export function createMusic() {
     play() {
       if (timer) return;
       window.clearTimeout(rest);
+      beHeard('playback');
       // A browser may refuse sound; the game goes on without it.
       context.resume().catch(() => {});
+      window.addEventListener('pointerdown', wake);
       fade(VOLUME, 0.1);
       nextAt = Math.max(nextAt, context.currentTime + 0.05);
       timer = window.setInterval(hand, EVERY_MS);
@@ -226,6 +242,7 @@ export function createMusic() {
     dispose() {
       stop();
       window.clearTimeout(rest);
+      beHeard('auto');
       context.close().catch(() => {});
     },
   };
