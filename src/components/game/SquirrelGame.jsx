@@ -229,7 +229,7 @@ export default function SquirrelGame({ challenge }) {
       if (size.width === 0) return;
 
       if (stage?.isLost()) changeStage(null);
-      stage?.prepare();
+      if (phase !== 'playing') stage?.prepare();
       if (!isStill.matches) clock += seconds;
 
       // Without the squirrel saying hello, the start screen has a game that plays by itself.
