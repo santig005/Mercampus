@@ -1,5 +1,6 @@
 import { isObstacle, multiplier, POWER_SECONDS, score, VIEW } from '@/lib/squirrel-game/engine';
 import type { Game, Kind, Power } from '@/lib/squirrel-game/engine';
+import type { Squirrel } from '@/components/game/squirrelModel';
 
 // T-224: everything the squirrel game paints. It only reads the game; what is
 // pure decoration (crumbs, floating points, the shake) lives in `Effects`.
@@ -314,24 +315,51 @@ function drawThing(ctx: Context, sprites: Sprites, kind: Kind, at: Point, ground
   }
 }
 
-function drawSquirrel(ctx: Context, sprites: Sprites, size: Size, game: Game, time: number) {
+/** Until the 3D one is here, and where the browser cannot draw it. */
+function drawFlatSquirrel(
+  ctx: Context,
+  image: HTMLImageElement,
+  at: Point,
+  unit: number,
+  tall: number,
+  game: Game,
+  time: number
+) {
+  const isRunning = game.y === 0 && !game.isOver;
+  const beat = Math.sin(time * 18);
+  const squash = isRunning ? beat * 0.05 : Math.min(0.1, game.y * 0.05);
+  const wide = (tall * image.width) / image.height;
+  ctx.save();
+  ctx.translate(at.x, at.y - (isRunning ? Math.abs(beat) * unit * 0.06 : 0));
+  ctx.rotate(game.isOver ? -1.25 : (game.lane - game.x) * 0.3 + (isRunning ? Math.sin(time * 9) * 0.04 : 0));
+  ctx.scale(1 - squash, 1 + squash);
+  ctx.drawImage(image, -wide / 2, -tall, wide, tall);
+  ctx.restore();
+}
+
+function drawSquirrel(ctx: Context, frame: Frame, distance: number, night: number) {
+  const { sprites, size, game, squirrel, turn, seconds } = frame;
+  const { time } = frame.effects;
   if (game.safe > 0 && Math.floor(time * 12) % 2 === 0) return;
   const unit = laneWidth(size);
   const ground = project(size, game.x, 0, 0);
   const at = project(size, game.x, game.y, 0);
   shadow(ctx, ground.x, ground.y, unit * 0.36 * (1 - Math.min(0.5, game.y * 0.2)));
 
-  const isRunning = game.y === 0 && !game.isOver;
-  const beat = Math.sin(time * 18);
-  const squash = isRunning ? beat * 0.05 : Math.min(0.1, game.y * 0.05);
-  const tall = unit * 0.98;
-  const wide = (tall * sprites.squirrel.width) / sprites.squirrel.height;
-  ctx.save();
-  ctx.translate(at.x, at.y - (isRunning ? Math.abs(beat) * unit * 0.06 : 0));
-  ctx.rotate(game.isOver ? -1.25 : (game.lane - game.x) * 0.3 + (isRunning ? Math.sin(time * 9) * 0.04 : 0));
-  ctx.scale(1 - squash, 1 + squash);
-  ctx.drawImage(sprites.squirrel, -wide / 2, -tall, wide, tall);
-  ctx.restore();
+  const tall = unit * (squirrel ? 1.12 : 0.98);
+  if (squirrel) {
+    squirrel.draw(ctx, at.x, at.y, tall, {
+      mood: game.isOver ? 'dizzy' : game.y > 0 ? 'jump' : 'run',
+      time,
+      metres: distance,
+      turn,
+      lean: game.isOver ? 0 : game.lane - game.x,
+      night,
+      seconds,
+    });
+  } else {
+    drawFlatSquirrel(ctx, sprites.squirrel, at, unit, tall, game, time);
+  }
 
   const middle = at.y - tall * 0.5;
   if (game.hasCard) {
@@ -359,7 +387,7 @@ function drawSquirrel(ctx: Context, sprites: Sprites, size: Size, game: Game, ti
     ctx.textAlign = 'center';
     for (let i = 0; i < 3; i++) {
       const angle = time * 3 + (i * Math.PI * 2) / 3;
-      ctx.fillText('★', at.x + Math.cos(angle) * unit * 0.45, at.y - unit * 0.72 + Math.sin(angle) * unit * 0.12);
+      ctx.fillText('★', at.x + Math.cos(angle) * unit * 0.45, at.y - unit * (squirrel ? 0.98 : 0.72) + Math.sin(angle) * unit * 0.12);
     }
   }
 }
@@ -458,10 +486,16 @@ type Frame = {
   lead: number;
   font: string;
   hasNumbers: boolean;
+  /** The 3D one, once it has loaded. */
+  squirrel: Squirrel | null;
+  hasSquirrel: boolean;
+  /** Where it looks: 0 at us, PI to the track. */
+  turn: number;
+  seconds: number;
 };
 
 export function drawGame(ctx: Context, frame: Frame) {
-  const { game, effects, sprites, size, firstHour, lead, font, hasNumbers } = frame;
+  const { game, effects, sprites, size, firstHour, lead, font, hasNumbers, hasSquirrel } = frame;
   const ahead = game.isOver ? 0 : game.speed * lead;
   const distance = game.distance + ahead;
   const colours = paletteAt(distance, firstHour);
@@ -507,7 +541,9 @@ export function drawGame(ctx: Context, frame: Frame) {
       },
     });
   }
-  drawings.push({ z: -0.01, draw: () => drawSquirrel(ctx, sprites, size, game, time) });
+  if (hasSquirrel) {
+    drawings.push({ z: -0.01, draw: () => drawSquirrel(ctx, frame, distance, colours.light) });
+  }
   drawings.sort((a, b) => b.z - a.z).forEach(({ draw }) => draw());
 
   ctx.fillStyle = '#c98a45';

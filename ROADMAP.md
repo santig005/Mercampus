@@ -8693,6 +8693,19 @@ A public table of records could trust nobody's score and still work: the server 
 seed and moves again.
 **Model:** `opus` · **Nightly:** no
 
+### [x] T-225 · The squirrel of the game, in 3D
+
+- **What:** the squirrel was one flat picture that got stretched. It is now a body with joints: it
+  waves on the start card, turns round when the game starts, runs with its arms and legs, jumps,
+  leans, and sits down dizzy after a crash.
+- **How:** Three.js, chosen by the owner over a renderer of our own. The model is made of simple
+  shapes in code (`src/components/game/squirrelModel.ts`), so there is no model file. How it moves is
+  plain numbers with tests (`src/lib/squirrel-game/pose.ts`). It is drawn on its own small canvas
+  and copied to the scene. The rules of the game did not change: a challenge link is the same track.
+- **Weight:** about 135 KB compressed, loaded with `import()` by this page only; a test keeps it so.
+- **Without WebGL,** or if the browser takes it away, the flat picture is back.
+- **Not verified:** a real phone.
+
 ## Phase 8 — The two stories this repo can tell
 
 Filed 2026-09-23, from the same conversation that set the portfolio premise on
