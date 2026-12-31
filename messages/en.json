@@ -690,7 +690,7 @@
     "keys": "Move with ← → and jump with the space bar.",
     "touch": "Swipe sideways to move and up to jump. You can also tap the sides or the middle.",
     "start": "Play",
-    "paused": "Paused",
+    "pauseTitle": "Paused",
     "resume": "Continue",
     "pause": "Pause",
     "mute": "Mute",

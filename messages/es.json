@@ -690,7 +690,7 @@
     "keys": "Muévete con ← → y salta con la barra espaciadora.",
     "touch": "Desliza a los lados para moverte y hacia arriba para saltar. También puedes tocar los lados o el centro.",
     "start": "Jugar",
-    "paused": "En pausa",
+    "pauseTitle": "En pausa",
     "resume": "Seguir",
     "pause": "Pausar",
     "mute": "Silenciar",

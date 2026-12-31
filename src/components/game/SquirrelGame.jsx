@@ -324,7 +324,7 @@ export default function SquirrelGame({ challenge }) {
                 </>
               )}
 
-              {phase === 'paused' && <p className='text-xl font-bold'>{t('paused')}</p>}
+              {phase === 'paused' && <p className='text-xl font-bold'>{t('pauseTitle')}</p>}
 
               {phase === 'over' && (
                 <div role='status'>
