@@ -205,11 +205,12 @@ describe('no other file builds a WhatsApp contact link', () => {
     'components/contact/WhatsAppContactLink.jsx': HOSTS,
     'utils/resources/support.js': /wa\.me\/\$\{SUPPORT_WHATSAPP_NUMBER\}/,
     'components/products/share/ShareButton.jsx': /wa\.me\/\?text=/,
+    'components/game/SquirrelGame.jsx': /wa\.me\/\?text=/,
   };
 
   const isComment = line => /^\s*(?:\/\/|\/?\*|\{\/\*)/.test(line);
 
-  it('every address of WhatsApp is in the shared component or in the two exceptions', () => {
+  it('every address of WhatsApp is in the shared component or in an exception', () => {
     const offenders = readdirSync('src', { recursive: true })
       .map(file => file.replaceAll('\\', '/'))
       .filter(file => /\.[jt]sx?$/.test(file))
