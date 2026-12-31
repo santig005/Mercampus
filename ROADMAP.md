@@ -8735,6 +8735,13 @@ have it yet, but there was a real one too: iOS keeps Web Audio silent with the s
 brings the music back if a call stopped it. A test plays 7 minutes and 30 short runs without a gap.
 **Not verified:** a real iPhone.
 
+### [x] T-229 · A jetpack
+
+A fourth power: 7 seconds over the road, where nothing can be hit, with a trail of cookies that goes
+from lane to lane. The camera goes up with the squirrel. It is always the second power of a run, and
+powers now come from a bag, so none is missing for long. Each power has a sound, made in `band.ts`.
+Tracks changed: a challenge link sent before this has the same goal on another track.
+
 ## Phase 8 — The two stories this repo can tell
 
 Filed 2026-09-23, from the same conversation that set the portfolio premise on

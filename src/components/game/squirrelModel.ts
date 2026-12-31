@@ -17,7 +17,13 @@ import {
   Vector2,
 } from 'three';
 
-import { cardShape, cupShape, magnetShape } from '@/components/game/thingModels';
+import {
+  cardShape,
+  cupShape,
+  fireShape,
+  jetpackShape,
+  magnetShape,
+} from '@/components/game/thingModels';
 import {
   ball,
   flat,
@@ -209,11 +215,19 @@ export function buildSquirrel() {
   plate.position.y = -0.11;
   plate.scale.setScalar(0.8);
   hanging.add(plate);
-  const worn: Record<Power, Group> = { magnet, coffee, card };
+  const jetpack = joint(body, 0, 0.2, -0.235);
+  jetpack.add(jetpackShape());
+  const fires = [-1, 1].map(side => {
+    const fire = fireShape();
+    fire.position.set(side * 0.092, -0.19, 0);
+    jetpack.add(fire);
+    return fire;
+  });
+  const worn: Record<Power, Group> = { magnet, coffee, card, jetpack };
   for (const thing of Object.values(worn)) thing.visible = false;
 
   fuse(root);
-  return { root, body, head, eyes, arms, legs, bones, worn };
+  return { root, body, head, eyes, arms, legs, bones, worn, fires };
 }
 
 export type SquirrelModel = ReturnType<typeof buildSquirrel>;
@@ -250,7 +264,14 @@ const parentTurn = new Quaternion();
 const upright = new Quaternion();
 
 /** How much of each thing it wears, from 0 to 1. What is in its hands stays upright. */
-export function wear({ root, worn }: SquirrelModel, amounts: Record<Power, number>) {
+export function wear(
+  { root, worn, fires }: SquirrelModel,
+  amounts: Record<Power, number>,
+  time: number
+) {
+  fires.forEach((fire, i) => {
+    fire.scale.set(1, 1 + Math.sin(time * 41 + i * 2) * 0.22 + Math.sin(time * 67) * 0.1, 1);
+  });
   for (const [kind, thing] of Object.entries(worn) as [Power, Group][]) {
     const amount = amounts[kind];
     thing.visible = amount > 0.02;

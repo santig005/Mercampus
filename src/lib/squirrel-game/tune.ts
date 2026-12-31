@@ -213,9 +213,9 @@ export const tune = write(TUNE);
 
 const SLOWEST = 98;
 const FASTEST = 122;
-/** Beats a minute: faster as the squirrel runs faster (from 0 to 1), and after a coffee. */
-export const tempo = (rush: number, hasCoffee = false) =>
-  (SLOWEST + (FASTEST - SLOWEST) * Math.min(1, Math.max(0, rush))) * (hasCoffee ? 1.08 : 1);
+/** Beats a minute: faster as the squirrel runs faster (from 0 to 1), and with some powers. */
+export const tempo = (rush: number, isFast = false) =>
+  (SLOWEST + (FASTEST - SLOWEST) * Math.min(1, Math.max(0, rush))) * (isFast ? 1.08 : 1);
 
 /** A beat has 4 steps. */
 export const stepSeconds = (beats: number) => 60 / beats / 4;

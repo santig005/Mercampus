@@ -317,6 +317,97 @@ export function cardShape(): Group {
   return root;
 }
 
+/** Two tanks and their straps. The fire is apart, since it moves. */
+export function jetpackShape(): Group {
+  const root = new Group();
+  const metal = paint('#e9eef4');
+  const purple = paint('#7b3fe4');
+  const dark = paint('#39404d');
+  put(root, new RoundedBoxGeometry(0.12, 0.2, 0.08, 3, 0.02), dark, [0, 0, 0.01]);
+  for (const side of [-1, 1]) {
+    const x = side * 0.092;
+    put(
+      root,
+      turned([
+        [0, -0.15],
+        [0.078, -0.15],
+        [0.082, -0.13],
+        [0.082, 0.09],
+      ]),
+      metal,
+      [x, 0, 0]
+    );
+    put(
+      root,
+      turned([
+        [0.083, 0.085],
+        [0.07, 0.14],
+        [0.036, 0.19],
+        [0, 0.205],
+      ]),
+      purple,
+      [x, 0, 0]
+    );
+    put(
+      root,
+      turned([
+        [0.0835, -0.07],
+        [0.0835, -0.02],
+      ]),
+      purple,
+      [x, 0, 0],
+      false
+    );
+    put(
+      root,
+      turned([
+        [0.066, -0.2],
+        [0.042, -0.15],
+      ]),
+      dark,
+      [x, 0, 0]
+    );
+  }
+  return root;
+}
+
+/** Its top is where it comes out. */
+export function fireShape(): Group {
+  const root = new Group();
+  const flame = (radius: number, length: number) => [
+    [0, -length],
+    [radius * 0.55, -length * 0.55],
+    [radius, -length * 0.2],
+    [radius * 0.7, 0],
+    [0, 0.005],
+  ];
+  put(root, turned(flame(0.06, 0.3)), flat('#ff7a1a'), [0, 0, 0], false);
+  for (const z of [-0.03, 0.03]) {
+    put(root, turned(flame(0.036, 0.19)), flat('#ffe066'), [0, 0, z], false);
+  }
+  return root;
+}
+
+function jetpack(): Model {
+  const root = new Group();
+  root.add(jetpackShape());
+  const fires = [-1, 1].map(side => {
+    const fire = fireShape();
+    fire.position.set(side * 0.092, -0.19, 0);
+    root.add(fire);
+    return fire;
+  });
+  root.scale.setScalar(1.15);
+  const turn = spin(root);
+  return {
+    root,
+    move: t => {
+      turn(t);
+      for (const fire of fires) fire.scale.y = 0.6 + sin(t * TURN * 6) * 0.12;
+    },
+  };
+}
+
 const floating = (shape: () => Group, size: number) => (): Model => {
   const root = new Group();
   root.add(shape());
@@ -335,5 +426,6 @@ export const THINGS: Record<
   cookie: { build: cookie, frames: 24, pixels: 192, floats: true },
   magnet: { build: floating(magnetShape, 1.25), frames: 24, pixels: 224, floats: true },
   coffee: { build: floating(cupShape, 1.2), frames: 24, pixels: 224, floats: true },
+  jetpack: { build: jetpack, frames: 24, pixels: 256, floats: true },
   card: { build: floating(cardShape, 1.15), frames: 24, pixels: 224, floats: true },
 };

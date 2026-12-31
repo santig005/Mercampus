@@ -2,7 +2,7 @@
 // model turns the joints, this says how much. Angles in radians, lengths in
 // squirrels (it is 1 tall).
 
-export type Mood = 'run' | 'jump' | 'hello' | 'happy' | 'dizzy' | 'sad';
+export type Mood = 'run' | 'jump' | 'fly' | 'hello' | 'happy' | 'dizzy' | 'sad';
 
 const JOINTS = {
   /** Up from the ground, and forwards (+) or backwards (-) with the whole body. */
@@ -91,6 +91,28 @@ export function poseFor(mood: Mood, time: number, metres = 0): Pose {
       sway: -0.4,
     };
   }
+  if (mood === 'fly') {
+    // Hanging from the jetpack: it balances with its arms, and its legs swing.
+    const swing = sin(time * 3.2);
+    return {
+      ...JOINTS,
+      lift: swing * 0.03,
+      pitch: 0.42,
+      roll: sin(time * 2.1) * 0.07,
+      headPitch: -0.38,
+      armLeft: -0.35,
+      armRight: -0.35,
+      armLeftOut: 1.15 + swing * 0.12,
+      armRightOut: 1.15 - swing * 0.12,
+      elbowLeft: 0.3,
+      elbowRight: 0.3,
+      legLeft: -0.35 + swing * 0.3,
+      legRight: -0.35 - swing * 0.3,
+      // The tail, far from the fire.
+      curl: 0.05,
+      sway: 0.62 + sin(time * 2.1) * 0.1,
+    };
+  }
   if (mood === 'hello') {
     return {
       ...still,
@@ -153,6 +175,8 @@ export const carrying = (
   armRight: pose.armRight + (pose.armRight * 0.15 - pose.armRight) * coffee,
   armRightOut: pose.armRightOut + (1.55 - pose.armRightOut) * coffee,
   elbowRight: pose.elbowRight + (1.1 - pose.elbowRight) * coffee,
+  // And the tail goes to the other side.
+  sway: pose.sway * (1 - 2 * coffee),
 });
 
 /** From one pose towards another, so that nothing jumps when the mood changes. */

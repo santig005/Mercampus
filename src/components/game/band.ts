@@ -1,4 +1,5 @@
-import { stepSeconds, tempo, tune } from '@/lib/squirrel-game/tune';
+import { FLY_SECONDS } from '@/lib/squirrel-game/engine';
+import { pitchOf, stepSeconds, tempo, tune } from '@/lib/squirrel-game/tune';
 import type { Note } from '@/lib/squirrel-game/tune';
 
 // T-227: the musicians. Each instrument is made by the browser (Web Audio), so there is
@@ -120,6 +121,29 @@ export function createBand(context: BaseAudioContext) {
     source.stop(end);
   }
 
+  /** The jetpack takes off, and goes on more quietly for as long as it flies. */
+  function whoosh(at: number) {
+    const end = at + FLY_SECONDS;
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(0.5, at + 0.25);
+    gain.gain.exponentialRampToValueAtTime(0.09, at + 1.2);
+    gain.gain.setValueAtTime(0.09, end - 0.5);
+    gain.gain.linearRampToValueAtTime(0, end);
+    const pitch = context.createBiquadFilter();
+    pitch.type = 'bandpass';
+    pitch.Q.value = 0.8;
+    pitch.frequency.setValueAtTime(250, at);
+    pitch.frequency.exponentialRampToValueAtTime(1900, at + 0.8);
+    pitch.frequency.exponentialRampToValueAtTime(900, at + 1.6);
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    source.connect(pitch).connect(gain).connect(out);
+    source.start(at);
+    source.stop(end);
+  }
+
   function skin(from: number, to: number, at: number, release: number, loud: number) {
     const { gain, end } = envelope(at, 0.003, 0, release, loud);
     gain.connect(drums);
@@ -145,6 +169,11 @@ export function createBand(context: BaseAudioContext) {
       if (voice === 'low') skin(135, 58, at, 0.24, loud * 1);
     },
 
+    sound(name: Sound, at: number) {
+      if (name === 'fly') return whoosh(at);
+      SOUNDS[name].forEach((note, i) => marimba(hertz(pitchOf(note)), at + i * 0.07, 1));
+    },
+
     /** From 0, by day, to 1. */
     setNight(night: number) {
       const now = context.currentTime;
@@ -154,11 +183,19 @@ export function createBand(context: BaseAudioContext) {
   };
 }
 
+/** For what the squirrel picks up. Melodies are in steps of a tenth of a second. */
+const SOUNDS = {
+  power: ['A5', 'C6', 'E6', 'A6'],
+  saved: ['E5', 'C5', 'A4'],
+} as const;
+export type Sound = keyof typeof SOUNDS | 'fly';
+
 type Scene = {
   /** How fast the squirrel goes, from 0 to 1. */
   rush: number;
   night: number;
-  hasCoffee: boolean;
+  /** With a coffee, or flying. */
+  isFast: boolean;
 };
 
 /**
@@ -174,7 +211,7 @@ function beHeard(type: 'playback' | 'auto') {
 export function createMusic() {
   const context = new AudioContext();
   const band = createBand(context);
-  let scene: Scene = { rush: 0, night: 0, hasCoffee: false };
+  let scene: Scene = { rush: 0, night: 0, isFast: false };
   let timer = 0;
   let rest = 0;
   let next = 0;
@@ -183,7 +220,7 @@ export function createMusic() {
   function hand() {
     // The tab was asleep: go on from here, not everything at once.
     nextAt = Math.max(nextAt, context.currentTime);
-    const step = stepSeconds(tempo(scene.rush, scene.hasCoffee));
+    const step = stepSeconds(tempo(scene.rush, scene.isFast));
     while (nextAt < context.currentTime + AHEAD) {
       const note = tune.notes[next];
       band.play(note, nextAt, step);
@@ -226,6 +263,9 @@ export function createMusic() {
       fade(0, 0.12);
       // Once what was handed over has gone by in silence, let the phone rest.
       rest = window.setTimeout(() => context.suspend().catch(() => {}), AHEAD * 1000 + 100);
+    },
+    sound(name: Sound) {
+      if (timer) band.sound(name, context.currentTime + 0.01);
     },
     /** To the next part: a short run after another should not always sound the same. */
     skip() {
