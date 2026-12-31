@@ -677,5 +677,32 @@
     "heading": "Esto ya no está aquí",
     "body": "El producto o el vendedor que buscas no existe, o dejó de estar publicado. Puede que el enlace que te compartieron esté viejo.",
     "cta": "Ver los antojos"
+  },
+  "SquirrelGame": {
+    "title": "¡Mercardilla Recogegalletas!",
+    "canvas": "Juego: la ardilla corre por el campus. Flechas izquierda y derecha para cambiar de carril, espacio para saltar, Escape para pausar.",
+    "goal": "Corre por el campus, recoge galletas y esquiva todo lo demás. Los conos se pueden saltar.",
+    "powers": {
+      "magnet": "Imán: atrae las galletas de los otros carriles.",
+      "coffee": "Tinto: puntos dobles por 8 segundos.",
+      "card": "Carné: te salva de un golpe."
+    },
+    "keys": "Muévete con ← → y salta con la barra espaciadora.",
+    "touch": "Desliza a los lados para moverte y hacia arriba para saltar. También puedes tocar los lados o el centro.",
+    "start": "Jugar",
+    "pauseTitle": "En pausa",
+    "resume": "Seguir",
+    "pause": "Pausar",
+    "mute": "Silenciar",
+    "over": "¡Te estrellaste!",
+    "newRecord": "¡Nuevo récord!",
+    "won": "¡Ganaste el reto!",
+    "summary": "{cookies, plural, one {# galleta} other {# galletas}} en {metres} metros",
+    "record": "Tu récord: {points}",
+    "missing": "{points, plural, one {Te faltó # punto} other {Te faltaron # puntos}} para ganar el reto.",
+    "again": "Jugar otra vez",
+    "share": "Retar a un amigo",
+    "challenge": "Te retaron: supera {points} puntos en esta misma pista.",
+    "shareText": "Hice {points} puntos con la ardilla de Mercampus 🐿️🍪 ¿Me ganas en la misma pista? {url}"
   }
 }
