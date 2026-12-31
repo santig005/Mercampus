@@ -1,104 +1,45 @@
 import {
-  BackSide,
   Bone,
   BufferGeometry,
-  CanvasTexture,
   Color,
   CylinderGeometry,
-  DataTexture,
-  DirectionalLight,
   Float32BufferAttribute,
   Group,
-  HemisphereLight,
   LatheGeometry,
-  Mesh,
   MeshBasicMaterial,
   MeshToonMaterial,
-  NearestFilter,
-  Object3D,
-  PerspectiveCamera,
-  RedFormat,
-  Scene,
+  Quaternion,
   Skeleton,
   SkinnedMesh,
-  SphereGeometry,
   SplineCurve,
-  SRGBColorSpace,
+  TorusGeometry,
   Uint16BufferAttribute,
   Vector2,
-  Vector3,
-  WebGLRenderer,
 } from 'three';
-import type { Material } from 'three';
 
-import { poseFor, towards } from '@/lib/squirrel-game/pose';
-import type { Mood, Pose } from '@/lib/squirrel-game/pose';
+import { cardShape, cupShape, magnetShape } from '@/components/game/thingModels';
+import {
+  ball,
+  flat,
+  fuse,
+  INK,
+  inflated,
+  joint,
+  paint,
+  painted,
+  put,
+  TONES,
+} from '@/components/game/toon';
+import type { Pose } from '@/lib/squirrel-game/pose';
+import type { Power } from '@/lib/squirrel-game/engine';
 
 // T-225: the squirrel of Mercampus in 3D, made of simple shapes in code: there is
-// no model file to download. It is drawn on its own small canvas and copied to the
-// game's, so everything else in the scene stays as it was. This file brings
-// Three.js with it: only load it with `import()`.
+// no model file to download. Facing us, its left is on our right.
 
-const INK = '#2b1a10';
 const FUR = '#9a5f33';
 const FUR_LIGHT = '#c08a55';
 const CREAM = '#f0d3a8';
 const SHIRT = '#ff6a1a';
-
-/** The side of its canvas, and how many squirrels fit in it. */
-const PIXELS = 512;
-const VIEW_SIZE = 2;
-const EYE_LEVEL = 0.6;
-const DISTANCE = 5;
-const OUTLINE = 0.013;
-
-export type Look = {
-  mood: Mood;
-  time: number;
-  metres?: number;
-  /** 0 faces us, PI shows its back. */
-  turn: number;
-  /** To the side it is moving to. */
-  lean?: number;
-  /** 0 by day, 1 at night. */
-  night?: number;
-  /** Seconds since the last drawing; 0 takes the pose at once. */
-  seconds: number;
-};
-
-const ball = (x: number, y: number, z: number, detail = 24) =>
-  new SphereGeometry(1, detail, Math.round(detail * 0.7)).scale(x, y, z);
-
-/** The same shape, a little bigger: seen from inside, it is the ink around the drawing. */
-function inflated(geometry: BufferGeometry): BufferGeometry {
-  const bigger = geometry.clone();
-  const position = bigger.getAttribute('position');
-  const normal = bigger.getAttribute('normal');
-  for (let i = 0; i < position.count; i++) {
-    position.setXYZ(
-      i,
-      position.getX(i) + normal.getX(i) * OUTLINE,
-      position.getY(i) + normal.getY(i) * OUTLINE,
-      position.getZ(i) + normal.getZ(i) * OUTLINE
-    );
-  }
-  return bigger;
-}
-
-function writtenOnShirt(): CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#fff';
-  ctx.font = '900 84px Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('MERCAMPUS', 256, 68, 490);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
 
 const TAIL_LENGTH = 0.86;
 const TAIL_BONES = 7;
@@ -131,39 +72,12 @@ function tailGeometry(): BufferGeometry {
 }
 
 /** Everything that can turn, by name. */
-function build() {
-  // Three tones and no more, as in a cartoon.
-  const tones = new DataTexture(new Uint8Array([150, 215, 255]), 3, 1, RedFormat);
-  tones.minFilter = NearestFilter;
-  tones.magFilter = NearestFilter;
-  tones.needsUpdate = true;
-  const paint = (color: string) => new MeshToonMaterial({ color, gradientMap: tones });
-  const ink = new MeshBasicMaterial({ color: INK, side: BackSide });
-  const flatInk = new MeshBasicMaterial({ color: '#1a0f0a' });
-  const white = new MeshBasicMaterial({ color: '#ffffff' });
+export function buildSquirrel() {
+  const flatInk = flat('#1a0f0a');
+  const white = flat('#ffffff');
   const fur = paint(FUR);
   const cream = paint(CREAM);
   const shirt = paint(SHIRT);
-
-  const put = (
-    parent: Object3D,
-    geometry: BufferGeometry,
-    material: Material,
-    [x, y, z]: number[] = [0, 0, 0],
-    hasInk = true
-  ) => {
-    const mesh = new Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    if (hasInk) mesh.add(new Mesh(inflated(geometry), ink));
-    parent.add(mesh);
-    return mesh;
-  };
-  const joint = (parent: Object3D, x: number, y: number, z: number) => {
-    const group = new Group();
-    group.position.set(x, y, z);
-    parent.add(group);
-    return group;
-  };
 
   const root = new Group();
   // It leans and rolls from the hips.
@@ -190,14 +104,21 @@ function build() {
     -0.78,
     1.56
   );
-  const name = put(
+  const name = painted(512, 128, ctx => {
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 84px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('MERCAMPUS', 256, 68, 490);
+  });
+  const chest = put(
     body,
     slice,
-    new MeshBasicMaterial({ map: writtenOnShirt(), transparent: true }),
+    new MeshBasicMaterial({ map: name, transparent: true }),
     [0, 0, 0],
     false
   );
-  name.scale.set(1.012, 1, 0.915);
+  chest.scale.set(1.012, 1, 0.915);
 
   const head = joint(body, 0, 0.37, 0.01);
   put(head, ball(0.2, 0.178, 0.185, 32), fur, [0, 0.14, 0.02]);
@@ -258,9 +179,9 @@ function build() {
   const tail = tailGeometry();
   const skin = new SkinnedMesh(
     tail,
-    new MeshToonMaterial({ vertexColors: true, gradientMap: tones })
+    new MeshToonMaterial({ vertexColors: true, gradientMap: TONES })
   );
-  const skinInk = new SkinnedMesh(inflated(tail), ink);
+  const skinInk = new SkinnedMesh(inflated(tail), INK);
   tailRoot.add(bones[0], skin, skinInk);
   root.updateMatrixWorld(true);
   const skeleton = new Skeleton(bones);
@@ -270,12 +191,34 @@ function build() {
     mesh.frustumCulled = false;
   }
 
-  return { root, body, head, eyes, arms, legs, bones };
+  // What it wears while a power lasts: the magnet up in its left hand, the coffee in
+  // the right one, and the student card round its neck, on the back.
+  const magnet = joint(arms[0].elbow, 0, -0.2, 0);
+  magnet.add(magnetShape());
+  magnet.children[0].scale.setScalar(0.85);
+  magnet.children[0].position.y = 0.07;
+  const coffee = joint(arms[1].elbow, 0, -0.17, 0.01);
+  coffee.add(cupShape());
+  coffee.children[0].scale.setScalar(0.74);
+  const card = joint(body, 0, 0.36, 0);
+  const ribbon = put(card, new TorusGeometry(0.145, 0.016, 8, 32), paint('#2a7de1'));
+  ribbon.rotation.x = Math.PI / 2 - 0.25;
+  const hanging = joint(card, 0, -0.03, -0.19);
+  hanging.rotation.x = 0.12;
+  const plate = cardShape();
+  plate.position.y = -0.11;
+  plate.scale.setScalar(0.8);
+  hanging.add(plate);
+  const worn: Record<Power, Group> = { magnet, coffee, card };
+  for (const thing of Object.values(worn)) thing.visible = false;
+
+  fuse(root);
+  return { root, body, head, eyes, arms, legs, bones, worn };
 }
 
-type Model = ReturnType<typeof build>;
+export type SquirrelModel = ReturnType<typeof buildSquirrel>;
 
-function hold(model: Model, pose: Pose) {
+export function hold(model: SquirrelModel, pose: Pose) {
   const { root, body, head, eyes, arms, legs, bones } = model;
   root.position.y = pose.lift;
   root.scale.set(1 - pose.squash / 2, 1 + pose.squash, 1 - pose.squash / 2);
@@ -303,76 +246,21 @@ function hold(model: Model, pose: Pose) {
   });
 }
 
-/** Throws if the browser has no WebGL: whoever calls it keeps the flat drawing. */
-export function createSquirrel() {
-  const canvas = document.createElement('canvas');
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(1);
-  renderer.setSize(PIXELS, PIXELS, false);
+const parentTurn = new Quaternion();
+const upright = new Quaternion();
 
-  const model = build();
-  const facing = new Group();
-  facing.add(model.root);
-  const scene = new Scene();
-  const sky = new HemisphereLight('#ffffff', '#b58a68', 1.5);
-  const sun = new DirectionalLight('#fff3df', 2.1);
-  scene.add(facing, sky, sun, sun.target);
-  const camera = new PerspectiveCamera(
-    (Math.atan(VIEW_SIZE / 2 / DISTANCE) * 360) / Math.PI,
-    1,
-    0.1,
-    20
-  );
-  const feet = new Vector3();
-  // One for each canvas it is on: they may be doing different things.
-  const poses = new WeakMap<CanvasRenderingContext2D, Pose>();
-
-  return {
-    /** The browser can take WebGL away at any time, such as on a phone short of memory. */
-    isLost: () => renderer.getContext().isContextLost(),
-    /** Draws it with its feet on (x, y), and `tall` pixels of the target for each squirrel. */
-    draw(ctx: CanvasRenderingContext2D, x: number, y: number, tall: number, look: Look) {
-      const target = poseFor(look.mood, look.time, look.metres);
-      const before = poses.get(ctx);
-      const pose =
-        before && look.seconds > 0
-          ? towards(before, target, 1 - Math.exp(-look.seconds * 22))
-          : target;
-      poses.set(ctx, pose);
-      hold(model, pose);
-      const lean = look.lean ?? 0;
-      // It looks a little to where it goes, and leans into it.
-      facing.rotation.set(0, look.turn - lean * 0.55, 0);
-      model.root.rotation.z = lean * 0.3;
-
-      // From behind, the game looks from above; to say hello, we are at its height.
-      const above = 0.06 + 0.12 * (1 - Math.cos(look.turn));
-      camera.position.set(0, EYE_LEVEL + Math.sin(above) * DISTANCE, Math.cos(above) * DISTANCE);
-      camera.lookAt(0, EYE_LEVEL, 0);
-      camera.updateMatrixWorld();
-      sun.position.set(-2, 3.5, 3);
-      const night = look.night ?? 0;
-      sky.intensity = 1.5 - night * 0.45;
-      sun.intensity = 2.1 - night * 0.8;
-      renderer.render(scene, camera);
-
-      feet.set(0, 0, 0).project(camera);
-      const side = tall * VIEW_SIZE;
-      ctx.drawImage(canvas, x - side / 2, y - ((1 - feet.y) / 2) * side, side, side);
-    },
-    dispose() {
-      scene.traverse(thing => {
-        if (!(thing instanceof Mesh)) return;
-        thing.geometry.dispose();
-        const { map, gradientMap } = thing.material;
-        map?.dispose();
-        gradientMap?.dispose();
-        thing.material.dispose();
-      });
-      renderer.dispose();
-      renderer.forceContextLoss();
-    },
-  };
+/** How much of each thing it wears, from 0 to 1. What is in its hands stays upright. */
+export function wear({ root, worn }: SquirrelModel, amounts: Record<Power, number>) {
+  for (const [kind, thing] of Object.entries(worn) as [Power, Group][]) {
+    const amount = amounts[kind];
+    thing.visible = amount > 0.02;
+    // A little too big for a moment: it pops into its hand.
+    thing.scale.setScalar(Math.max(0.01, amount + Math.sin(amount * Math.PI) * 0.4));
+  }
+  root.updateWorldMatrix(true, true);
+  for (const thing of [worn.magnet, worn.coffee]) {
+    root.parent!.getWorldQuaternion(upright);
+    thing.parent!.getWorldQuaternion(parentTurn).invert();
+    thing.quaternion.copy(parentTurn.multiply(upright));
+  }
 }
-
-export type Squirrel = ReturnType<typeof createSquirrel>;

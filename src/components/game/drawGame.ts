@@ -1,6 +1,6 @@
 import { isObstacle, multiplier, POWER_SECONDS, score, VIEW } from '@/lib/squirrel-game/engine';
-import type { Game, Kind, Power } from '@/lib/squirrel-game/engine';
-import type { Squirrel } from '@/components/game/squirrelModel';
+import type { Game, Power, Thing } from '@/lib/squirrel-game/engine';
+import type { Stage } from '@/components/game/stage';
 
 // T-224: everything the squirrel game paints. It only reads the game; what is
 // pure decoration (crumbs, floating points, the shake) lives in `Effects`.
@@ -233,7 +233,14 @@ function drawBin(ctx: Context, at: Point, unit: number) {
 }
 
 /** A power's picture, centred on (x, y). The start screen uses it as well. */
-export function drawPower(ctx: Context, kind: Power, x: number, y: number, radius: number) {
+export function drawPower(
+  ctx: Context,
+  stage: Stage | null,
+  kind: Power,
+  x: number,
+  y: number,
+  radius: number
+) {
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = '#fffaf2';
@@ -244,7 +251,9 @@ export function drawPower(ctx: Context, kind: Power, x: number, y: number, radiu
   ctx.fill();
   ctx.stroke();
   const r = radius * 0.5;
-  if (kind === 'magnet') {
+  if (stage) {
+    stage.drawThing(ctx, kind, 0, 0, radius * 2.1, 0.06);
+  } else if (kind === 'magnet') {
     ctx.lineWidth = r * 0.52;
     ctx.beginPath();
     ctx.arc(0, r * 0.1, r * 0.68, 0, Math.PI);
@@ -288,9 +297,30 @@ export function drawPower(ctx: Context, kind: Power, x: number, y: number, radiu
   ctx.restore();
 }
 
-function drawThing(ctx: Context, sprites: Sprites, kind: Kind, at: Point, ground: Point, unit: number, time: number) {
+/** The light around a power: from far away it says "take me", and which one it is. */
+function drawGlow(ctx: Context, colour: string, x: number, y: number, radius: number) {
+  const glow = ctx.createRadialGradient(x, y, radius * 0.2, x, y, radius);
+  glow.addColorStop(0, '#fffbe8');
+  glow.addColorStop(0.55, `${colour}88`);
+  glow.addColorStop(1, `${colour}00`);
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawThing(
+  ctx: Context,
+  { sprites, stage, effects: { time } }: Frame,
+  { id, kind }: Thing,
+  at: Point,
+  ground: Point,
+  unit: number
+) {
   if (isObstacle(kind)) {
     shadow(ctx, ground.x, ground.y, unit * 0.4);
+    // Each dog barks in its own time.
+    if (stage) return stage.drawThing(ctx, kind, at.x, at.y, unit, time * 0.9 + id * 0.37);
     if (kind === 'bin') return drawBin(ctx, at, unit);
     const image = sprites[kind];
     const tall = unit * (kind === 'dog' ? 0.98 : 0.72);
@@ -302,7 +332,10 @@ function drawThing(ctx: Context, sprites: Sprites, kind: Kind, at: Point, ground
   }
   const float = unit * (0.42 + Math.sin(time * 4 + at.x) * 0.03);
   shadow(ctx, ground.x, ground.y, unit * 0.17);
-  if (kind === 'cookie') {
+  if (stage) {
+    if (kind !== 'cookie') drawGlow(ctx, POWER_COLORS[kind], at.x, at.y - float, unit * 0.5);
+    stage.drawThing(ctx, kind, at.x, at.y - float, unit, time * 0.55 + id * 0.05);
+  } else if (kind === 'cookie') {
     const side = unit * 0.44;
     ctx.save();
     ctx.translate(at.x, at.y - float);
@@ -311,7 +344,7 @@ function drawThing(ctx: Context, sprites: Sprites, kind: Kind, at: Point, ground
     ctx.drawImage(sprites.cookie, -side / 2, -side / 2, side, side);
     ctx.restore();
   } else {
-    drawPower(ctx, kind, at.x, at.y - float, unit * 0.36);
+    drawPower(ctx, null, kind, at.x, at.y - float, unit * 0.36);
   }
 }
 
@@ -338,7 +371,7 @@ function drawFlatSquirrel(
 }
 
 function drawSquirrel(ctx: Context, frame: Frame, distance: number, night: number) {
-  const { sprites, size, game, squirrel, turn, seconds } = frame;
+  const { sprites, size, game, stage, turn, seconds } = frame;
   const { time } = frame.effects;
   if (game.safe > 0 && Math.floor(time * 12) % 2 === 0) return;
   const unit = laneWidth(size);
@@ -346,15 +379,22 @@ function drawSquirrel(ctx: Context, frame: Frame, distance: number, night: numbe
   const at = project(size, game.x, game.y, 0);
   shadow(ctx, ground.x, ground.y, unit * 0.36 * (1 - Math.min(0.5, game.y * 0.2)));
 
-  const tall = unit * (squirrel ? 1.12 : 0.98);
-  if (squirrel) {
-    squirrel.draw(ctx, at.x, at.y, tall, {
+  const tall = unit * (stage ? 1.12 : 0.98);
+  if (stage) {
+    // The last second and a half of a power, it comes and goes.
+    const has = (left: number) => left > 1.5 || (left > 0 && Math.floor(left * 8) % 2 === 0);
+    stage.drawSquirrel(ctx, at.x, at.y, tall, {
       mood: game.isOver ? 'dizzy' : game.y > 0 ? 'jump' : 'run',
       time,
       metres: distance,
       turn,
       lean: game.isOver ? 0 : game.lane - game.x,
       night,
+      carries: {
+        magnet: !game.isOver && has(game.magnet),
+        coffee: !game.isOver && has(game.coffee),
+        card: game.hasCard,
+      },
       seconds,
     });
   } else {
@@ -364,7 +404,7 @@ function drawSquirrel(ctx: Context, frame: Frame, distance: number, night: numbe
   const middle = at.y - tall * 0.5;
   if (game.hasCard) {
     ctx.strokeStyle = 'rgba(80,160,255,0.9)';
-    ctx.fillStyle = 'rgba(80,160,255,0.16)';
+    ctx.fillStyle = `rgba(80,160,255,${stage ? 0.07 : 0.16})`;
     ctx.lineWidth = unit * 0.03;
     ctx.beginPath();
     ctx.arc(at.x, middle, unit * 0.62, 0, Math.PI * 2);
@@ -387,7 +427,7 @@ function drawSquirrel(ctx: Context, frame: Frame, distance: number, night: numbe
     ctx.textAlign = 'center';
     for (let i = 0; i < 3; i++) {
       const angle = time * 3 + (i * Math.PI * 2) / 3;
-      ctx.fillText('★', at.x + Math.cos(angle) * unit * 0.45, at.y - unit * (squirrel ? 0.98 : 0.72) + Math.sin(angle) * unit * 0.12);
+      ctx.fillText('★', at.x + Math.cos(angle) * unit * 0.45, at.y - unit * (stage ? 0.98 : 0.72) + Math.sin(angle) * unit * 0.12);
     }
   }
 }
@@ -399,7 +439,7 @@ function pill(ctx: Context, x: number, y: number, width: number, height: number)
   ctx.fill();
 }
 
-function drawNumbers(ctx: Context, sprites: Sprites, size: Size, game: Game, font: string) {
+function drawNumbers(ctx: Context, { sprites, stage, size, game, font }: Frame) {
   const { width } = size;
   ctx.textBaseline = 'middle';
   pill(ctx, 12, 12, 128, 44);
@@ -409,7 +449,8 @@ function drawNumbers(ctx: Context, sprites: Sprites, size: Size, game: Game, fon
   ctx.fillText(String(score(game)).padStart(5, '0'), 28, 35);
 
   pill(ctx, 12, 62, 86, 34);
-  ctx.drawImage(sprites.cookie, 20, 68, 22, 22);
+  if (stage) stage.drawThing(ctx, 'cookie', 31, 79, 50, 0.04);
+  else ctx.drawImage(sprites.cookie, 20, 68, 22, 22);
   ctx.fillStyle = '#fff';
   ctx.font = `700 17px ${font}`;
   ctx.fillText(String(game.cookies), 50, 80);
@@ -430,7 +471,7 @@ function drawNumbers(ctx: Context, sprites: Sprites, size: Size, game: Game, fon
   const powers = (['magnet', 'coffee'] as const).filter(kind => game[kind] > 0);
   x -= ((powers.length - 1) * 56) / 2;
   for (const kind of powers) {
-    drawPower(ctx, kind, x, 130, 20);
+    drawPower(ctx, stage, kind, x, 130, 20);
     ctx.strokeStyle = POWER_COLORS[kind];
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -486,8 +527,8 @@ type Frame = {
   lead: number;
   font: string;
   hasNumbers: boolean;
-  /** The 3D one, once it has loaded. */
-  squirrel: Squirrel | null;
+  /** The 3D, once it has loaded. */
+  stage: Stage | null;
   hasSquirrel: boolean;
   /** Where it looks: 0 at us, PI to the track. */
   turn: number;
@@ -495,7 +536,7 @@ type Frame = {
 };
 
 export function drawGame(ctx: Context, frame: Frame) {
-  const { game, effects, sprites, size, firstHour, lead, font, hasNumbers, hasSquirrel } = frame;
+  const { game, effects, size, firstHour, lead, font, hasNumbers, hasSquirrel } = frame;
   const ahead = game.isOver ? 0 : game.speed * lead;
   const distance = game.distance + ahead;
   const colours = paletteAt(distance, firstHour);
@@ -536,7 +577,7 @@ export function drawGame(ctx: Context, frame: Frame) {
       draw: () => {
         // Out of the distance, not out of nowhere.
         ctx.globalAlpha = Math.min(1, (VIEW - z) / 14);
-        drawThing(ctx, sprites, thing.kind, at, ground, unit * at.scale, time);
+        drawThing(ctx, frame, thing, at, ground, unit * at.scale);
         ctx.globalAlpha = 1;
       },
     });
@@ -564,5 +605,5 @@ export function drawGame(ctx: Context, frame: Frame) {
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  if (hasNumbers) drawNumbers(ctx, sprites, size, game, font);
+  if (hasNumbers) drawNumbers(ctx, frame);
 }

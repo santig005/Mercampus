@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { poseFor, towards } from '@/lib/squirrel-game/pose';
+import { carrying, poseFor, towards } from '@/lib/squirrel-game/pose';
 
 const MOODS = ['run', 'jump', 'hello', 'happy', 'dizzy', 'sad'];
 const moments = Array.from({ length: 400 }, (_, i) => i / 60);
@@ -47,6 +47,26 @@ describe('the pose of the squirrel', () => {
   });
 });
 
+describe('what it has in its hands', () => {
+  const run = poseFor('run', 0, 5);
+
+  it('changes nothing with empty hands', () => {
+    expect(carrying(run, { magnet: 0, coffee: 0 })).toEqual(run);
+  });
+
+  it('holds the magnet over its head, and the coffee still', () => {
+    const loaded = [3, 5, 7].map(metres =>
+      carrying(poseFor('run', 0, metres), { magnet: 1, coffee: 1 })
+    );
+    for (const pose of loaded) {
+      expect(pose.armLeftOut).toBeGreaterThan(Math.PI / 2);
+      expect(Math.abs(pose.armRight)).toBeLessThan(0.2);
+    }
+    // The legs go on running.
+    expect(loaded[0].legLeft).not.toBeCloseTo(loaded[1].legLeft);
+  });
+});
+
 describe('the weight of Three.js', () => {
   const files = folder =>
     readdirSync(folder).flatMap(name => {
@@ -56,10 +76,15 @@ describe('the weight of Three.js', () => {
 
   it('is only loaded with import(), by the game', () => {
     const importers = files('src').filter(path =>
-      /^import (?!type).*(from 'three'|squirrelModel)|^} from 'three';/m.test(readFileSync(path, 'utf8'))
+      /^(import (?!type)|} ).*from '(three|@\/components\/game\/(stage|toon|\w+Models?))/m.test(
+        readFileSync(path, 'utf8')
+      )
     );
-    expect(importers.map(path => path.replaceAll('\\', '/'))).toEqual([
-      'src/components/game/squirrelModel.ts',
+    expect(importers.map(path => path.replaceAll('\\', '/').split('/').pop()).sort()).toEqual([
+      'squirrelModel.ts',
+      'stage.ts',
+      'thingModels.ts',
+      'toon.ts',
     ]);
   });
 });

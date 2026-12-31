@@ -140,6 +140,21 @@ export function poseFor(mood: Mood, time: number, metres = 0): Pose {
   };
 }
 
+/** The arms, for what is in its hands: the magnet up, the coffee at its side. From 0 to 1. */
+export const carrying = (
+  pose: Pose,
+  { magnet, coffee }: { magnet: number; coffee: number }
+): Pose => ({
+  ...pose,
+  armLeft: pose.armLeft + (0.1 - pose.armLeft) * magnet,
+  armLeftOut: pose.armLeftOut + (2.05 - pose.armLeftOut) * magnet,
+  elbowLeft: pose.elbowLeft + (0.05 - pose.elbowLeft) * magnet,
+  // It takes care not to spill it: this arm hardly swings.
+  armRight: pose.armRight + (pose.armRight * 0.15 - pose.armRight) * coffee,
+  armRightOut: pose.armRightOut + (1.55 - pose.armRightOut) * coffee,
+  elbowRight: pose.elbowRight + (1.1 - pose.elbowRight) * coffee,
+});
+
 /** From one pose towards another, so that nothing jumps when the mood changes. */
 export const towards = (from: Pose, to: Pose, amount: number): Pose =>
   Object.fromEntries(
