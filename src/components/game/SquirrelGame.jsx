@@ -130,7 +130,7 @@ export default function SquirrelGame({ challenge }) {
     let clock = 0;
     let fellAt = 0;
     let stage;
-    const use = value => {
+    const changeStage = value => {
       stage = value;
       setStage(value);
     };
@@ -176,7 +176,7 @@ export default function SquirrelGame({ challenge }) {
       before = now;
       if (size.width === 0) return;
 
-      if (stage?.isLost()) use(null);
+      if (stage?.isLost()) changeStage(null);
       stage?.prepare();
       if (!isStill.matches) clock += seconds;
 
@@ -248,9 +248,9 @@ export default function SquirrelGame({ challenge }) {
     // Three.js is only for this page, and the game does not wait for it.
     import('@/components/game/stage')
       .then(({ createStage }) => {
-        if (!isGone) use(createStage());
+        if (!isGone) changeStage(createStage());
       })
-      .catch(() => !isGone && use(null));
+      .catch(() => !isGone && changeStage(null));
 
     return () => {
       isGone = true;
