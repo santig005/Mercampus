@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TbBrandWhatsapp, TbPlayerPauseFilled, TbVolume, TbVolumeOff } from 'react-icons/tb';
 
@@ -14,6 +14,7 @@ import {
   NIGHT,
   nightAt,
 } from '@/components/game/drawGame';
+import Wardrobe from '@/components/game/Wardrobe';
 import { challengeUrl, newSeed } from '@/lib/squirrel-game/challenge';
 import {
   autopilot,
@@ -26,6 +27,7 @@ import {
   STEP,
   step,
 } from '@/lib/squirrel-game/engine';
+import { change, EMPTY, find, readWardrobe } from '@/lib/squirrel-game/wardrobe';
 import { useLocalStorage } from '@/utils/hooks/useLocalStorage';
 
 const SPRITES = ['squirrel', 'cookie', 'dog', 'cone'];
@@ -95,6 +97,8 @@ export default function SquirrelGame({ challenge }) {
   const [result, setResult] = useState(null);
   const [record, setRecord] = useLocalStorage('squirrelRecord', 0);
   const [isMuted, setIsMuted] = useLocalStorage('squirrelMuted', false);
+  const [savedClothes, setSavedClothes] = useLocalStorage('squirrelWardrobe', EMPTY);
+  const wardrobe = useMemo(() => readWardrobe(savedClothes), [savedClothes]);
   // undefined while the 3D loads, null if this browser cannot draw it.
   const [stage, setStage] = useState();
   const canvasRef = useRef(null);
@@ -116,7 +120,7 @@ export default function SquirrelGame({ challenge }) {
   // What the loop needs to read, without starting it again when it changes.
   const latest = useRef({});
   useEffect(() => {
-    latest.current = { phase, record, isMuted, setRecord, mood };
+    latest.current = { phase, record, isMuted, setRecord, mood, wardrobe, setSavedClothes, t };
   });
 
   const start = () => {
@@ -183,6 +187,13 @@ export default function SquirrelGame({ challenge }) {
         const gained = `+${10 * multiplier(game) * (game.coffee > 0 ? 2 : 1)}`;
         if (!isStill.matches) addEffects(effects, size, game, gained);
       }
+      if (event === 'garment') {
+        const garment = game.found.at(-1);
+        const { wardrobe, setSavedClothes, t } = latest.current;
+        setSavedClothes(find(wardrobe, garment));
+        music.current?.sound('garment');
+        if (!isStill.matches) addEffects(effects, size, game, t(`garments.${garment}`), 1.5);
+      }
       if (event === 'power') music.current?.sound(game.jetpack === FLY_SECONDS ? 'fly' : 'power');
       if (event === 'saved') music.current?.sound('saved');
       if (event === 'saved' && !isStill.matches) effects.shake = 0.25;
@@ -200,6 +211,7 @@ export default function SquirrelGame({ challenge }) {
           points,
           seed,
           isRecord,
+          found: [...new Set(game.found)],
           cookies: game.cookies,
           metres: Math.floor(game.distance),
         });
@@ -259,6 +271,7 @@ export default function SquirrelGame({ challenge }) {
             ? Math.PI + turned(clock - fellAt)
             : turned(game.tick * STEP),
         seconds,
+        outfit: latest.current.wardrobe.on,
       });
 
       if (!stage || !helloRef.current) return;
@@ -272,6 +285,7 @@ export default function SquirrelGame({ challenge }) {
         time: isStill.matches ? 1 : clock,
         turn: 0,
         seconds,
+        wears: latest.current.wardrobe.on,
       });
     };
 
@@ -430,7 +444,8 @@ export default function SquirrelGame({ challenge }) {
                         {t('challenge', { points: challenge.points })}
                       </p>
                     )}
-                    <p className='text-sm'>{t('goal')}</p>
+                    {/* Whoever has clothes has played before: the room is for the squirrel. */}
+                    {wardrobe.owned.length === 0 && <p className='text-sm'>{t('goal')}</p>}
                     <ul className='my-3 grid grid-cols-4 gap-1 text-xs'>
                       {POWERS.map(kind => (
                         <li key={kind} className='flex flex-col items-center gap-1'>
@@ -470,6 +485,20 @@ export default function SquirrelGame({ challenge }) {
                   </div>
                 )}
 
+                {phase === 'over' && result.found.length > 0 && (
+                  <p className='mt-2 text-sm font-semibold'>
+                    {t('found', {
+                      names: result.found.map(kind => t(`garments.${kind}`)).join(', '),
+                    })}
+                  </p>
+                )}
+                {phase !== 'paused' && wardrobe.owned.length > 0 && (
+                  <Wardrobe
+                    wardrobe={wardrobe}
+                    stage={stage}
+                    onChange={kind => setSavedClothes(change(wardrobe, kind))}
+                  />
+                )}
                 {phase !== 'paused' && record > 0 && (
                   <p className='mt-3 text-sm font-semibold'>{t('record', { points: record })}</p>
                 )}

@@ -1,3 +1,6 @@
+import { GARMENTS, isGarment } from '@/lib/squirrel-game/wardrobe';
+import type { Garment } from '@/lib/squirrel-game/wardrobe';
+
 /**
  * T-224: the rules of the squirrel game, with no canvas, clock or React.
  *
@@ -15,6 +18,7 @@ export const POWER_SECONDS = 8;
 /** With the jetpack: how long, and how high over the road. */
 export const FLY_SECONDS = 7;
 export const FLY_HEIGHT = 4;
+const GARMENT_POINTS = 100;
 export const MAX_MULTIPLIER = 5;
 const COOKIES_PER_LEVEL = 10;
 
@@ -33,10 +37,10 @@ const FIRST_ROW = 38;
 export type Obstacle = 'cone' | 'bin' | 'dog';
 export const POWERS = ['magnet', 'coffee', 'card', 'jetpack'] as const;
 export type Power = (typeof POWERS)[number];
-export type Kind = Obstacle | Power | 'cookie';
+export type Kind = Obstacle | Power | Garment | 'cookie';
 export type Action = 'left' | 'right' | 'jump';
 export type Thing = { id: number; kind: Kind; x: number; y: number; z: number };
-export type GameEvent = 'jump' | 'cookie' | 'power' | 'saved' | 'crash';
+export type GameEvent = 'jump' | 'cookie' | 'power' | 'garment' | 'saved' | 'crash';
 
 export type Game = {
   random: number;
@@ -66,6 +70,10 @@ export type Game = {
   nextPower: number;
   /** The powers to come, so that none takes too long to appear. */
   bag: Power[];
+  /** The same for the clothes, and those it found in this run. */
+  nextGarment: number;
+  chest: Garment[];
+  found: Garment[];
   things: Thing[];
 };
 
@@ -104,6 +112,9 @@ export function createGame(seed: number): Game {
     nextRow: 0,
     nextPower: 160,
     bag: [],
+    nextGarment: 260,
+    chest: [],
+    found: [],
     things: [],
   };
   let z = FIRST_ROW;
@@ -150,6 +161,20 @@ function nextPower(game: Game): Power {
   return game.bag.shift()!;
 }
 
+/** All of them in some order, and the crown always the last. */
+function nextGarment(game: Game): Garment {
+  if (game.chest.length === 0) {
+    game.chest = [
+      ...shuffle(
+        game,
+        GARMENTS.filter(kind => kind !== 'crown')
+      ),
+      'crown',
+    ];
+  }
+  return game.chest.shift()!;
+}
+
 /**
  * One row across the three lanes. It can always be passed: a lane is free, or
  * it has a cone, which can be jumped.
@@ -174,6 +199,9 @@ function addRow(game: Game, far = VIEW) {
   if (!isWall && game.nextPower <= 0) {
     game.nextPower = 240 + random(game) * 160;
     add(game, nextPower(game), way, far);
+  } else if (!isWall && game.nextGarment <= 0) {
+    game.nextGarment = 420 + random(game) * 260;
+    add(game, nextGarment(game), way, far);
   } else if (random(game) < 0.65) {
     // Over a cone they draw the jump that clears it.
     const heights = isWall ? [0.9, 1.8, 2.2, 1.8, 0.9] : [0, 0, 0, 0, 0];
@@ -200,6 +228,12 @@ function collect(game: Game, thing: Thing, events: GameEvent[]) {
     game.streak += 1;
     game.points += 10 * multiplier(game) * (game.coffee > 0 ? 2 : 1);
     events.push('cookie');
+    return;
+  }
+  if (isGarment(thing.kind)) {
+    game.found.push(thing.kind);
+    game.points += GARMENT_POINTS;
+    events.push('garment');
     return;
   }
   if (thing.kind === 'card') game.hasCard = true;
@@ -293,6 +327,7 @@ export function step(game: Game, actions: readonly Action[] = []): GameEvent[] {
   if (gone.size > 0) game.things = game.things.filter(({ id }) => !gone.has(id));
 
   game.nextPower -= advance;
+  game.nextGarment -= advance;
   game.nextRow -= advance;
   if (game.nextRow <= 0) {
     addRow(game);

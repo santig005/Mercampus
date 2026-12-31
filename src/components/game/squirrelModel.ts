@@ -24,6 +24,7 @@ import {
   jetpackShape,
   magnetShape,
 } from '@/components/game/thingModels';
+import { CLOTHES, strapShape } from '@/components/game/clothes';
 import {
   ball,
   flat,
@@ -38,6 +39,10 @@ import {
 } from '@/components/game/toon';
 import type { Pose } from '@/lib/squirrel-game/pose';
 import type { Power } from '@/lib/squirrel-game/engine';
+import { GARMENTS } from '@/lib/squirrel-game/wardrobe';
+import type { Garment } from '@/lib/squirrel-game/wardrobe';
+
+export type Wearable = Power | Garment;
 
 // T-225: the squirrel of Mercampus in 3D, made of simple shapes in code: there is
 // no model file to download. Facing us, its left is on our right.
@@ -140,7 +145,7 @@ export function buildSquirrel() {
     put(eye, ball(0.013, 0.015, 0.008, 10), white, [0.012, 0.018, 0.016], false);
     return eye;
   });
-  for (const side of [-1, 1]) {
+  const ears = [-1, 1].map(side => {
     const ear = joint(head, side * 0.125, 0.275, -0.005);
     ear.rotation.z = -side * 0.3;
     put(ear, ball(0.052, 0.085, 0.032), fur, [0, 0.03, 0]);
@@ -156,7 +161,8 @@ export function buildSquirrel() {
       whisker.rotation.z = Math.PI / 2 + side * n * 0.22;
       whisker.rotation.y = side * 0.35;
     }
-  }
+    return ear;
+  });
 
   const arms = [1, -1].map(side => {
     // The left of the squirrel is on our right when it faces us.
@@ -223,11 +229,26 @@ export function buildSquirrel() {
     jetpack.add(fire);
     return fire;
   });
-  const worn: Record<Power, Group> = { magnet, coffee, card, jetpack };
+
+  const clothes = Object.fromEntries(
+    GARMENTS.map(kind => {
+      const { shape, on, at, tilt = 0 } = CLOTHES[kind];
+      const garment = joint(on === 'head' ? head : body, ...at);
+      garment.rotation.x = tilt;
+      garment.add(shape());
+      return [kind, garment];
+    })
+  ) as Record<Garment, Group>;
+  // From the right shoulder to the left hip.
+  const strap = strapShape();
+  strap.position.set(-0.2, 0.16, 0.05);
+  strap.rotation.set(Math.PI / 2, 0.72, 0);
+  clothes.mochila.add(strap);
+  const worn: Record<Wearable, Group> = { magnet, coffee, card, jetpack, ...clothes };
   for (const thing of Object.values(worn)) thing.visible = false;
 
   fuse(root);
-  return { root, body, head, eyes, arms, legs, bones, worn, fires };
+  return { root, body, head, eyes, arms, legs, bones, ears, worn, fires };
 }
 
 export type SquirrelModel = ReturnType<typeof buildSquirrel>;
@@ -265,19 +286,21 @@ const upright = new Quaternion();
 
 /** How much of each thing it wears, from 0 to 1. What is in its hands stays upright. */
 export function wear(
-  { root, worn, fires }: SquirrelModel,
-  amounts: Record<Power, number>,
+  { root, ears, worn, fires }: SquirrelModel,
+  amounts: Record<Wearable, number>,
   time: number
 ) {
   fires.forEach((fire, i) => {
     fire.scale.set(1, 1 + Math.sin(time * 41 + i * 2) * 0.22 + Math.sin(time * 67) * 0.1, 1);
   });
-  for (const [kind, thing] of Object.entries(worn) as [Power, Group][]) {
+  for (const [kind, thing] of Object.entries(worn) as [Wearable, Group][]) {
     const amount = amounts[kind];
     thing.visible = amount > 0.02;
     // A little too big for a moment: it pops into its hand.
     thing.scale.setScalar(Math.max(0.01, amount + Math.sin(amount * Math.PI) * 0.4));
   }
+  // Under a hat, its ears bend.
+  for (const ear of ears) ear.scale.y = 1 - Math.max(amounts.graduation, amounts.vueltiao) * 0.45;
   root.updateWorldMatrix(true, true);
   for (const thing of [worn.magnet, worn.coffee]) {
     root.parent!.getWorldQuaternion(upright);

@@ -688,6 +688,17 @@
       "card": "Carné: te salva una vez",
       "jetpack": "Jetpack: ¡a volar!"
     },
+    "garments": {
+      "cap": "Gorra",
+      "vueltiao": "Sombrero vueltiao",
+      "graduation": "Birrete",
+      "headphones": "Audífonos",
+      "crown": "Corona",
+      "glasses": "Gafas",
+      "mochila": "Mochila"
+    },
+    "wardrobe": "Tu ropa: {owned} de {all}",
+    "found": "Encontraste: {names}",
     "keys": "Muévete con ← → y salta con la barra espaciadora.",
     "touch": "Desliza a los lados para moverte y hacia arriba para saltar, o toca los lados y el centro.",
     "start": "Jugar",

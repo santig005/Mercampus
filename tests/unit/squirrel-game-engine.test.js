@@ -13,6 +13,7 @@ import {
   STEP,
   step,
 } from '@/lib/squirrel-game/engine';
+import { GARMENTS } from '@/lib/squirrel-game/wardrobe';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i * 7919 + 1);
 const seconds = n => Math.round(n / STEP);
@@ -176,6 +177,34 @@ describe('the jetpack', () => {
       }
       expect([...seen.keys()].sort(), `seed ${seed}`).toEqual([...POWERS].sort());
       expect(seen.get('jetpack'), `seed ${seed}`).toBeLessThan(40);
+    }
+  });
+});
+
+describe('clothes', () => {
+  it('are found on the way, for some points', () => {
+    const game = emptyTrack();
+    put(game, 'cap');
+    const without = emptyTrack();
+    expect(run(game, 10)).toEqual(['garment']);
+    run(without, 10);
+    expect(game.found).toEqual(['cap']);
+    expect(Math.round(game.points - without.points)).toBe(100);
+  });
+
+  it('come early, each once, and the crown is the last', () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      const game = createGame(seed);
+      const seen = new Map();
+      while (seen.size < GARMENTS.length && game.tick < seconds(240)) {
+        game.hasCard = true;
+        step(game, autopilot(game));
+        for (const { id, kind } of game.things) if (GARMENTS.includes(kind)) seen.set(id, kind);
+        if (seen.size === 0) expect(game.distance, `seed ${seed}`).toBeLessThan(420);
+      }
+      const kinds = [...seen.values()];
+      expect(kinds.toSorted(), `seed ${seed}`).toEqual(GARMENTS.toSorted());
+      expect(kinds.at(-1)).toBe('crown');
     }
   });
 });

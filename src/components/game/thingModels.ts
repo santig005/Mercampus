@@ -10,7 +10,10 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
+import { CLOTHES } from '@/components/game/clothes';
 import type { Kind } from '@/lib/squirrel-game/engine';
+import { GARMENTS } from '@/lib/squirrel-game/wardrobe';
+import type { Garment } from '@/lib/squirrel-game/wardrobe';
 import { ball, flat, joint, paint, painted, put, turned } from '@/components/game/toon';
 
 // T-226: what the squirrel finds on its way. One lane is 1 wide. What stands on the
@@ -415,11 +418,18 @@ const floating = (shape: () => Group, size: number) => (): Model => {
   return { root, move: spin(root) };
 };
 
+type Drawing = { build: () => Model; frames: number; pixels: number; floats: boolean };
+
+const clothes = Object.fromEntries(
+  GARMENTS.map(kind => {
+    const { shape, size } = CLOTHES[kind];
+    return [kind, { build: floating(shape, size), frames: 12, pixels: 192, floats: true }];
+  })
+) as Record<Garment, Drawing>;
+
 /** How each one is drawn: how many different pictures it needs, and how sharp. */
-export const THINGS: Record<
-  Kind,
-  { build: () => Model; frames: number; pixels: number; floats: boolean }
-> = {
+export const THINGS: Record<Kind, Drawing> = {
+  ...clothes,
   cone: { build: cone, frames: 1, pixels: 256, floats: false },
   bin: { build: bin, frames: 12, pixels: 256, floats: false },
   dog: { build: dog, frames: 20, pixels: 320, floats: false },

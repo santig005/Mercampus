@@ -8742,6 +8742,14 @@ from lane to lane. The camera goes up with the squirrel. It is always the second
 powers now come from a bag, so none is missing for long. Each power has a sound, made in `band.ts`.
 Tracks changed: a challenge link sent before this has the same goal on another track.
 
+### [x] T-230 · Clothes for the squirrel, found on the way
+
+Asked for by the owner. Seven things to wear: a cap, a sombrero vueltiao, a graduation cap,
+headphones, glasses, a mochila and, always the last, a crown. The squirrel puts on what it finds and
+keeps it for the next runs (`localStorage`, read by `readWardrobe`, which takes only what exists).
+Both cards show what it has, to put it on or take it off, and the shadow of what is missing. Rules in
+`src/lib/squirrel-game/wardrobe.ts`, shapes in `src/components/game/clothes.ts`.
+
 ## Phase 8 — The two stories this repo can tell
 
 Filed 2026-09-23, from the same conversation that set the portfolio premise on

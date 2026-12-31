@@ -8,6 +8,8 @@ import {
   VIEW,
 } from '@/lib/squirrel-game/engine';
 import type { Game, Power, Thing } from '@/lib/squirrel-game/engine';
+import { isGarment } from '@/lib/squirrel-game/wardrobe';
+import type { Garment } from '@/lib/squirrel-game/wardrobe';
 import type { Stage } from '@/components/game/stage';
 
 // T-224: everything the squirrel game paints. It only reads the game; what is
@@ -35,6 +37,18 @@ const POWER_COLORS: Record<Power, string> = {
   coffee: '#8b5a2b',
   jetpack: '#7b3fe4',
   card: '#2a7de1',
+};
+
+const GARMENT_COLOR = '#ffc83d';
+/** Where the browser cannot draw them in 3D. */
+const EMOJI: Record<Garment, string> = {
+  cap: '🧢',
+  vueltiao: '👒',
+  graduation: '🎓',
+  headphones: '🎧',
+  crown: '👑',
+  glasses: '🕶️',
+  mochila: '🎒',
 };
 
 // The hours of the campus: the run goes from one to the next, and round again.
@@ -336,6 +350,24 @@ export function drawPower(
   ctx.restore();
 }
 
+/** Something to wear, centred on (x, y). The cards use it as well. */
+export function drawGarment(
+  ctx: Context,
+  stage: Stage | null,
+  kind: Garment,
+  x: number,
+  y: number,
+  side: number
+) {
+  if (stage) return stage.drawThing(ctx, kind, x, y, side * 1.5, 0.04);
+  ctx.font = `${side * 0.62}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#000';
+  ctx.fillText(EMOJI[kind], x, y + side * 0.05);
+  ctx.textBaseline = 'alphabetic';
+}
+
 /** The light around a power: from far away it says "take me", and which one it is. */
 function drawGlow(ctx: Context, colour: string, x: number, y: number, radius: number) {
   const glow = ctx.createRadialGradient(x, y, radius * 0.2, x, y, radius);
@@ -372,7 +404,10 @@ function drawThing(
   const float = unit * (0.42 + Math.sin(time * 4 + at.x) * 0.03);
   shadow(ctx, ground.x, ground.y, unit * 0.17);
   if (stage) {
-    if (kind !== 'cookie') drawGlow(ctx, POWER_COLORS[kind], at.x, at.y - float, unit * 0.5);
+    if (kind !== 'cookie') {
+      const colour = isGarment(kind) ? GARMENT_COLOR : POWER_COLORS[kind];
+      drawGlow(ctx, colour, at.x, at.y - float, unit * 0.5);
+    }
     stage.drawThing(ctx, kind, at.x, at.y - float, unit, time * 0.55 + id * 0.05);
   } else if (kind === 'cookie') {
     const side = unit * 0.44;
@@ -382,6 +417,9 @@ function drawThing(
     ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(time * 3)), 1);
     ctx.drawImage(sprites.cookie, -side / 2, -side / 2, side, side);
     ctx.restore();
+  } else if (isGarment(kind)) {
+    drawGlow(ctx, GARMENT_COLOR, at.x, at.y - float, unit * 0.45);
+    drawGarment(ctx, null, kind, at.x, at.y - float, unit * 0.6);
   } else {
     drawPower(ctx, null, kind, at.x, at.y - float, unit * 0.36);
   }
@@ -450,13 +488,14 @@ function drawSquirrel(ctx: Context, frame: Frame, distance: number, night: numbe
       turn,
       lean: game.isOver ? 0 : game.lane - game.x,
       night,
-      carries: {
-        magnet: !game.isOver && has(game.magnet),
-        coffee: !game.isOver && has(game.coffee),
+      wears: [
+        ...(['magnet', 'coffee', 'jetpack'] as const).filter(
+          kind => !game.isOver && has(game[kind])
+        ),
         // On its back there is room for one thing.
-        card: game.hasCard && !isFlying,
-        jetpack: has(game.jetpack),
-      },
+        ...(game.hasCard && !isFlying ? (['card'] as const) : []),
+        ...frame.outfit,
+      ],
       seconds,
     });
   } else {
@@ -546,7 +585,7 @@ function drawNumbers(ctx: Context, { sprites, stage, size, game, font }: Frame) 
 }
 
 /** Decoration for what just happened. */
-export function addEffects(effects: Effects, screen: Size, game: Game, gained: string) {
+export function addEffects(effects: Effects, screen: Size, game: Game, text: string, life = 0.7) {
   const size = { ...screen, up: eyesUp(game) };
   const at = project(size, game.x, game.y, 0);
   const unit = laneWidth(size);
@@ -561,7 +600,7 @@ export function addEffects(effects: Effects, screen: Size, game: Game, gained: s
       life: 0.5,
     });
   }
-  effects.labels.push({ text: gained, x: at.x + unit * 0.4, y: at.y - unit, life: 0.7 });
+  effects.labels.push({ text, x: at.x + unit * 0.4, y: at.y - unit, life });
 }
 
 export function moveEffects(effects: Effects, seconds: number) {
@@ -594,6 +633,8 @@ type Frame = {
   /** The 3D, once it has loaded. */
   stage: Stage | null;
   hasSquirrel: boolean;
+  /** The clothes it has on. */
+  outfit: readonly Garment[];
   /** Where it looks: 0 at us, PI to the track. */
   turn: number;
   seconds: number;
@@ -663,9 +704,12 @@ export function drawGame(ctx: Context, { size: screen, ...rest }: Frame) {
   ctx.strokeStyle = INK;
   for (const label of effects.labels) {
     ctx.globalAlpha = Math.min(1, label.life * 3);
-    ctx.strokeText(label.text, label.x, label.y);
+    // A long name, whole also in the lane of the edge.
+    const half = ctx.measureText(label.text).width / 2 + 8;
+    const x = Math.max(half, Math.min(size.width - half, label.x));
+    ctx.strokeText(label.text, x, label.y);
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(label.text, label.x, label.y);
+    ctx.fillText(label.text, x, label.y);
   }
   ctx.globalAlpha = 1;
   ctx.restore();
