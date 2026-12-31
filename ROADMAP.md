@@ -8681,6 +8681,18 @@ preview answered 504. It resumes from the Atlas dashboard, with its data.
 says it is our problem. It also fixes a server that went on believing it was connected after a first
 attempt failed, so it did not recover when the database came back.
 
+### [x] T-224 · The squirrel game, made again
+**Why:** the owner asked for it. The old one moved in steps of 60 ms on a flat board, kept no
+record, had no jump, and its bin was a stock picture with the seller's watermark.
+**Done (2026-12-31):** a run in perspective on a canvas, with jumps, three powers, day and night,
+a record in the browser, pause, sound, touch and keyboard. The rules are apart from the drawing
+(`src/lib/squirrel-game/engine.ts`) and deterministic: one seed is one track. So a link challenges
+a friend on the same track, and the tests prove that no track is impossible by playing 60 of them.
+**Left:** the page is outside `[locale]`, so it is only in Spanish; the English texts are written.
+A public table of records could trust nobody's score and still work: the server can play the same
+seed and moves again.
+**Model:** `opus` · **Nightly:** no
+
 ## Phase 8 — The two stories this repo can tell
 
 Filed 2026-09-23, from the same conversation that set the portfolio premise on
